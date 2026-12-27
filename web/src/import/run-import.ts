@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from "pg";
 import { ensureSeries, readLatest, writePoints } from "@/db/series-store";
+import { inTransaction } from "@/db/transaction";
 import type { Point } from "@/domain/types";
 import {
   CATALOGUE,
@@ -8,21 +9,27 @@ import {
   type SourcedIndicator,
   type SourceKey,
 } from "@/sources/catalogue";
+import {
+  REGIONAL_CATALOGUE,
+  type RegionalDefinition,
+} from "@/sources/regional-catalogue";
+import { download } from "./download";
+import { withImportLock } from "./lock";
 import type { Notifier } from "./notifier";
+import { checkPlausible } from "./plausible";
+import {
+  importRegional,
+  type RegionalDependencies,
+} from "./run-regional-import";
 
 const REGION = "DE";
-const LOCK_KEY = 4_716_002;
-const TIMEOUT_MS = 30_000;
-const MAX_ATTEMPTS = 3;
 const ALERT_AFTER_FAILURES = 3;
 
-export type ImportDependencies = {
+export type ImportDependencies = RegionalDependencies & {
   pool: Pool;
-  fetch: typeof fetch;
-  now: () => Date;
   notifier: Notifier;
   catalogue?: SeriesDefinition[];
-  retryDelayMs?: number;
+  regional?: RegionalDefinition[];
   only?: SourceKey;
 };
 
@@ -36,17 +43,11 @@ export type SourceResult = {
 export async function runImport(
   deps: ImportDependencies,
 ): Promise<SourceResult[]> {
-  const catalogue = (deps.catalogue ?? CATALOGUE).filter(
-    (definition) => !deps.only || definition.source === deps.only,
-  );
-  const client = await deps.pool.connect();
-  try {
-    const lock = await client.query<{ locked: boolean }>(
-      "select pg_try_advisory_lock($1) as locked",
-      [LOCK_KEY],
-    );
-    if (!lock.rows[0]?.locked) throw new Error("an import is already running");
-
+  const parts = [
+    ...(deps.catalogue ?? CATALOGUE).map(forGermany),
+    ...(deps.regional ?? REGIONAL_CATALOGUE).map(forRegions),
+  ].filter((part) => !deps.only || part.source === deps.only);
+  return withImportLock(deps.pool, async (client) => {
     // Nothing else can be running now, so these runs were killed.
     await client.query(
       `update market.import_run set status = 'failed', finished_at = $1, error = 'aborted'
@@ -55,51 +56,75 @@ export async function runImport(
     );
 
     const results: SourceResult[] = [];
-    for (const source of new Set(catalogue.map((d) => d.source))) {
-      const definitions = catalogue.filter((d) => d.source === source);
-      results.push(await importSource(client, deps, source, definitions));
+    for (const source of new Set(parts.map((part) => part.source))) {
+      const own = parts.filter((part) => part.source === source);
+      results.push(await importSource(client, deps, source, own));
     }
     await updateDerived(client, deps);
     return results;
-  } finally {
-    client.release(true); // closing the connection frees the lock
-  }
+  });
 }
+
+/** Something that is imported or fails on its own. `store` returns the number of written rows. */
+type Part = {
+  source: SourceKey;
+  name: string;
+  store: (
+    client: PoolClient,
+    deps: ImportDependencies,
+    runId: string,
+  ) => Promise<number>;
+};
+
+const forRegions = (definition: RegionalDefinition): Part => ({
+  source: definition.source,
+  name: definition.id,
+  store: (client, deps, runId) =>
+    importRegional(client, deps, definition, runId),
+});
+
+const forGermany = (definition: SeriesDefinition): Part => ({
+  source: definition.source,
+  name: definition.indicator,
+  async store(client, deps, runId) {
+    const body = new TextDecoder().decode(await download(definition.url, deps));
+    const points = definition.parse(body);
+    checkPlausible(points, definition, deps.now());
+    return inTransaction(client, async () => {
+      const seriesId = await ensureSeries(client, {
+        indicator: definition.indicator,
+        regionKey: REGION,
+        source: definition.source,
+        frequency: definition.frequency,
+        externalKey: definition.externalKey,
+      });
+      checkComplete(points, await readLatest(client, seriesId));
+      return writePoints(client, seriesId, points, runId, deps.now());
+    });
+  },
+});
 
 async function importSource(
   client: PoolClient,
   deps: ImportDependencies,
   source: SourceKey,
-  definitions: SeriesDefinition[],
+  parts: Part[],
 ): Promise<SourceResult> {
   const runId = await startRun(client, source, deps.now());
   const errors: string[] = [];
   let rowsWritten = 0;
-  for (const definition of definitions) {
+  for (const part of parts) {
     try {
-      const body = await download(definition.url, deps);
-      const points = definition.parse(body);
-      checkPlausible(points, definition, deps.now());
-      rowsWritten += await inTransaction(client, async () => {
-        const seriesId = await ensureSeries(client, {
-          indicator: definition.indicator,
-          regionKey: REGION,
-          source,
-          frequency: definition.frequency,
-          externalKey: definition.externalKey,
-        });
-        checkComplete(points, await readLatest(client, seriesId));
-        return writePoints(client, seriesId, points, runId, deps.now());
-      });
+      rowsWritten += await part.store(client, deps, runId);
     } catch (error) {
-      errors.push(`${definition.indicator}: ${messageOf(error)}`);
+      errors.push(`${part.name}: ${messageOf(error)}`);
     }
   }
 
   const status =
     errors.length === 0
       ? "succeeded"
-      : errors.length < definitions.length
+      : errors.length < parts.length
         ? "partial"
         : "failed";
   const error = errors.join("\n");
@@ -154,57 +179,11 @@ async function readIndicator(
   return id === undefined ? [] : readLatest(client, id);
 }
 
-function checkPlausible(
-  points: Point[],
-  { min, max }: SeriesDefinition,
-  now: Date,
-) {
-  const today = now.toISOString().slice(0, 10);
-  for (const { period, value } of points) {
-    if (value < min || value > max) {
-      throw new Error(`implausible value ${value} for ${period}`);
-    }
-    if (period > today) throw new Error(`period ${period} is in the future`);
-  }
-}
-
 function checkComplete(points: Point[], stored: Point[]) {
   const delivered = new Set(points.map((point) => point.period));
   const missing = stored.find((point) => !delivered.has(point.period));
   if (missing) {
     throw new Error(`stored period ${missing.period} is no longer delivered`);
-  }
-}
-
-async function download(
-  url: string,
-  { fetch, retryDelayMs = 1000 }: ImportDependencies,
-): Promise<string> {
-  for (let attempt = 1; ; attempt++) {
-    const problem = await attemptDownload(url, fetch);
-    if ("body" in problem) return problem.body;
-    if (!problem.retry || attempt === MAX_ATTEMPTS) throw problem.error;
-    const delay = retryDelayMs * 2 ** (attempt - 1);
-    await new Promise((resolve) => setTimeout(resolve, delay));
-  }
-}
-
-async function attemptDownload(
-  url: string,
-  fetch: ImportDependencies["fetch"],
-): Promise<{ body: string } | { error: Error; retry: boolean }> {
-  try {
-    const response = await fetch(url, {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (response.ok) return { body: await response.text() };
-    return {
-      error: new Error(`HTTP status ${response.status}`),
-      retry: response.status === 429 || response.status >= 500,
-    };
-  } catch (error) {
-    // Unreachable, timed out or cut off while reading.
-    return { error: new Error(messageOf(error)), retry: true };
   }
 }
 
@@ -260,21 +239,6 @@ async function finishRun(
      where id = $1`,
     [id, now, status, rowsWritten, error],
   );
-}
-
-async function inTransaction<T>(
-  client: PoolClient,
-  work: () => Promise<T>,
-): Promise<T> {
-  await client.query("begin");
-  try {
-    const result = await work();
-    await client.query("commit");
-    return result;
-  } catch (error) {
-    await client.query("rollback");
-    throw error;
-  }
 }
 
 const messageOf = (error: unknown) =>

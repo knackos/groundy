@@ -9,11 +9,11 @@ import {
   COMPARISON_STORE,
   parseComparison,
   toggleComparison,
+  type ComparableKey,
 } from "./comparison";
 import type { TableSeries } from "./data-table";
 import { SeriesChart } from "./series-chart";
 import { store, useStored } from "./stored";
-import type { TileKey } from "./tile-layout";
 import { useDarkMode } from "./use-dark-mode";
 
 export type Comparable = {
@@ -26,7 +26,7 @@ export type Comparable = {
 export function ComparisonChart({
   indicators,
 }: {
-  indicators: Record<TileKey, Comparable>;
+  indicators: Record<ComparableKey, Comparable>;
 }) {
   const t = useTranslations("comparison");
   const label = useTranslations("indicators");

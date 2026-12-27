@@ -1,7 +1,9 @@
 import { classify } from "@/domain/classify";
 import type { Frequency, Point } from "@/domain/types";
 import { CATALOGUE, DERIVED, type IndicatorKey } from "@/sources/catalogue";
+import { REGIONAL_CATALOGUE } from "@/sources/regional-catalogue";
 import type { SeriesView } from "./market-reader";
+import type { RegionLevel } from "./region";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -20,9 +22,12 @@ export type SeriesRecord = {
 
 export function toSeriesView(record: SeriesRecord, now: Date): SeriesView {
   const { flatThreshold, source, ...rest } = record;
-  const definition = [...CATALOGUE, ...DERIVED].find(
-    (candidate) => candidate.indicator === record.indicator,
-  );
+  const regional = regionalDefinition(record.indicator, record.region.level);
+  const definition =
+    regional ??
+    [...CATALOGUE, ...DERIVED].find(
+      (candidate) => candidate.indicator === record.indicator,
+    );
   if (!definition)
     throw new Error(`${record.indicator} is not in the catalogue`);
 
@@ -35,6 +40,18 @@ export function toSeriesView(record: SeriesRecord, now: Date): SeriesView {
       attribution: definition.attribution ?? source.attribution,
     },
     stale: ageInDays > definition.staleAfterDays,
-    classification: classify(record.points, record.frequency, flatThreshold),
+    classification: regional?.unclassified
+      ? null
+      : classify(record.points, record.frequency, flatThreshold),
   };
 }
+
+/** Where the values of an indicator come from at a level, if it exists for several regions. */
+export const regionalDefinition = (
+  indicator: IndicatorKey,
+  level: RegionLevel,
+) =>
+  REGIONAL_CATALOGUE.find(
+    (definition) =>
+      definition.indicator === indicator && definition.levels.includes(level),
+  );

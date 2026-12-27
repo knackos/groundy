@@ -5,6 +5,19 @@ export class SourceFormatError extends Error {
   override name = "SourceFormatError";
 }
 
+/** The values of one region, which goes by the code that the source uses. */
+export type RegionPoints = { region: string; name?: string; points: Point[] };
+
+export function parseJsonBody(body: string | Uint8Array): unknown {
+  try {
+    return JSON.parse(
+      typeof body === "string" ? body : new TextDecoder().decode(body),
+    );
+  } catch {
+    throw new SourceFormatError("the answer is not JSON");
+  }
+}
+
 /** A plain decimal number, or `null` for a gap. An empty cell must never become 0. */
 export function parseDecimal(text: string): number | null {
   return /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : null;

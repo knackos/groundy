@@ -37,7 +37,7 @@ services:
       timeout: 5s
       retries: 12
 
-  # Run on demand: docker compose run --rm migrate, docker compose run --rm import
+  # Run on demand: docker compose run --rm migrate (or regions, import)
   migrate: &cli
     image: groundy
     profiles: ["cli"]
@@ -47,6 +47,9 @@ services:
       db:
         condition: service_healthy
     command: ["node", "--import", "tsx", "src/import/cli.ts", "migrate"]
+  regions:
+    <<: *cli
+    command: ["node", "--import", "tsx", "src/import/cli.ts", "regions"]
   import:
     <<: *cli
     command: ["node", "--import", "tsx", "src/import/cli.ts", "import"]

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { chartFields } from "@/components/chart-fields";
+import { IndicatorNote } from "@/components/indicator-note";
 import { LatestValue } from "@/components/indicator-tile";
 import { RangeControl } from "@/components/range-control";
 import { Section, Unavailable } from "@/components/section";
@@ -59,6 +60,7 @@ function IndicatorDetails({
   return (
     <>
       <LatestValue series={series} />
+      <IndicatorNote indicator={indicator} />
       <SeriesChart
         name={label}
         series={[{ ...chartFields(series), label, axis: "left" }]}

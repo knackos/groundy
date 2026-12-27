@@ -4,6 +4,7 @@ import { repeat, series } from "../../test/points";
 import {
   buildChartOptions,
   CHART_COLORS,
+  connectedParts,
   legendEntries,
   parseRange,
   visiblePoints,
@@ -24,7 +25,7 @@ const right = (points: Point[]) => ({
 
 type Drawn = {
   id: string;
-  data: [string, number][];
+  data: [string, number | null][];
   yAxisIndex: number;
   markArea?: { data: { xAxis: string }[][] };
 };
@@ -280,4 +281,71 @@ test("axis steps are not finer than the one decimal they are written with", () =
     { minInterval: 0.1 },
     { minInterval: 0.1 },
   ]);
+});
+
+describe("missing months", () => {
+  const point = (period: string, value: number): Point => ({
+    period,
+    value,
+    provisional: false,
+  });
+  const gappy = [
+    point("2025-11-01", 7.9),
+    point("2025-12-01", 7.8),
+    point("2026-10-01", 7.9),
+    point("2026-11-01", 7.9),
+  ];
+
+  test("interrupt the line instead of being bridged", () => {
+    const options = buildChartOptions({
+      series: [left(gappy)],
+      range: "all",
+      trend: "off",
+    });
+    expect(drawnSeries(options)[0]?.data).toEqual([
+      ["2025-11-01", 7.9],
+      ["2025-12-01", 7.8],
+      ["2026-01-01", null],
+      ["2026-10-01", 7.9],
+      ["2026-11-01", 7.9],
+    ]);
+  });
+
+  test("interrupt the moving average", () => {
+    const points = [
+      ...series("2023-01-01", 1, repeat(5, 24)),
+      ...series("2025-06-01", 1, repeat(6, 14)),
+    ];
+    const options = buildChartOptions({
+      series: [left(points)],
+      range: "all",
+      trend: "average",
+    });
+    const [average] = trends(options);
+    expect(periods(average)).toContain("2024-12-01");
+    expect(average?.data).toContainEqual(["2025-01-01", null]);
+    expect(periods(average)).not.toContain("2025-06-01");
+    expect(average?.data.at(-1)).toEqual(["2026-07-01", 6]);
+  });
+
+  test("do not shift the values of the tooltip", () => {
+    const { tooltip } = buildChartOptions({
+      series: [left(gappy)],
+      range: "all",
+      trend: "off",
+    });
+    const { formatter } = tooltip as {
+      formatter: (params: object) => string;
+    };
+    expect(formatter({ seriesId: "data-0", dataIndex: 3 })).toBe(
+      "2026-10-01: 7.9",
+    );
+    expect(formatter({ seriesId: "data-0", dataIndex: 2 })).toBe("");
+  });
+
+  test("split a series into its connected parts", () => {
+    expect(connectedParts(gappy).map((part) => part.length)).toEqual([2, 2]);
+    expect(connectedParts(quarters)).toHaveLength(1);
+    expect(connectedParts([])).toEqual([]);
+  });
 });

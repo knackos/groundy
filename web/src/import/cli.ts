@@ -3,10 +3,13 @@ import { parseArgs } from "node:util";
 import { Pool } from "pg";
 import { migrate } from "@/db/migrate";
 import { CATALOGUE } from "@/sources/catalogue";
+import { REGIONAL_CATALOGUE } from "@/sources/regional-catalogue";
 import { logNotifier } from "./notifier";
 import { runImport } from "./run-import";
+import { runRegions } from "./run-regions";
 
-const USAGE = "Usage: cli.ts migrate | cli.ts import [--source <key>]";
+const USAGE =
+  "Usage: cli.ts migrate | cli.ts regions | cli.ts import [--source <key>]";
 
 async function main(): Promise<number> {
   const { values, positionals } = parseArgs({
@@ -14,7 +17,9 @@ async function main(): Promise<number> {
     options: { source: { type: "string" } },
   });
   const command = positionals[0];
-  const only = CATALOGUE.find((d) => d.source === values.source)?.source;
+  const only = [...CATALOGUE, ...REGIONAL_CATALOGUE].find(
+    (d) => d.source === values.source,
+  )?.source;
   if (values.source !== undefined && !only) {
     console.error(`Unknown source "${values.source}"\n${USAGE}`);
     return 2;
@@ -28,9 +33,14 @@ async function main(): Promise<number> {
   const pool = new Pool({ connectionString });
   try {
     if (command === "migrate") {
-      // Both commands run in web/, next to the folder db/.
+      // All commands run in web/, next to the folder db/.
       const versions = await migrate(pool, resolve("../db/migrations"));
       console.log(`applied migrations: ${versions.join(", ") || "none"}`);
+      return 0;
+    }
+    if (command === "regions") {
+      const { added, closed } = await runRegions({ pool, fetch });
+      console.log(`places added: ${added}, closed: ${closed}`);
       return 0;
     }
     if (command === "import") {

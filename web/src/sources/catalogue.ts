@@ -4,9 +4,10 @@ import type { Frequency, Point } from "@/domain/types";
 import { parseBundesbankCsv } from "./bundesbank";
 import { parseEcbDailyCsv } from "./ecb";
 import { parseEurostatJson } from "./eurostat";
-import { SourceFormatError } from "./format";
+import { parseJsonBody } from "./format";
 
-export type SourceKey = "ecb" | "bundesbank" | "eurostat";
+export type SourceKey =
+  "ecb" | "bundesbank" | "eurostat" | "destatis" | "labour_agency";
 export type SourcedIndicator =
   | "deposit_rate"
   | "mortgage_rate"
@@ -17,7 +18,15 @@ export type SourcedIndicator =
   | "population"
   | "gdp_growth";
 export type DerivedIndicator = "inflation" | "affordability_index";
-export type IndicatorKey = SourcedIndicator | DerivedIndicator;
+/** Indicators that exist for many regions, see regional-catalogue.ts. */
+export type RegionalIndicator =
+  | "inhabitants"
+  | "unemployment_rate"
+  | "median_age"
+  | "gdp_per_capita"
+  | "company_insolvencies";
+export type IndicatorKey =
+  SourcedIndicator | DerivedIndicator | RegionalIndicator;
 
 export type SeriesDefinition = {
   indicator: SourcedIndicator;
@@ -78,16 +87,8 @@ function eurostat(
     url: `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/${dataset}?geo=DE&${filter}&format=JSON`,
     externalKey: [dataset, "DE", ...Object.values(select)].join("."),
     frequency: "quarter",
-    parse: (body) => parseEurostatJson(parseJson(body), select),
+    parse: (body) => parseEurostatJson(parseJsonBody(body), select),
   };
-}
-
-function parseJson(body: string): unknown {
-  try {
-    return JSON.parse(body);
-  } catch {
-    throw new SourceFormatError("the answer is not JSON");
-  }
 }
 
 export const CATALOGUE: SeriesDefinition[] = [

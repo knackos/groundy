@@ -71,7 +71,11 @@ export function LatestValue({ series }: { series: SeriesView }) {
               percent: Math.round(classification.shareLower * 100),
               trend: t(`classification.trend.${classification.trend}`),
             })
-          : t("classification.none")}
+          : t(
+              series.indicator === "inhabitants"
+                ? "classification.break"
+                : "classification.none",
+            )}
       </p>
     </>
   );

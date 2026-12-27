@@ -7,6 +7,10 @@ export const TILES = [
   "inflation",
   "house_price_index",
   "gdp_growth",
+  "unemployment_rate",
+  "inhabitants",
+  "median_age",
+  "company_insolvencies",
 ] as const satisfies IndicatorKey[];
 
 export type TileKey = (typeof TILES)[number];

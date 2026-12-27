@@ -1,6 +1,6 @@
 # Groundy
 
-Groundy brings together data for people who want to buy property in Germany. The first release shows how hard a typical mortgage instalment is to bear compared with the past, along with mortgage rates, house prices, inflation and other indicators over time.
+Groundy brings together data for people who want to buy property in Germany. The first release shows how hard a typical mortgage instalment is to bear compared with the past, along with mortgage rates, house prices, inflation and other indicators over time. Any German municipality can be found by name or postcode and shows its figures next to those of its district, federal state and Germany.
 
 Groundy is not investment or purchase advice.
 
@@ -26,6 +26,7 @@ Everything in containers:
 ```bash
 docker compose up --build -d --wait
 docker compose run --rm migrate
+docker compose run --rm regions   # places and postcodes, must come before the import
 docker compose run --rm import
 ```
 
@@ -37,6 +38,7 @@ For development, with only the database in a container:
 docker compose up -d --wait db
 cd web
 pnpm db:migrate
+pnpm market:regions
 pnpm market:import
 pnpm dev
 ```
@@ -52,12 +54,16 @@ The passwords take effect when the database starts for the first time. If you ch
 
 ## Import
 
-`pnpm market:import` fetches all series from the ECB, the Bundesbank and Eurostat, checks them, and calculates inflation and the affordability index. `--source ecb`, `bundesbank` or `eurostat` limits the run to one source.
+`pnpm market:regions` loads all municipalities, districts and federal states with their postcodes. Run it before the first import and about once a quarter, when the official register appears. It refuses a register in which more than 5 % of the places are missing.
+
+`pnpm market:import` fetches all series, checks them, and calculates inflation and the affordability index. `--source` limits the run to `ecb`, `bundesbank`, `eurostat`, `destatis` or `labour_agency`. The first run takes about two minutes because of the regional figures.
 
 - You can repeat the command as often as you like. Unchanged values add no rows, a revised value adds one.
 - Implausible or incomplete deliveries are rejected and the last good values stay visible. The reason is stored in `market.import_run`.
 - The exit code is 1 if a source could not be imported completely.
 - For daily updates, let any scheduler start the command or the `import` container. None is set up yet.
+- The numbers of inhabitants come as one file per year. When Destatis publishes a new edition, add its year to `EDITIONS` in `web/src/sources/regional-catalogue.ts`.
+- Regions that a source knows but the register does not are left out and named in the log.
 
 ## Tests
 
@@ -91,4 +97,6 @@ Pages and components only know the `MarketReader` interface. Calculations, sourc
 
 ## Data sources
 
-European Central Bank, Deutsche Bundesbank, the Federal Statistical Office (through the Bundesbank) and Eurostat. Their terms require naming the source, which is shown next to every value. Our own calculations are marked as such.
+European Central Bank, Deutsche Bundesbank, the Federal Statistical Office (Destatis, directly and through the Bundesbank), Eurostat and the statistics of the Federal Employment Agency (Bundesagentur für Arbeit). Their terms require naming the source, which is shown next to every value. Our own calculations are marked as such.
+
+Postcodes come from [OpenPLZ](https://www.openplzapi.org/), which takes them from OpenStreetMap: © OpenStreetMap contributors, available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). Anyone who passes on the postcode table must keep this licence.

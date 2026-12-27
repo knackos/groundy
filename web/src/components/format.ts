@@ -21,7 +21,14 @@ export function useSeriesFormat() {
     number,
     value: (value: number, { unit, decimals }: ValueFormat) => {
       const text = number(value, decimals);
-      return unit === "percent" ? t("percent", { value: text }) : text;
+      switch (unit) {
+        case "percent":
+        case "eur":
+        case "years":
+          return t(unit, { value: text });
+        default:
+          return text;
+      }
     },
     period: (period: string, frequency: Frequency) => {
       const year = period.slice(0, 4);

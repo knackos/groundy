@@ -11,9 +11,13 @@ const DEFAULT = [
   "Inflation",
   "Preisindex",
   "Wirtschaftswachstum (BIP)",
+  "Arbeitslosenquote",
+  "Einwohner",
+  "Mittleres Alter",
+  "Firmeninsolvenzen",
 ];
 
-test("shows six tiles with value, reading, region, source and date", async ({
+test("shows ten tiles with value, reading, region, source and date", async ({
   page,
 }) => {
   await page.goto("/");
@@ -45,6 +49,7 @@ test("remembers order and hidden tiles, and can be reset", async ({ page }) => {
     "Pfandbriefrendite",
     "Preisindex",
     "Wirtschaftswachstum (BIP)",
+    ...DEFAULT.slice(6),
   ];
   await expect(names(page)).toHaveText(changed);
   await page.reload();
@@ -72,7 +77,8 @@ test("a tile opens the page of its indicator", async ({ page }) => {
   await expect(page.getByText("4,26 %").first()).toBeVisible();
   await expect(page.getByText(/vorläufig/).first()).toBeVisible();
   await expect(page.locator(".chart-canvas svg")).toBeVisible();
-  await expect(page.getByLabel("Automatisch")).toBeVisible();
+  // By role, because a page left early can leave hidden, not yet shown parts behind.
+  await expect(page.getByRole("radio", { name: "Automatisch" })).toBeVisible();
 });
 
 for (const slug of [
@@ -81,6 +87,10 @@ for (const slug of [
   "inflation",
   "house-price-index",
   "gdp-growth",
+  "unemployment-rate",
+  "inhabitants",
+  "median-age",
+  "company-insolvencies",
 ]) {
   test(`has a page for ${slug}`, async ({ page }) => {
     expect((await page.goto(`/indicators/${slug}`))?.status()).toBe(200);

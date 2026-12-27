@@ -31,6 +31,7 @@ test("answers carry the security headers", async ({ request }) => {
 for (const path of [
   "/",
   "/indicators/mortgage-rate",
+  "/places/01002000",
   "/indicators/x",
   "/x/y",
 ]) {
@@ -52,7 +53,7 @@ for (const path of [
       }
     });
     await page.goto(path);
-    if (path === "/" || path.endsWith("mortgage-rate")) {
+    if (path === "/" || /mortgage-rate|places/.test(path)) {
       const chart = page.locator(".chart-canvas").first();
       await expect(chart.locator("svg")).toBeVisible();
       await chart.hover(); // the tooltip uses inline styles
