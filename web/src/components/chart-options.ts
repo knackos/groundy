@@ -6,7 +6,7 @@ import type {
 } from "echarts/components";
 import type { ComposeOption } from "echarts/core";
 import { addMonths, monthNumber } from "@/domain/period";
-import { linearTrend, movingAverage } from "@/domain/trend";
+import { linearTrend, monthsBetween, movingAverage } from "@/domain/trend";
 import type { Point } from "@/domain/types";
 
 export type EChartsOption = ComposeOption<
@@ -303,7 +303,7 @@ function trendData(
   all: Point[],
   visible: Point[],
   drawnLine: () => DrawnLine | undefined,
-): [string, number][] {
+): [string, number | null][] {
   const first = visible[0];
   const last = visible.at(-1);
   if (mode === "off" || !first || !last || first === last) return [];
@@ -317,9 +317,10 @@ function trendData(
   }
   if (mode === "average") {
     // Averaged before cutting, so that the line covers the whole visible range.
-    return movingAverage(all, valuesPerYear(all))
-      .filter((point) => point.period >= first.period)
-      .map((point) => [point.period, point.value]);
+    const average = movingAverage(all, valuesPerYear(all)).filter(
+      (point) => point.period >= first.period,
+    );
+    return withGaps(average, all).map(({ period, value }) => [period, value]);
   }
   const drawn = drawnLine();
   if (!drawn) return [];
@@ -330,12 +331,12 @@ function trendData(
 
 /** 12 for monthly and 4 for quarterly values. */
 export function valuesPerYear(points: Point[]): number {
-  return 12 / monthsBetweenPoints(points);
+  return 12 / monthsBetween(points);
 }
 
 /** Splits points where periods are missing. The usual distance is taken from `all`. */
 export function connectedParts(points: Point[], all = points): Point[][] {
-  const step = monthsBetweenPoints(all);
+  const step = monthsBetween(all);
   const parts: Point[][] = [];
   let previous: Point | undefined;
   for (const point of points) {
@@ -354,23 +355,13 @@ function withGaps(
   points: Point[],
   all: Point[],
 ): (Point | { period: string; value: null })[] {
-  const step = monthsBetweenPoints(all);
+  const step = monthsBetween(all);
   return connectedParts(points, all).flatMap((part, i, parts) => {
     const before = parts[i - 1]?.at(-1);
     return before
       ? [{ period: addMonths(before.period, step), value: null }, ...part]
       : part;
   });
-}
-
-function monthsBetweenPoints(points: Point[]): number {
-  const gaps = points
-    .slice(1)
-    .map(
-      (point, i) =>
-        monthNumber(point.period) - monthNumber(points[i]?.period ?? ""),
-    );
-  return gaps.length === 0 ? 12 : Math.min(...gaps);
 }
 
 /** Start and end of each run of neighbouring highlighted periods, halfway to the next value. */

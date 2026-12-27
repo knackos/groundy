@@ -113,25 +113,35 @@ export class PostgresReader implements MarketReader {
   async searchPlaces(input: string): Promise<PlaceHits> {
     const query = parsePlaceQuery(input);
     if (!query) return { hits: [], more: false };
-    const byPostalCode = "postalCode" in query;
-    const text = byPostalCode ? query.postalCode : query.words.join(" ");
+    const { postalCode, words } = query;
     // The words consist of a-z and 0-9 only, so they cannot contain wildcards.
-    const patterns = byPostalCode
-      ? []
-      : query.words.map((word) => `% ${word}%`);
-    const { rows } = await this.pool.query<PlaceHit>(
-      `select r.official_key as key, r.name, district.name as district, state.name as state
+    const patterns = words.map((word) => `% ${word}%`);
+    const { rows } = await this.pool.query<PlaceHit & { named: boolean }>(
+      `select r.official_key as key, r.name, district.name as district, state.name as state,
+         ' ' || r.search_name like all($3::text[]) as named
        from market.region r
        join market.region district on district.id = r.parent_id
        join market.region state on state.id = district.parent_id
-       where r.level = 'municipality' and r.valid_to is null and case when $1 then exists (
-         select 1 from market.region_postal_code c where c.region_id = r.id and c.postal_code = $2
+       where r.level = 'municipality' and r.valid_to is null and case when $1::text is not null then exists (
+         select 1 from market.region_postal_code c where c.region_id = r.id and c.postal_code = $1
        ) else ' ' || r.search_name like all($3::text[]) or state.search_name = $2 end
-       order by r.search_name = $2 desc, r.inhabitants desc nulls last, r.official_key
+       order by named desc, r.search_name = $2 desc, r.inhabitants desc nulls last, r.official_key
        limit $4`,
-      [byPostalCode, text, patterns, MAX_HITS + 1],
+      [postalCode ?? null, words.join(" "), patterns, MAX_HITS + 1],
     );
-    return { hits: rows.slice(0, MAX_HITS), more: rows.length > MAX_HITS };
+    const narrowed =
+      postalCode && rows[0]?.named ? rows.filter((row) => row.named) : rows;
+    return {
+      hits: narrowed
+        .slice(0, MAX_HITS)
+        .map(({ key, name, district, state }) => ({
+          key,
+          name,
+          district,
+          state,
+        })),
+      more: narrowed.length > MAX_HITS,
+    };
   }
 
   /**

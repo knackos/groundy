@@ -17,6 +17,7 @@ test("a city that is its own district appears once, with figures of both", async
     "Kreisfreie Stadt",
   );
   await expect(inhabitants).toContainText("Zensus 2022");
+  await expect(inhabitants).toContainText("Eingemeindungen");
 
   const rate = section(page, "Arbeitslosenquote");
   await expect(row(page, "Arbeitslosenquote", "Kiel")).toContainText("7,9 %");

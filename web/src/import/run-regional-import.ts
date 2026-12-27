@@ -9,6 +9,8 @@ import { checkPlausible } from "./plausible";
 /** A few regions can be too new or too old for the stored register. More mean a wrong file. */
 const MAX_UNKNOWN_SHARE = 0.02;
 const MIN_TOLERATED_UNKNOWN = 2;
+/** Regions that already have values are expected again. Countries and states never go missing. */
+const MAX_MISSING_SHARE = 0.02;
 /** After so many regions in a row without a newer value, the source has not published it yet. */
 const MAX_WITHOUT_NEWS = 3;
 
@@ -34,6 +36,7 @@ export async function importRegional(
     definition,
     definition.parse(bodies),
   );
+  await checkRegions(client, definition, series);
   for (const { points } of series) {
     checkPlausible(points, definition, deps.now());
   }
@@ -85,6 +88,38 @@ async function toKnownRegions(
     const key = keys.get(one.region);
     return key === undefined ? [] : [{ ...one, region: key }];
   });
+}
+
+/** Rejects a delivery that lacks regions it had before. Merged places are closed, so not expected. */
+async function checkRegions(
+  client: PoolClient,
+  { indicator, source, levels }: RegionalDefinition,
+  series: RegionPoints[],
+) {
+  const { rows } = await client.query<{ key: string; large: boolean }>(
+    `select r.official_key as key, r.level in ('country', 'state') as large
+     from market.region r
+     where r.valid_to is null and r.level = any($3) and exists (
+       select 1 from market.series s
+       join market.indicator i on i.id = s.indicator_id
+       join market.source q on q.id = s.source_id
+       join market.observation o on o.series_id = s.id
+       where s.region_id = r.id and i.key = $1 and q.key = $2
+     )
+     order by 1`,
+    [indicator, source, levels],
+  );
+  const delivered = new Set(series.map(({ region }) => region));
+  const missing = rows.filter(({ key }) => !delivered.has(key));
+  if (
+    missing.some(({ large }) => large) ||
+    missing.length > rows.length * MAX_MISSING_SHARE
+  ) {
+    const names = missing.slice(0, 10).map(({ key }) => key);
+    throw new Error(
+      `${missing.length} of ${rows.length} regions are no longer delivered: ${names.join(", ")}`,
+    );
+  }
 }
 
 /** Asks for the latest values of each region that has none for the previous month yet. */

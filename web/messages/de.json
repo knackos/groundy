@@ -27,7 +27,7 @@
     "company_insolvencies": "Firmeninsolvenzen"
   },
   "notes": {
-    "inhabitants": "Stand jeweils 31.12. Ab 2024 auf Grundlage des Zensus 2022, daher nicht direkt mit den Vorjahren vergleichbar.",
+    "inhabitants": "Stand jeweils 31.12. Ab 2024 auf Grundlage des Zensus 2022, daher nicht direkt mit den Vorjahren vergleichbar. Eingemeindungen und Zusammenschlüsse sind nicht herausgerechnet und zeigen sich als Sprung.",
     "gdp_per_capita": "In jeweiligen Preisen, nicht um die Inflation bereinigt.",
     "company_insolvencies": "Anzahl der beantragten Verfahren von Unternehmen im Jahr. Größere Länder haben naturgemäß mehr."
   },

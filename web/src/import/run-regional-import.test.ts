@@ -14,6 +14,7 @@ import {
   loadPlaces,
   regionalBody,
 } from "../../test/regional-fixtures";
+import { REGIONAL_CATALOGUE } from "@/sources/regional-catalogue";
 import { runImport } from "./run-import";
 
 let db: Awaited<ReturnType<typeof startTestDatabase>>;
@@ -269,3 +270,46 @@ test("without places the message says what to do", async () => {
     await empty.stop();
   }
 }, 180_000);
+
+test("an edition without a whole state is rejected", async () => {
+  await run({ only: "destatis" });
+  const before = await values("inhabitants", "DE");
+  answers = [
+    [
+      /GV100AD31122024/,
+      () =>
+        new Response(
+          editionZip(2024, (line) =>
+            line.slice(10, 12) === "09" ? "" : line,
+          ).slice(),
+        ),
+    ],
+  ];
+  now = "2026-12-28T12:00:00Z";
+  const [result] = await run({ only: "destatis" });
+  expect(result?.status).not.toBe("succeeded");
+  expect(await values("inhabitants", "DE")).toEqual(before);
+});
+
+test("a delivery without a state that is already stored is rejected", async () => {
+  await run({ only: "destatis" });
+  const definition = REGIONAL_CATALOGUE.find(
+    ({ id }) => id === "company_insolvencies",
+  );
+  if (!definition) throw new Error("no definition");
+  const [result] = await run({
+    only: "destatis",
+    regional: [
+      {
+        ...definition,
+        parse: (bodies) =>
+          definition.parse(bodies).filter(({ region }) => region !== "01"),
+      },
+    ],
+  });
+  expect(result?.status).toBe("failed");
+  const { rows } = await db.admin.query<{ error: string }>(
+    "select error from market.import_run where error is not null",
+  );
+  expect(rows[0]?.error).toMatch(/01/);
+});

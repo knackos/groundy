@@ -187,6 +187,27 @@ const csvFields = (line: string) =>
 /** Districts that merged after the first edition: Eisenach became part of the Wartburgkreis in 2021. */
 const MERGED_DISTRICTS: Record<string, string> = { "16056": "16063" };
 
+/** No state changes this much within a year. Even the census of 2022 stayed below. */
+const MAX_STATE_CHANGE = 0.05;
+
+/** The sums are only right if no edition lacks a part of its municipalities. */
+function checkStates(years: { period: string; totals: Map<string, number> }[]) {
+  years.slice(1).forEach(({ period, totals }, i) => {
+    const before = years[i]?.totals ?? new Map<string, number>();
+    const states = [...before.keys(), ...totals.keys()].filter(
+      (key) => key.length === 2 && key !== "DE",
+    );
+    for (const state of states) {
+      const [old, current] = [before.get(state) ?? 0, totals.get(state) ?? 0];
+      if (Math.abs(current - old) > old * MAX_STATE_CHANGE) {
+        throw new SourceFormatError(
+          `inhabitants of state ${state} change from ${old} to ${current} in ${period}`,
+        );
+      }
+    }
+  });
+}
+
 /**
  * Inhabitants at the end of each year for every municipality of the latest edition. Districts,
  * states and Germany are the sums of their municipalities at the time.
@@ -206,6 +227,7 @@ export function parseInhabitants(editions: Uint8Array[]): RegionPoints[] {
       return { period: `${asOf.slice(0, 4)}-01-01`, totals };
     })
     .toSorted((a, b) => (a.period < b.period ? -1 : 1));
+  checkStates(years);
 
   return [...(years.at(-1)?.totals.keys() ?? [])].map((region) => ({
     region,

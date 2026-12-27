@@ -189,6 +189,16 @@ describe.each<[string, (now: () => Date) => MarketReader]>([
       },
     );
 
+    test("understands a postcode together with a name", async () => {
+      expect(await names("80331 München")).toEqual([
+        "München, Landeshauptstadt",
+      ]);
+      expect(await names("D-24103 Kiel")).toEqual(["Kiel, Landeshauptstadt"]);
+      expect(await names("01945 Ruhland")).toEqual(["Ruhland, Stadt"]);
+      // The name of a quarter or a misspelt one must not hide the postcode.
+      expect(await names("01945 Altstadt")).toHaveLength(11);
+    });
+
     test("returns every municipality of a shared postcode", async () => {
       expect(await names("01945")).toHaveLength(11);
     });

@@ -9,6 +9,8 @@ import {
 
 /** Mergers close a handful of places per year. More than this share points to a broken file. */
 const MAX_CLOSED_SHARE = 0.05;
+/** A complete street list hardly shrinks between two runs. */
+const MAX_LOST_POSTCODES_SHARE = 0.05;
 
 /**
  * Brings places and postcodes in line with the given register, completely or not at all.
@@ -117,6 +119,13 @@ async function replacePostalCodes(
     postalCodes,
   }: { regions: RegisterRegion[]; postalCodes: PostalCode[] },
 ) {
+  // Every place has streets, so fewer pairs than places mean a list that was cut off.
+  const places = regions.filter(({ level }) => level === "municipality").length;
+  if (postalCodes.length < places) {
+    throw new Error(
+      `the street list has only ${postalCodes.length} postcodes for ${places} places`,
+    );
+  }
   // The register knows the postcode of the town hall, also where no street is recorded.
   const all = [
     ...postalCodes,
@@ -124,8 +133,13 @@ async function replacePostalCodes(
       postalCode ? [{ postalCode, regionKey: key }] : [],
     ),
   ];
+  // Without those of closed places, which are meant to go.
+  const { rowCount: before } = await client.query(
+    `select 1 from market.region_postal_code c
+     join market.region r on r.id = c.region_id where r.valid_to is null`,
+  );
   await client.query("delete from market.region_postal_code");
-  await client.query(
+  const { rowCount: after } = await client.query(
     `insert into market.region_postal_code (region_id, postal_code)
      select distinct r.id, new.postal_code
      from unnest($1::text[], $2::text[]) as new (postal_code, region_key)
@@ -133,4 +147,8 @@ async function replacePostalCodes(
        and r.level = 'municipality' and r.valid_to is null`,
     [all.map((pair) => pair.postalCode), all.map((pair) => pair.regionKey)],
   );
+  const [old, current] = [before ?? 0, after ?? 0];
+  if (current < old * (1 - MAX_LOST_POSTCODES_SHARE)) {
+    throw new Error(`only ${current} of ${old} postcodes would remain`);
+  }
 }

@@ -1,3 +1,4 @@
+import { strFromU8 } from "fflate";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { startTestDatabase } from "../../test/postgres";
 import { fixtureBytes, HTML, registerZip } from "../../test/regional-fixtures";
@@ -66,4 +67,40 @@ test("does not run while an import is running", async () => {
   } finally {
     other.release(true);
   }
+});
+
+/** A street list that ends after a few lines, but is otherwise intact. */
+const shortStreets = () => {
+  const lines = strFromU8(fixtureBytes("regional/streets.csv")).split("\n");
+  return new Response(lines.slice(0, 3).join("\n"));
+};
+const postcodes = async () => {
+  const { rows } = await db.admin.query<{ n: number }>(
+    "select count(*)::int as n from market.region_postal_code",
+  );
+  return rows[0]?.n;
+};
+
+test("a shortened street list does not replace the stored postcodes", async () => {
+  await run();
+  const before = await postcodes();
+  answers[REGION_URLS.streets] = shortStreets;
+  await expect(run()).rejects.toThrow(/postcodes/);
+  expect(await postcodes()).toBe(before);
+});
+
+test("a shortened street list is rejected on the first load too", async () => {
+  answers[REGION_URLS.streets] = shortStreets;
+  await expect(run()).rejects.toThrow(/postcodes/);
+  expect(await stored()).toBe(0);
+});
+
+test("a stored list that would lose many postcodes is kept", async () => {
+  await run();
+  await db.admin.query(
+    `insert into market.region_postal_code (region_id, postal_code)
+     select id, '99' || n from market.region, generate_series(100, 119) n
+     where official_key = '01002000'`,
+  );
+  await expect(run()).rejects.toThrow(/postcodes/);
 });

@@ -68,27 +68,25 @@ export function searchFixturePlaces(input: string): PlaceHits {
   const query = parsePlaceQuery(input);
   if (!query) return { hits: [], more: false };
   const { regions, postalCodes } = places();
-  const text = "words" in query ? query.words.join(" ") : "";
+  const { postalCode, words } = query;
+  const text = words.join(" ");
+  const named = (region: RegisterRegion) =>
+    words.every((word) => ` ${normalise(region.name)}`.includes(` ${word}`));
 
-  const matches = regions
+  const found = regions
     .filter((region) => region.level === "municipality")
     .filter((region) => {
-      if ("postalCode" in query) {
+      if (postalCode) {
         return (
-          region.postalCode === query.postalCode ||
+          region.postalCode === postalCode ||
           postalCodes.some(
             (pair) =>
-              pair.postalCode === query.postalCode &&
-              pair.regionKey === region.key,
+              pair.postalCode === postalCode && pair.regionKey === region.key,
           )
         );
       }
-      const name = ` ${normalise(region.name)}`;
       const state = findPlace(region.key)?.state.name ?? "";
-      return (
-        query.words.every((word) => name.includes(` ${word}`)) ||
-        normalise(state) === text
-      );
+      return named(region) || normalise(state) === text;
     })
     .toSorted(
       (a, b) =>
@@ -96,6 +94,7 @@ export function searchFixturePlaces(input: string): PlaceHits {
           Number(normalise(a.name) === text) ||
         (b.inhabitants ?? 0) - (a.inhabitants ?? 0),
     );
+  const matches = postalCode && found.some(named) ? found.filter(named) : found;
   return {
     hits: matches.slice(0, MAX_HITS).map(({ key, name }) => {
       const place = findPlace(key);

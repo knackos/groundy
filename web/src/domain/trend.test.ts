@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { series } from "../../test/points";
 import { linearTrend, movingAverage } from "./trend";
 
@@ -25,4 +25,25 @@ test("movingAverage averages the last values and starts with a full window", () 
     { period: "2020-04-01", value: 5, provisional: true },
   ]);
   expect(movingAverage([], 3)).toEqual([]);
+});
+
+describe("missing months", () => {
+  // Rises by 1 per month: January to April and November to December 2020.
+  const gappy = [
+    ...series("2020-01-01", 1, [1, 2, 3, 4]),
+    ...series("2020-11-01", 1, [11, 12]),
+  ];
+
+  test("do not bend the linear trend", () => {
+    const { start, end } = linearTrend(gappy);
+    expect(start).toBeCloseTo(1, 10);
+    expect(end).toBeCloseTo(12, 10);
+  });
+
+  test("are never inside the window of an average", () => {
+    expect(movingAverage(gappy, 3).map(({ period }) => period)).toEqual([
+      "2020-03-01",
+      "2020-04-01",
+    ]);
+  });
 });

@@ -82,18 +82,18 @@ describe("inhabitants", () => {
     const series = parseInhabitants([
       editionZip(2023),
       editionZip(2024, (line) =>
-        line.slice(10, 18) === "01002000" ? "" : line,
+        line.slice(10, 18) === "09184112" ? "" : line,
       ),
     ]);
-    expect(series.some((one) => one.region === "01002000")).toBe(false);
-    expect(series.some((one) => one.region === "01002")).toBe(false);
+    expect(series.some((one) => one.region === "09184112")).toBe(false);
+    expect(series.some((one) => one.region === "09184")).toBe(false);
   });
 
   test("Eisenach counts towards the Wartburgkreis before the merger of 2021", () => {
-    // Kiel and Munich stand in for the two districts.
+    // Aschheim and Munich stand in for the two districts.
     const rename = (line: string) =>
       line
-        .replace(/^(60\d{8})01002000/, "$116056000")
+        .replace(/^(60\d{8})09184112/, "$116056000")
         .replace(/^(60\d{8})09162000/, "$116063105");
     const series = parseInhabitants([
       editionZip(2020, rename),
@@ -102,9 +102,9 @@ describe("inhabitants", () => {
       ),
     ]);
     const district = series.find((one) => one.region === "16063");
-    const kiel = read("inhabitants", "01002000");
+    const aschheim = read("inhabitants", "09184112");
     expect(at(district?.points ?? [], "2020-01-01").value).toBe(
-      1_488_202 + at(kiel, "2020-01-01").value,
+      1_488_202 + at(aschheim, "2020-01-01").value,
     );
   });
 });
