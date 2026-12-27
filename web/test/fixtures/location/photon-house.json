@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.5853266, 48.1578048]
+      },
+      "properties": {
+        "type": "house",
+        "street": "Leopoldstraße",
+        "housenumber": "50",
+        "postcode": "80802",
+        "city": "München",
+        "district": "Schwabing",
+        "state": "Bayern",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.5851421, 48.1579472]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Papa Benz",
+        "street": "Leopoldstraße",
+        "housenumber": "50",
+        "postcode": "80802",
+        "city": "München",
+        "district": "Schwabing",
+        "state": "Bayern",
+        "countrycode": "DE"
+      }
+    }
+  ]
+}

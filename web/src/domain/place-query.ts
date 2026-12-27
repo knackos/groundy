@@ -21,3 +21,59 @@ export function parsePlaceQuery(input: string): PlaceQuery | null {
   const postalCode = POSTAL_CODE.exec(words[at] ?? "")?.[1];
   return { postalCode, words: words.toSpliced(at, 1) };
 }
+
+const STATES = [
+  "Baden-Württemberg",
+  "Bayern",
+  "Berlin",
+  "Brandenburg",
+  "Bremen",
+  "Hamburg",
+  "Hessen",
+  "Mecklenburg-Vorpommern",
+  "Niedersachsen",
+  "Nordrhein-Westfalen",
+  "Rheinland-Pfalz",
+  "Saarland",
+  "Sachsen",
+  "Sachsen-Anhalt",
+  "Schleswig-Holstein",
+  "Thüringen",
+];
+
+/** Whether the input is only a place or its region, and not an address that also names one. */
+export function isWholePlace(
+  input: string,
+  hits: { name: string; district: string; state: string }[],
+): boolean {
+  const query = parsePlaceQuery(input);
+  if (!query) return false;
+  const text = query.words.join(" ");
+  if (text === "") return true;
+  return hits.some((hit) => {
+    const name = `${normalise(hit.name)} `;
+    const district = normalise(hit.district);
+    const state = normalise(hit.state);
+    const regions = [district, state, `${district} ${state}`];
+    if (regions.includes(text)) return true;
+    return query.words.some((_, index) => {
+      const start = query.words.slice(0, index + 1).join(" ");
+      const rest = query.words.slice(index + 1).join(" ");
+      return (
+        name.startsWith(`${start} `) && (rest === "" || regions.includes(rest))
+      );
+    });
+  });
+}
+
+/** "Neuenkirchen Niedersachsen": the state at the end and what comes before it. */
+export function splitState(
+  input: string,
+): { rest: string; state: string } | null {
+  const text = normalise(input.slice(0, MAX_LENGTH));
+  for (const state of STATES) {
+    const end = ` ${normalise(state)}`;
+    if (text.endsWith(end)) return { rest: text.slice(0, -end.length), state };
+  }
+  return null;
+}

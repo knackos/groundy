@@ -1,0 +1,150 @@
+import { expect, test, type Page } from "@playwright/test";
+import { fakeMapHost } from "./map-host";
+
+test.beforeEach(async ({ page }) => {
+  await fakeMapHost(page);
+});
+
+const HOUSE = "?lat=48.15780&lon=11.58533&address=";
+const NOTHING_RECORDED = "?lat=54.32000&lon=10.13000&address=";
+const open = (page: Page, query: string) =>
+  page.goto(
+    `/location${query.replace(/address=(.*)$/, (_, text: string) => `address=${encodeURIComponent(text)}`)}`,
+  );
+const facilities = (page: Page) =>
+  page.getByRole("region", { name: "Im Umkreis von 500 m" });
+const heading = (page: Page) => page.getByRole("heading", { level: 1 });
+
+test("an address shows how exact it is, its town and what is around", async ({
+  page,
+}) => {
+  await open(page, `${HOUSE}Leopoldstraße 50, 80802 München`);
+  await expect(heading(page)).toHaveText("Leopoldstraße 50, 80802 München");
+  await expect(page.getByText("Lage: auf die Hausnummer genau")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Zahlen zum Ort: München" }),
+  ).toHaveAttribute("href", "/places/09162000");
+
+  const rows = facilities(page).getByRole("listitem");
+  await expect(rows).toHaveCount(6);
+  const texts = await rows.allTextContents();
+  expect(texts[0]).toMatch(/^1\s*Großes Gebäude \(\d+ Etagen\) 150\sm$/);
+  for (const text of texts.slice(1))
+    expect(text).toMatch(/^–.*nicht gefunden$/);
+  await expect(facilities(page)).toContainText("Einträge können fehlen");
+  await expect(
+    facilities(page).getByRole("link", { name: /OpenStreetMap/ }),
+  ).toHaveAttribute("href", "https://www.openstreetmap.org/copyright");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+});
+
+test("an unknown house number is named and does not look exact", async ({
+  page,
+}) => {
+  await open(
+    page,
+    "?lat=48.15640&lon=11.58419&address=Leopoldstraße 5000, 80802 München",
+  );
+  await expect(heading(page)).toHaveText("Leopoldstraße, 80802 München");
+  await expect(page.getByText("Hausnummer 5000 nicht gefunden.")).toBeVisible();
+  await expect(
+    page.getByText(
+      "Lage: nur auf die Straße genau. Entfernungen sind ab dem markierten Punkt gemessen.",
+    ),
+  ).toBeVisible();
+});
+
+test("facilities are numbered by distance", async ({ page }) => {
+  await open(page, "?lat=48.14020&lon=11.56000");
+  const numbered = facilities(page)
+    .getByRole("listitem")
+    .filter({ hasText: /^\d/ });
+  await expect(numbered).toHaveCount(3);
+  const texts = await numbered.allTextContents();
+  expect(texts.map((text) => text[0])).toEqual(["1", "2", "3"]);
+  expect(texts[1]).toContain("· 2 gefunden");
+  const metres = texts.map((text) => Number(/(\d+)\sm$/.exec(text)?.[1]));
+  expect(metres).toEqual(metres.toSorted((a, b) => a - b));
+  expect(metres[2]).toBeLessThanOrEqual(500);
+});
+
+test("another stretch of the same street is still that street", async ({
+  page,
+}) => {
+  await open(
+    page,
+    "?lat=48.15980&lon=11.58490&address=Leopoldstraße 5000, 80802 München",
+  );
+  await expect(page.getByText(/Lage: nur auf die Straße genau/)).toBeVisible();
+});
+
+test("a point from the map gets the name of its town", async ({ page }) => {
+  await open(page, "?lat=48.14100&lon=11.56100");
+  await expect(heading(page)).toHaveText("Gewählter Punkt in München");
+  await expect(page.getByText("Lage: auf der Karte gewählt")).toBeVisible();
+  await expect(facilities(page)).toContainText("Bahnstrecke");
+});
+
+for (const [name, query] of [
+  ["an invented address", `${HOUSE}Schloss Traumblick`],
+  [
+    "an address whose point was changed",
+    "?lat=48.14100&lon=11.56100&address=Leopoldstraße 50, 80802 München",
+  ],
+  ["markup", `${HOUSE}<script>alert(1)</script>`],
+  ["an address that cannot be looked up", `${HOUSE}Störungsweg 1`],
+] as const) {
+  test(`${name} does not look exact`, async ({ page }) => {
+    await open(page, query);
+    await expect(heading(page)).toHaveText(query.split("address=")[1] ?? "");
+    await expect(page.getByText("Lage: Genauigkeit unbekannt")).toBeVisible();
+    await expect(facilities(page).getByRole("listitem")).toHaveCount(6);
+  });
+}
+
+test("a failed source is not the same as nothing found", async ({ page }) => {
+  await open(page, `${NOTHING_RECORDED}Holstenstraße, 24103 Kiel`);
+  await expect(heading(page)).toHaveText("Holstenstraße, 24103 Kiel");
+  await expect(facilities(page)).toContainText("Daten derzeit nicht verfügbar");
+  await expect(page.getByText("nicht gefunden")).toHaveCount(0);
+});
+
+test("a point outside Germany says so instead of listing anything", async ({
+  page,
+}) => {
+  await open(page, "?lat=55.00000&lon=7.00000");
+  await expect(heading(page)).toHaveText("Gewählter Punkt");
+  await expect(facilities(page)).toContainText(
+    "Dieser Punkt liegt außerhalb Deutschlands.",
+  );
+  await expect(facilities(page).getByRole("listitem")).toHaveCount(0);
+});
+
+for (const query of ["", "?lat=x&lon=y", "?lat=48.85&lon=2.35"]) {
+  test(`/location${query} is not found`, async ({ page }) => {
+    const response = await page.goto(`/location${query}`);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByText("Seite nicht gefunden")).toBeVisible();
+  });
+}
+
+test("fits a narrow phone without sideways scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, `${HOUSE}Leopoldstraße 50, 80802 München`);
+  await expect(facilities(page).getByRole("listitem")).toHaveCount(6);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(320);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the address page is complete", async ({ page }) => {
+    await open(page, `${HOUSE}Leopoldstraße 50, 80802 München`);
+    await expect(heading(page)).toBeVisible();
+    await expect(facilities(page).getByRole("listitem")).toHaveCount(6);
+    await expect(facilities(page).getByText("Tankstelle")).toBeVisible();
+  });
+});

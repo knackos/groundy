@@ -1,0 +1,19 @@
+import type { AddressHit } from "@/domain/address-query";
+import type { Facilities } from "@/domain/facilities";
+import type { LatLon } from "@/domain/geo";
+
+/**
+ * The only way for the user interface to get data about a point. Every method can fail on its own.
+ * Nothing that passes through here is stored or logged.
+ */
+export interface LocationReader {
+  /** Matching addresses first. Of several entries for one address, the one closest to `near`. */
+  findAddresses(input: string, near?: LatLon): Promise<AddressHit[]>;
+  /** Official key of the municipality, or of its district if that is all there is. `null` outside Germany. */
+  getTownKey(point: LatLon): Promise<string | null>;
+  /** `exact`: the point is known to the house. */
+  getFacilities(
+    point: LatLon,
+    options: { exact: boolean },
+  ): Promise<Facilities>;
+}

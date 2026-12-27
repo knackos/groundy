@@ -1,0 +1,117 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.5850301, 48.1793679]
+      },
+      "properties": {
+        "type": "street",
+        "name": "Leopoldstraße",
+        "postcode": "80807",
+        "city": "München",
+        "district": "Milbertshofen",
+        "state": "Bayern",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.5858845, 48.1707483]
+      },
+      "properties": {
+        "type": "street",
+        "name": "Leopoldstraße",
+        "postcode": "80804",
+        "city": "München",
+        "district": "Schwabing",
+        "state": "Bayern",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.5841868, 48.1564005]
+      },
+      "properties": {
+        "type": "street",
+        "name": "Leopoldstraße",
+        "postcode": "80802",
+        "city": "München",
+        "district": "Schwabing",
+        "state": "Bayern",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.5866786, 48.1642522]
+      },
+      "properties": {
+        "type": "street",
+        "name": "Leopoldstraße",
+        "postcode": "80802",
+        "city": "München",
+        "district": "Schwabing",
+        "state": "Bayern",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.5842067, 48.1567118]
+      },
+      "properties": {
+        "type": "street",
+        "name": "Leopoldstraße",
+        "postcode": "80802",
+        "city": "München",
+        "district": "Schwabing",
+        "state": "Bayern",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.5852441, 48.1802194]
+      },
+      "properties": {
+        "type": "street",
+        "name": "Leopoldstraße",
+        "postcode": "80807",
+        "city": "München",
+        "district": "Schwabing",
+        "state": "Bayern",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.585082, 48.1761741]
+      },
+      "properties": {
+        "type": "street",
+        "name": "Leopoldstraße",
+        "postcode": "80804",
+        "city": "München",
+        "district": "Schwabing",
+        "state": "Bayern",
+        "countrycode": "DE"
+      }
+    }
+  ]
+}

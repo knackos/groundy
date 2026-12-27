@@ -1,0 +1,144 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [9.7069897, 53.0324843]
+      },
+      "properties": {
+        "type": "house",
+        "street": "Hauptstraße",
+        "housenumber": "5",
+        "postcode": "29643",
+        "city": "Neuenkirchen",
+        "district": "Neuenkirchen",
+        "state": "Niedersachsen",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.3775899, 54.1352602]
+      },
+      "properties": {
+        "type": "house",
+        "street": "Hauptstraße",
+        "housenumber": "5",
+        "postcode": "17498",
+        "city": "Neuenkirchen",
+        "district": "Leist 2",
+        "state": "Mecklenburg-Vorpommern",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [9.7069737, 53.0325681]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Volksbank Lüneburger Heide e.G.",
+        "street": "Hauptstraße",
+        "housenumber": "5",
+        "postcode": "29643",
+        "city": "Neuenkirchen",
+        "district": "Neuenkirchen",
+        "state": "Niedersachsen",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [9.706848, 53.032564]
+      },
+      "properties": {
+        "type": "house",
+        "name": "VR-Bank",
+        "street": "Hauptstraße",
+        "housenumber": "5",
+        "postcode": "29643",
+        "city": "Neuenkirchen",
+        "district": "Neuenkirchen",
+        "state": "Niedersachsen",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [9.7068574, 53.032479]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Kreissparkasse Soltau",
+        "street": "Hauptstraße",
+        "housenumber": "5",
+        "postcode": "29643",
+        "city": "Neuenkirchen",
+        "district": "Neuenkirchen",
+        "state": "Niedersachsen",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [8.3879131, 52.1370088]
+      },
+      "properties": {
+        "type": "house",
+        "street": "Hauptstraße",
+        "housenumber": "5",
+        "postcode": "49326",
+        "city": "Melle",
+        "district": "Neuenkirchen",
+        "state": "Niedersachsen",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.8387431, 52.4686765]
+      },
+      "properties": {
+        "type": "house",
+        "street": "Hauptstraße",
+        "housenumber": "5",
+        "postcode": "49586",
+        "city": "Merzen",
+        "state": "Niedersachsen",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.7502852, 52.4344372]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Voltlager Hof",
+        "street": "Hauptstraße",
+        "housenumber": "5",
+        "postcode": "49599",
+        "city": "Voltlage",
+        "district": "Voltlage",
+        "state": "Niedersachsen",
+        "countrycode": "DE"
+      }
+    }
+  ]
+}

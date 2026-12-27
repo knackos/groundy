@@ -201,7 +201,7 @@ input {
 }
 
 .place-search label {
-  flex: 0 1 20rem;
+  flex: 0 1 24rem;
 }
 
 .place-search input {
@@ -219,6 +219,11 @@ input {
   margin: 0;
 }
 
+.hit-group {
+  margin: 1.5rem 0 0;
+  font-size: 1.125rem;
+}
+
 .place-hits {
   padding: 0;
   list-style: none;
@@ -227,6 +232,91 @@ input {
 .place-hits li {
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--border);
+}
+
+.location-map {
+  height: 22rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+@media (min-width: 48rem) {
+  .location-map {
+    height: 30rem;
+  }
+}
+
+/* The library has its own colours for its buttons, made for a light page. */
+.location-map button {
+  margin: 0;
+  border-radius: 0;
+  background-color: #ffffff;
+}
+
+.map-property,
+.map-picked {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #c0392b;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+.map-picked {
+  background: #7f8c8d;
+}
+
+.map-number {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  color: var(--background);
+  background: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+  text-align: center;
+}
+
+.facilities {
+  padding: 0;
+  list-style: none;
+}
+
+.facilities li {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.facility-number {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  color: var(--background);
+  background: var(--accent);
+  font-weight: 700;
+  line-height: 1.75rem;
+  text-align: center;
+}
+
+.facility-missing {
+  color: var(--muted);
+}
+
+.facility-missing .facility-number {
+  color: inherit;
+  background: none;
+}
+
+.facility-distance {
+  font-variant-numeric: tabular-nums;
 }
 
 .place-table {

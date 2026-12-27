@@ -1,14 +1,18 @@
 import { Pool } from "pg";
 import { PostgresReader } from "@/db/postgres-reader";
+import { LiveLocationReader } from "@/location/live-location-reader";
 import { FixtureReader } from "./fixture-reader";
+import type { LocationReader } from "./location-reader";
 import type { MarketReader } from "./market-reader";
+import { RecordedLocationReader } from "./recorded-location-reader";
 
+export type { LocationReader } from "./location-reader";
 export type { MarketReader, SeriesView } from "./market-reader";
 export type { Place, PlaceHits, RegionView } from "./region";
 
 let pool: Pool | undefined;
 
-/** The only place where the user interface is connected to a data store. */
+/** The only place where the user interface is connected to a data store or to outside services. */
 export function getMarketReader(): MarketReader {
   if (process.env.MARKET_DATA === "fixture") return new FixtureReader();
 
@@ -22,4 +26,19 @@ export function getMarketReader(): MarketReader {
     });
   }
   return new PostgresReader(pool);
+}
+
+let locationReader: LocationReader | undefined;
+
+export function getLocationReader(): LocationReader {
+  if (process.env.MARKET_DATA === "fixture") {
+    return new RecordedLocationReader();
+  }
+  return (locationReader ??= new LiveLocationReader({
+    fetch,
+    addressSearchUrl:
+      process.env.ADDRESS_SEARCH_URL || "https://photon.komoot.io/api/",
+    overpassUrl:
+      process.env.OVERPASS_URL || "https://overpass-api.de/api/interpreter",
+  }));
 }

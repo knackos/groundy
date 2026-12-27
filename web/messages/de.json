@@ -33,12 +33,64 @@
   },
   "search": {
     "title": "Ortssuche",
-    "label": "Ort oder Postleitzahl",
+    "label": "Ort, Postleitzahl oder Adresse",
     "submit": "Suchen",
-    "none": "Kein Ort gefunden. Bitte Schreibweise oder Postleitzahl prüfen.",
+    "places": "Orte",
+    "addresses": "Adressen",
+    "similar": "Ähnliche Adressen",
+    "none": "Nichts gefunden. Bitte Schreibweise prüfen.",
+    "addressesUnavailable": "Adressen können derzeit nicht gesucht werden.",
+    "addressSource": "Adressen:",
     "more": "Es gibt weitere Treffer. Bitte genauer suchen.",
     "source": "Postleitzahlen:",
     "licence": "© OpenStreetMap-Mitwirkende (ODbL)"
+  },
+  "location": {
+    "point": "Gewählter Punkt",
+    "pointIn": "Gewählter Punkt in {town}",
+    "precision": {
+      "house": "Lage: auf die Hausnummer genau",
+      "street": "Lage: nur auf die Straße genau. Entfernungen sind ab dem markierten Punkt gemessen.",
+      "map": "Lage: auf der Karte gewählt",
+      "unknown": "Lage: Genauigkeit unbekannt"
+    },
+    "missingNumber": "Hausnummer {number} nicht gefunden.",
+    "town": "Zahlen zum Ort: {town}",
+    "abroad": "Dieser Punkt liegt außerhalb Deutschlands.",
+    "around": "Im Umkreis von {metres}\u00a0m",
+    "kinds": {
+      "railway": "Bahnstrecke",
+      "motorway": "Autobahn",
+      "main_road": "Hauptstraße",
+      "fuel": "Tankstelle",
+      "mall": "Einkaufszentrum",
+      "large_building": "Großes Gebäude"
+    },
+    "floors": "({floors} Etagen)",
+    "count": "{count} gefunden",
+    "metres": "{metres}\u00a0m",
+    "veryClose": "unter 10\u00a0m",
+    "notFound": "nicht gefunden",
+    "own": {
+      "large_building": "{floors, plural, =0 {Das Gebäude selbst ist ein großes Gebäude.} other {Das Gebäude selbst hat # Etagen.}}",
+      "mall": "Die Adresse liegt in einem Einkaufszentrum."
+    },
+    "source": "Quelle:",
+    "licence": "© OpenStreetMap-Mitwirkende (ODbL)",
+    "incomplete": "Einträge können fehlen, besonders die Zahl der Etagen von Gebäuden."
+  },
+  "map": {
+    "label": "Karte. Die Liste darunter enthält dieselben Angaben als Text.",
+    "title": "Karte",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "twoFingers": "Zum Verschieben zwei Finger verwenden",
+    "ctrlScroll": "Zum Zoomen Strg gedrückt halten und scrollen",
+    "cmdScroll": "Zum Zoomen ⌘ gedrückt halten und scrollen",
+    "show": "Umgebung dieses Punktes anzeigen",
+    "unavailable": "Die Karte kann derzeit nicht angezeigt werden.",
+    "source": "© GeoBasis-DE / <agency>BKG</agency> ({year}) <licence>CC BY 4.0</licence>",
+    "privacy": "Die Karte wird direkt vom Bundesamt für Kartographie und Geodäsie geladen. Dabei werden Ihre IP-Adresse und der Kartenausschnitt übertragen."
   },
   "place": {
     "region": "Region",
