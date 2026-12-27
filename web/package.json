@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "../nextjs-guardrails/bin/verify fast"
+    "lint": "../nextjs-guardrails/bin/verify fast",
+    "db:migrate": "tsx --env-file-if-exists=../.env src/import/cli.ts migrate",
+    "market:import": "tsx --env-file-if-exists=../.env src/import/cli.ts import"
   },
   "dependencies": {
     "next": "16.5.3",
