@@ -62,6 +62,16 @@ test("takes the most precise key with 8 digits", () => {
   expect(parseSurroundings(body).townKey).toBe("01057001");
 });
 
+test("a point whose town is not known is still in Germany", () => {
+  const area = (admin_level: string, key: string) => ({
+    type: "area",
+    id: 1,
+    tags: { admin_level, "de:amtlicher_gemeindeschluessel": key },
+  });
+  const body = answer([area("4", "01"), area("6", "01053")]);
+  expect(parseSurroundings(body).townKey).toBe("01053");
+});
+
 test("reads every kind from real answers", () => {
   const munich = parseSurroundings(recorded("munich")).objects;
   const station = munich.find(({ kind }) => kind === "fuel");

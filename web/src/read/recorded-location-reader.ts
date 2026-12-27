@@ -24,6 +24,8 @@ const SURROUNDINGS: [LatLon, string][] = [
   [{ lat: 52.5186, lon: 13.3762 }, "overpass-berlin"],
   [{ lat: 55, lon: 7 }, "overpass-north-sea"],
 ];
+/** The answer for Berlin comes late, so that tests can do something in the meantime. */
+const LATE = { name: "overpass-berlin", ms: 1500 };
 /** A recording also serves for the points around it. */
 const REACH_METRES = 500;
 
@@ -57,5 +59,8 @@ async function around(point: LatLon) {
     ([at]) => nearestPoint(point, { type: "point", at }).metres <= REACH_METRES,
   )?.[1];
   if (!file) throw new Error("overpass: nothing recorded for this point");
+  if (file === LATE.name) {
+    await new Promise((resolve) => setTimeout(resolve, LATE.ms));
+  }
   return parseSurroundings(await recorded(file));
 }

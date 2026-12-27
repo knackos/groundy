@@ -8,7 +8,7 @@ import type { LatLon, Shape } from "@/domain/geo";
 import { parseJsonBody, SourceFormatError } from "./format";
 
 export type Surroundings = {
-  /** Official key of the municipality, or `null` outside Germany. */
+  /** Official key of the town, of its district if the town has none, or `null` outside Germany. */
   townKey: string | null;
   objects: MapObject[];
 };
@@ -77,7 +77,7 @@ export function parseSurroundings(body: string): Surroundings {
   };
 }
 
-/** Shorter keys belong to states, regions and districts. */
+/** The longest one, as shorter keys belong to states, regions and districts. */
 function townKeyOf(elements: MapElement[]): string | null {
   const [town] = elements
     .filter(({ type }) => type === "area")
@@ -85,8 +85,9 @@ function townKeyOf(elements: MapElement[]): string | null {
       key: tags[TOWN_KEY] ?? "",
       level: Number(tags.admin_level),
     }))
-    .filter(({ key }) => /^\d{8}$/.test(key))
-    .toSorted((a, b) => b.level - a.level);
+    // Associations of municipalities have 9 digits and are not in the register.
+    .filter(({ key }) => /^\d{2,8}$/.test(key))
+    .toSorted((a, b) => b.key.length - a.key.length || b.level - a.level);
   return town?.key ?? null;
 }
 

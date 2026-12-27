@@ -20,7 +20,10 @@ import { useDarkMode } from "./use-dark-mode";
 
 type MapLibre = typeof import("maplibre-gl");
 
-/** A new object for every loaded style, because a style removes what was drawn on the one before. */
+/**
+ * A new object for every loaded style, because a style removes what was drawn on the one before.
+ * There is none while a style is loading: drawing would fail then.
+ */
 type OpenMap = { library: MapLibre; map: MapLibreMap; dark: boolean };
 
 const CIRCLE = "circle";
@@ -101,6 +104,9 @@ function useMap(container: RefObject<HTMLDivElement | null>, at: LatLon) {
       opened.on("style.load", () => {
         style.current.loaded = true;
         setOpen({ library, map: opened, dark: style.current.dark });
+      });
+      opened.on("styledataloading", () => {
+        setOpen(null);
       });
       opened.on("sourcedata", (event) => {
         if (event.tile && ![CIRCLE, OTHERS].includes(event.sourceId)) tiles++;

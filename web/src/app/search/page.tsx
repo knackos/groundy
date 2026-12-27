@@ -106,10 +106,11 @@ function Addresses({ title, hits }: { title: string; hits: AddressHit[] }) {
     <HitList title={title}>
       {hits.map((hit) => {
         const label = addressLabel(hit);
+        const href = locationHref(hit.at, label);
         const { town, district, state } = hit;
         return (
-          <li key={label}>
-            <Link href={locationHref(hit.at, label)} prefetch={false}>
+          <li key={href}>
+            <Link href={href} prefetch={false}>
               {label}
             </Link>{" "}
             {[district === town ? undefined : district, state]

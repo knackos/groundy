@@ -223,3 +223,5 @@ What turned out differently while building address search, map and facilities:
 - **Overpass refuses requests at times** (status 429), once in 14 requests during the check of all 16 states. The page then says "Daten derzeit nicht verfügbar"; the app asks once more after two seconds.
 - **Streets that are squares.** Photon knows some squares only through their houses. Without a house number, these are listed as similar addresses.
 - **Long streets.** Which stretch of a street Photon returns depends on the wording. A link to a street therefore counts as confirmed if the street is found within 500 m of the point; for a house number it is 50 m.
+- **Same address in several villages.** Merged municipalities can have a Dorfstraße 5 in more than one village. Entries count as one address only if they are close together (500 m for houses, 1 km between the pieces of a street); otherwise the visitor chooses.
+- **Points without a known town.** If OpenStreetMap only knows the district of a point, the facilities are shown without a link to the town. "Außerhalb Deutschlands" appears only if there is no German key at all.

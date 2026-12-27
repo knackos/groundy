@@ -72,6 +72,21 @@ test.each([
   expect(parseAddressQuery(input)).toEqual(expected);
 });
 
+test.each([
+  ["5 d, 10117 Kiel", "5d"],
+  ["5 D 10117 Kiel", "5d"],
+  ["5d, D-10117 Kiel", "5d"],
+  ["5, D 10117 Kiel", "5"],
+  ["5 D-10117 Kiel", "5"],
+  ["5, D10117 Kiel", "5"],
+])("tells the D of Germany from the letter of the house: %s", (end, number) => {
+  expect(parseAddressQuery(`Am Bach ${end}`)).toEqual({
+    postalCode: "10117",
+    houseNumber: number,
+    words: ["am", "bach", "kiel"],
+  });
+});
+
 test("looks at the first 120 characters only", () => {
   expect(parseAddressQuery("a".repeat(10_000))?.words).toEqual([
     "a".repeat(120),
@@ -217,4 +232,77 @@ test("the label of a street without number or postcode", () => {
     address({ houseNumber: undefined, postalCode: undefined }),
   ]);
   expect(hit && addressLabel(hit)).toBe("Leopoldstraße, München");
+});
+
+test("the same address in two villages of a town is two addresses", () => {
+  const village = (district: string, lat: number) =>
+    address({
+      street: "Dorfstraße",
+      houseNumber: "5",
+      postalCode: "17291",
+      town: "Nordwestuckermark",
+      district,
+      at: { lat, lon: 13.7 },
+    });
+  const found = [village("Fürstenwerder", 53.3), village("Naugarten", 53.4)];
+  expect(
+    judgeAddresses("Dorfstraße 5, 17291 Nordwestuckermark", found).map(
+      ({ district, matches }) => [district, matches],
+    ),
+  ).toEqual([
+    ["Fürstenwerder", true],
+    ["Naugarten", true],
+  ]);
+  expect(
+    judgeAddresses("Dorfstraße 5, Naugarten", found)
+      .filter((hit) => hit.matches)
+      .map(({ district }) => district),
+  ).toEqual(["Naugarten"]);
+});
+
+test("a house in one town does not hide the street in another", () => {
+  const street = (town: string, lat: number, houseNumber?: string) =>
+    address({
+      street: "Hauptstraße",
+      town,
+      district: "Neuenkirchen",
+      houseNumber,
+      at: { lat, lon: 8 },
+    });
+  const hits = judgeAddresses("Hauptstraße 5 Neuenkirchen", [
+    street("Neuenkirchen", 52.2, "5"),
+    street("Neuenkirchen", 52.201),
+    street("Melle", 52.4),
+  ]);
+  expect(hits.map(({ town, precision }) => [town, precision])).toEqual([
+    ["Neuenkirchen", "house"],
+    ["Melle", "street"],
+  ]);
+});
+
+test.each([
+  ["12", "12;14"],
+  ["14", "12;14"],
+  ["14", "12,14"],
+  ["5a", "5a-c"],
+  ["5a-c", "5a-c"],
+  ["5 d", "5 d"],
+  ["12/1", "12/1"],
+  ["57", "55-57"],
+])("a link to number %s, found as %s, leads back", (entered, houseNumber) => {
+  const found = [address({ houseNumber })];
+  const [hit] = judgeAddresses(
+    `Leopoldstraße ${entered}, 80802 München`,
+    found,
+  );
+  expect(hit?.matches).toBe(true);
+  const label = hit ? addressLabel(hit) : "";
+  expect(judgeAddresses(label, found)[0]?.matches).toBe(true);
+});
+
+test("a link to a similar address leads back as well", () => {
+  const found = [address({ houseNumber: "12;14" })];
+  const [similar] = judgeAddresses("Leopoldweg 3, München", found);
+  const label = similar ? addressLabel(similar) : "";
+  expect(judgeAddresses(label, found)[0]?.matches).toBe(true);
 });

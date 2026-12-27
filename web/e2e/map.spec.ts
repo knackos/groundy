@@ -120,6 +120,32 @@ test("follows the choice between light and dark", async ({ page }) => {
   await expect(failed(page)).toBeHidden();
 });
 
+test("copes with facilities that arrive while the colours change", async ({
+  page,
+}) => {
+  await fakeMapHost(page);
+  let showDark = () => {};
+  const released = new Promise<void>((resolve) => (showDark = resolve));
+  await page.route("**/bm_web_drk.json", async (route) => {
+    await released;
+    await route.fulfill({ json: { version: 8, sources: {}, layers: [] } });
+  });
+  await page.goto("/location?lat=52.51860&lon=13.37620", {
+    waitUntil: "commit",
+  });
+  await expect(page.locator(".map-property")).toHaveCount(1);
+  await expect(rows(page)).toHaveCount(0);
+  const asked = page.waitForRequest("**/bm_web_drk.json");
+  await page.getByLabel("Dunkel").check();
+  await asked;
+  await expect(rows(page)).toHaveCount(6);
+  await page.waitForTimeout(300);
+  showDark();
+  await expect(numbers(page)).not.toHaveCount(0);
+  await expect(page.locator(".map-property")).toHaveCount(1);
+  await expect(rows(page)).toHaveCount(6);
+});
+
 test("loads after coming from the search page", async ({ page }) => {
   await fakeMapHost(page);
   await page.goto("/search?q=Hauptstraße 5 Neuenkirchen");
