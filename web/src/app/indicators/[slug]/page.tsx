@@ -12,7 +12,7 @@ import type { SeriesView } from "@/read/market-reader";
 import { loadSeries } from "../../load-series";
 import { SLUGS } from "../slugs";
 
-type Props = PageProps<"/kennzahlen/[slug]">;
+type Props = PageProps<"/indicators/[slug]">;
 
 async function indicatorOf({ params }: Props): Promise<TileKey> {
   const { slug } = await params;

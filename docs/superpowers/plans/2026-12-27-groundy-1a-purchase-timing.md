@@ -354,7 +354,7 @@ buildChartOptions(input: { series: { label: string; points: Point[]; axis: "left
 ### Task 8: Tiles and detail pages
 
 **Files:**
-- Create: `web/src/components/{indicator-tile,tile-grid}.tsx`, `web/src/components/tile-layout.ts`, `web/src/app/kennzahlen/[slug]/page.tsx`, `web/src/app/kennzahlen/slugs.ts`, `web/e2e/tiles.spec.ts`
+- Create: `web/src/components/{indicator-tile,tile-grid}.tsx`, `web/src/components/tile-layout.ts`, `web/src/app/indicators/[slug]/page.tsx`, `web/src/app/indicators/slugs.ts`, `web/e2e/tiles.spec.ts`
 - Modify: `web/src/app/page.tsx`, `web/messages/de.json`
 - Test: `web/src/components/tile-layout.test.ts`
 
@@ -366,7 +366,7 @@ const TILES = ["deposit_rate", "mortgage_rate", "pfandbrief_yield", "inflation",
 type TileLayout = { order: IndicatorKey[]; hidden: IndicatorKey[] };
 parseTileLayout(raw: string | null): TileLayout   // localStorage key "groundy.tiles.v1"
 ```
-Slugs in the same order: `leitzins`, `bauzins`, `pfandbriefrendite`, `inflation`, `preisindex`, `bip`.
+Slugs in the same order: `deposit-rate`, `mortgage-rate`, `pfandbrief-yield`, `inflation`, `house-price-index`, `gdp-growth`.
 
 **Behaviour:**
 - Tile: name, value, period, classification, small curve, region, source, date of the data. Text: "Höher als in {percent} % der letzten 10 Jahre, Trend steigend|fallend|seitwärts". Without a classification: "Zu wenige Daten für eine Einordnung".
@@ -375,7 +375,7 @@ Slugs in the same order: `leitzins`, `bauzins`, `pfandbriefrendite`, `inflation`
 - An unknown slug gives 404.
 
 - [ ] **Step 1:** Write unit tests for `parseTileLayout`: `null`, `"{"` and a wrong type give the default; unknown keys are dropped; duplicates are dropped; new tiles are added at the end.
-- [ ] **Step 2:** Write Playwright tests: six tiles visible; `FIXTURE_FAIL=gdp_growth` shows one error tile and five intact ones (a server start of its own as a second Playwright project); a hidden tile stays hidden after reloading; a click on Bauzins opens `/kennzahlen/bauzins` with "4,26 %" and "vorläufig"; `/kennzahlen/unbekannt` returns 404.
+- [ ] **Step 2:** Write Playwright tests: six tiles visible; `FIXTURE_FAIL=gdp_growth` shows one error tile and five intact ones (a server start of its own as a second Playwright project); a hidden tile stays hidden after reloading; a click on Bauzins opens `/indicators/mortgage-rate` with "4,26 %" and "vorläufig"; `/indicators/unknown` returns 404.
 - [ ] **Step 3:** Run, expected FAIL.
 - [ ] **Step 4:** Implement, `FIXTURE_FAIL` only in the `FixtureReader`.
 - [ ] **Step 5:** Run the tests, expected PASS.

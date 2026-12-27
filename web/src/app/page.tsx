@@ -11,7 +11,7 @@ import { SourceNote } from "@/components/source-note";
 import { TileGrid } from "@/components/tile-grid";
 import type { TileKey } from "@/components/tile-layout";
 import type { SeriesView } from "@/read/market-reader";
-import { SLUGS } from "./kennzahlen/slugs";
+import { SLUGS } from "./indicators/slugs";
 import { loadSeries } from "./load-series";
 
 export default function Home() {
@@ -65,7 +65,7 @@ function tile(indicator: TileKey) {
   );
 }
 
-const tileHref = (indicator: TileKey) => `/kennzahlen/${SLUGS[indicator]}`;
+const tileHref = (indicator: TileKey) => `/indicators/${SLUGS[indicator]}`;
 
 async function Affordability() {
   const series = await loadSeries("affordability_index");

@@ -28,7 +28,12 @@ test("answers carry the security headers", async ({ request }) => {
   expect(second["content-security-policy"]).not.toBe(policy);
 });
 
-for (const path of ["/", "/kennzahlen/bauzins", "/kennzahlen/x", "/x/y"]) {
+for (const path of [
+  "/",
+  "/indicators/mortgage-rate",
+  "/indicators/x",
+  "/x/y",
+]) {
   test(`${path} respects the policy and loads nothing from elsewhere`, async ({
     page,
     baseURL,
@@ -47,7 +52,7 @@ for (const path of ["/", "/kennzahlen/bauzins", "/kennzahlen/x", "/x/y"]) {
       }
     });
     await page.goto(path);
-    if (path === "/" || path.endsWith("bauzins")) {
+    if (path === "/" || path.endsWith("mortgage-rate")) {
       const chart = page.locator(".chart-canvas").first();
       await expect(chart.locator("svg")).toBeVisible();
       await chart.hover(); // the tooltip uses inline styles

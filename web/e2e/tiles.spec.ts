@@ -67,7 +67,7 @@ test("a broken stored layout falls back to the default", async ({ page }) => {
 test("a tile opens the page of its indicator", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Bauzins", exact: true }).click();
-  await expect(page).toHaveURL(/\/kennzahlen\/bauzins$/);
+  await expect(page).toHaveURL(/\/indicators\/mortgage-rate$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bauzins");
   await expect(page.getByText("4,26 %").first()).toBeVisible();
   await expect(page.getByText(/vorläufig/).first()).toBeVisible();
@@ -76,21 +76,21 @@ test("a tile opens the page of its indicator", async ({ page }) => {
 });
 
 for (const slug of [
-  "leitzins",
-  "pfandbriefrendite",
+  "deposit-rate",
+  "pfandbrief-yield",
   "inflation",
-  "preisindex",
-  "bip",
+  "house-price-index",
+  "gdp-growth",
 ]) {
   test(`has a page for ${slug}`, async ({ page }) => {
-    expect((await page.goto(`/kennzahlen/${slug}`))?.status()).toBe(200);
+    expect((await page.goto(`/indicators/${slug}`))?.status()).toBe(200);
     await expect(page.locator(".chart-canvas svg")).toBeVisible();
   });
 }
 
 test("an unknown indicator is not found", async ({ page }) => {
-  for (const slug of ["unbekannt", "toString"]) {
-    const response = await page.goto(`/kennzahlen/${slug}`);
+  for (const slug of ["unknown", "toString"]) {
+    const response = await page.goto(`/indicators/${slug}`);
     expect(response?.status()).toBe(404);
   }
   await expect(page.getByText("Seite nicht gefunden")).toBeVisible();
