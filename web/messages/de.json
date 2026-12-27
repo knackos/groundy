@@ -12,8 +12,12 @@
   "percent": "{value} %",
   "indicators": {
     "affordability_index": "Belastungsindex",
+    "deposit_rate": "Leitzins",
+    "mortgage_rate": "Bauzins",
+    "pfandbrief_yield": "Pfandbriefrendite",
+    "inflation": "Inflation",
     "house_price_index": "Preisindex",
-    "mortgage_rate": "Bauzins"
+    "gdp_growth": "Wirtschaftswachstum (BIP)"
   },
   "affordability": {
     "title": "Kaufzeitpunkt Deutschland",
@@ -38,7 +42,11 @@
   },
   "chart": {
     "range": "Zeitraum",
-    "ranges": { "5y": "5 Jahre", "10y": "10 Jahre", "all": "Alles" },
+    "ranges": {
+      "5y": "5 Jahre",
+      "10y": "10 Jahre",
+      "all": "Alles"
+    },
     "trend": "Trendlinie",
     "trends": {
       "off": "Aus",
@@ -68,5 +76,30 @@
   "source": {
     "region": "Region: {region}",
     "retrieved": "Datenstand: {period}, abgerufen am {date}"
+  },
+  "classification": {
+    "text": "Höher als in {prozent} % der letzten 10 Jahre, Trend {trend}",
+    "none": "Zu wenige Daten für eine Einordnung",
+    "trend": {
+      "up": "steigend",
+      "down": "fallend",
+      "flat": "seitwärts"
+    }
+  },
+  "tiles": {
+    "title": "Kennzahlen",
+    "edit": "Anpassen",
+    "done": "Fertig",
+    "reset": "Zurücksetzen",
+    "up": "{name} nach oben",
+    "down": "{name} nach unten",
+    "hide": "{name} ausblenden",
+    "show": "{name} einblenden",
+    "hideShort": "Ausblenden",
+    "showShort": "Einblenden"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "home": "Zur Startseite"
   }
 }

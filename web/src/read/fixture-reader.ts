@@ -79,6 +79,10 @@ export class FixtureReader implements MarketReader {
     indicator: IndicatorKey,
     regionKey: string,
   ): Promise<SeriesView | null> {
+    // Lets the end-to-end tests see how a failing indicator is shown.
+    if (process.env.FIXTURE_FAIL === indicator) {
+      throw new Error(`${indicator} fails because of FIXTURE_FAIL`);
+    }
     if (regionKey !== "DE") return null;
     const sourced = CATALOGUE.find((d) => d.indicator === indicator);
     const derived = DERIVED.find((d) => d.indicator === indicator);

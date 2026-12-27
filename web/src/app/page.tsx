@@ -1,14 +1,19 @@
 import { useTranslations } from "next-intl";
-import { Suspense, useId, type ReactNode } from "react";
+import { Suspense } from "react";
 import {
   AffordabilityPanel,
   chartFields,
 } from "@/components/affordability-panel";
+import { IndicatorTile, TileHeading } from "@/components/indicator-tile";
 import { ScenarioForm } from "@/components/scenario-form";
+import { Loading, Section, Unavailable } from "@/components/section";
 import { SeriesChart } from "@/components/series-chart";
 import { SourceNote } from "@/components/source-note";
+import { TileGrid } from "@/components/tile-grid";
+import type { TileKey } from "@/components/tile-layout";
 import { quarterlyRate } from "@/domain/affordability";
 import type { SeriesView } from "@/read/market-reader";
+import { SLUGS } from "./kennzahlen/slugs";
 import { loadSeries } from "./load-series";
 
 // Rendered for each request, so that the build needs no database.
@@ -27,33 +32,48 @@ export default function Home() {
       <Section title={t("pricesAndRates.title")}>
         <PricesAndRates />
       </Section>
+      <Section title={t("tiles.title")}>
+        <TileGrid
+          tiles={{
+            deposit_rate: tile("deposit_rate"),
+            mortgage_rate: tile("mortgage_rate"),
+            pfandbrief_yield: tile("pfandbrief_yield"),
+            inflation: tile("inflation"),
+            house_price_index: tile("house_price_index"),
+            gdp_growth: tile("gdp_growth"),
+          }}
+        />
+      </Section>
     </main>
   );
 }
 
-function Section({
-  title,
-  main = false,
-  children,
-}: {
-  title: string;
-  main?: boolean;
-  children: ReactNode;
-}) {
-  const t = useTranslations();
-  const id = useId();
-  const Heading = main ? "h1" : "h2";
+async function Tile({ indicator }: { indicator: TileKey }) {
   return (
-    <section aria-labelledby={id}>
-      <Heading id={id}>{title}</Heading>
-      <Suspense fallback={<p>{t("loading")}</p>}>{children}</Suspense>
-    </section>
+    <IndicatorTile
+      indicator={indicator}
+      href={tileHref(indicator)}
+      series={await loadSeries(indicator)}
+    />
   );
 }
 
-function Unavailable() {
-  return <p>{useTranslations()("unavailable")}</p>;
+function tile(indicator: TileKey) {
+  return (
+    <Suspense
+      fallback={
+        <>
+          <TileHeading indicator={indicator} href={tileHref(indicator)} />
+          <Loading />
+        </>
+      }
+    >
+      <Tile indicator={indicator} />
+    </Suspense>
+  );
 }
+
+const tileHref = (indicator: TileKey) => `/kennzahlen/${SLUGS[indicator]}`;
 
 async function Affordability() {
   const series = await loadSeries("affordability_index");
