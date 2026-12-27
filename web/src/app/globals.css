@@ -418,6 +418,10 @@ thead th {
   margin: 0 0 0.5rem;
 }
 
+.tile strong {
+  white-space: nowrap;
+}
+
 .tile-hidden {
   border-style: dashed;
 }

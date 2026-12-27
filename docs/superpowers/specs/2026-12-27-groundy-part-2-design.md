@@ -210,7 +210,8 @@ Map library, map style details within Groundy's light and dark colours, storage 
 
 ## 11. Open
 
-- To be checked at the start of the plans: licence of the UBA noise service (2b), reference period of the wind grid (2b).
+- Licence of the UBA noise service: not stated by the service. To be confirmed by the UBA before publication, see section 13.
+- Settled: reference period of the wind grid, see section 13.
 
 ## 12. Addendum after 2a (2026-12-27)
 
@@ -227,3 +228,15 @@ What turned out differently while building address search, map and facilities:
 - **Long streets.** Which stretch of a street Photon returns depends on the wording. A link to a street therefore counts as confirmed if the street is found within 500 m of the point; for a house number it is 50 m.
 - **Same address in several villages.** Merged municipalities can have a Dorfstraße 5 in more than one village. Entries count as one address only if they are close together (500 m for houses, 1 km between the pieces of a street); otherwise the visitor chooses.
 - **Points without a known town.** If OpenStreetMap only knows the district of a point, the facilities are shown without a link to the town. "Außerhalb Deutschlands" appears only if there is no German key at all.
+
+## 13. Addendum for 2b (2026-12-27)
+
+What was decided or turned out differently for sun, precipitation, wind and noise:
+
+- **Current years instead of long-term grids.** The ready-made grids cover 1991–2020 (sun, precipitation) and 1981–2000 (wind). The owner wants current data **[Decided]**. All three values are now the mean of the last ten complete years, calculated by us **[Call]**. A single year swings too much: Munich had 1,173 mm of precipitation in 2024 and 755 mm in 2025.
+- **Another source for wind.** HOSTRADA, hourly, 1 km cells with an effective resolution of about 3 km instead of 200 m. Its values are not comparable with the old map, so the page does not mention a change.
+- **Gaps on the coast.** HOSTRADA has no value for 0.6 % of the land cells, among them the centre of Kiel. The closest cell within 1.5 km is used, and the page says so.
+- **One request for each noise layer.** A combined request is not faster and would lose all levels at once. The time limit is 25 seconds without a second attempt; without JavaScript the page waits 8 seconds at most.
+- **Age of the noise maps.** They are renewed every five years, last in 2022, and are the newest there are.
+- **Gaps in the noise maps** also occur in the middle of mapped areas, for example at Munich main station. Day and night can differ in whether they are mapped.
+- **Licence of the noise maps.** The service states none. GeoNutzV, which allows free use with attribution, probably applies.
