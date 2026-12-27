@@ -43,7 +43,7 @@ export type ChartColors = {
 /** Selected for each background, not inverted; checked for colour vision deficiencies. */
 export const CHART_COLORS: Record<"light" | "dark", ChartColors> = {
   light: {
-    series: ["#257de0", "#f47230"],
+    series: ["#257de0", "#d9590f"],
     text: "#666666",
     grid: "#e7e7e7",
     highlight: "rgba(0, 184, 148, 0.18)",
@@ -117,6 +117,21 @@ export function buildChartOptions(input: {
       symbolSize: 8,
       lineStyle: { width: 2, cap: "round", join: "round" },
       itemStyle: { color: colors.series[i] },
+      endLabel:
+        series.length > 1
+          ? {
+              show: true,
+              formatter: entry.label,
+              align: "right",
+              verticalAlign: "bottom",
+              offset: [-4, -8],
+              color: colors.text,
+              fontWeight: "bold",
+              textBorderColor: colors.surface,
+              textBorderWidth: 3,
+            }
+          : undefined,
+      labelLayout: { moveOverlap: "shiftY" },
       markArea:
         i === 0 && highlighted?.size
           ? {

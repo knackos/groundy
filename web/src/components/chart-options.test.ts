@@ -168,3 +168,15 @@ test("neighbouring highlighted quarters become one band", () => {
     [{ xAxis: "2016-10-01" }, { xAxis: "2017-01-01" }],
   ]);
 });
+
+test("two lines are named directly, so that colour is not the only difference", () => {
+  const names = (entries: Parameters<typeof buildChartOptions>[0]["series"]) =>
+    (
+      buildChartOptions({ series: entries, range: "all", trend: "auto" })
+        .series as { id: string; endLabel?: { formatter: string } }[]
+    )
+      .filter(({ id }) => id.startsWith("data"))
+      .map(({ endLabel }) => endLabel?.formatter);
+  expect(names([left(quarters), right(months)])).toEqual(["Index", "Zins"]);
+  expect(names([left(quarters)])).toEqual([undefined]);
+});

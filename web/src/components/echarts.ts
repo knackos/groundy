@@ -6,6 +6,7 @@ import {
   TooltipComponent,
 } from "echarts/components";
 import { init, use as register } from "echarts/core";
+import { LabelLayout } from "echarts/features";
 import { SVGRenderer } from "echarts/renderers";
 
 // Only what the line charts need. Loaded in the browser on demand, see series-chart.tsx.
@@ -15,6 +16,7 @@ register([
   LegendComponent,
   MarkAreaComponent,
   TooltipComponent,
+  LabelLayout,
   SVGRenderer,
 ]);
 
