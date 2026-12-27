@@ -1,6 +1,6 @@
 # Groundy part 2: location and surroundings
 
-As of 2026-12-27 · Status: draft, waiting for the owner's approval
+As of 2026-12-27 · Status: approved on 2026-12-27
 Basis: `docs/BRIEF.md`, the design of part 1 and the conversation about part 2.
 
 Markers: **[Decided]** = said or confirmed by the owner. **[Accepted]** = proposed in the conversation and accepted with the overall summary. **[Call]** = settled in this document and not discussed; may be corrected.
@@ -116,10 +116,10 @@ The owner asked for this to be weighed for each kind of data and expects runtime
 
 | Data | Source | State of the check |
 |---|---|---|
-| Address search | Photon, `photon.komoot.io/api`, from OSM | tested. Returns `type` house or street, postcode, town, state. An unknown house number falls back to the street without saying so. One building can appear several times, as shops in it. |
+| Address search | Photon, `photon.komoot.io/api`, from OSM | tested. Returns `type` house or street, postcode, town, state. An unknown house number falls back to the street without saying so. One building can appear several times, as shops in it. For a street that does not exist it returns similar ones; these must be offered as similar, never opened as the one entered. |
 | Town of a point | Overpass `is_in` with `de:amtlicher_gemeindeschluessel` | tested, 0.3 s. Gives the 8-digit key at level 8, or level 6 for independent cities (Kiel). Lookup in our own register by this key. Berlin, Hamburg and Bremen tested as well. |
 | Facilities | Overpass, `overpass-api.de` | tested, 0.1 to 0.5 s for a 1 km circle, up to 530 kB. Rejected a request with a faked browser user agent (406). Users should stay below about 10,000 requests and 1 GB per day. |
-| Map | basemap.de vector tiles, `sgx.geodatenzentrum.de` | style, tiles, icons and fonts come from this one host, cross-origin access is allowed. Attribution is contained in the style. Licence text still to be read. |
+| Map | basemap.de vector tiles, `sgx.geodatenzentrum.de` | style, tiles, icons and fonts come from this one host, cross-origin access is allowed. Attribution is contained in the style. Licence: CC BY 4.0 with a prescribed attribution. |
 | Sun | DWD, global radiation 1991–2020, 1 km grid | downloaded, 0.7 MB packed |
 | Precipitation | DWD, 1991–2020, 1 km grid, file `_17` (year) | downloaded, 0.6 MB packed |
 | Wind | DWD, 10 m above ground, 200 m grid | downloaded, 4 MB packed, 72 MB as text. Reference period to be read from its description. |
@@ -163,7 +163,7 @@ The boundaries of part 1 stay: sources, import, domain logic and the user interf
 - Groundy's server queries address, facility and noise services, so these do not see the visitor's device **[Accepted]**. They do see the address or point.
 - The map loads in the browser. The Federal Agency for Cartography and Geodesy, which runs the map server, sees the visitor's IP address and the area shown. This belongs in the privacy policy **[Accepted]**.
 - This **replaces the rule of parts 1a and 1b "no third-party requests from the browser"** with exactly one exception: the map host. The Content Security Policy allows that host only for what the map needs (`connect-src`, `img-src`, and a worker from our own origin). In-app navigation keeps the policy of the first page loaded, so the exception applies to the whole site or the address page is opened with a full page load.
-- **A shared link contains the address and the point [Call, see section 11].** So the recipient sees the same page. The precision is never taken from the link, because anyone can edit it: the server looks the address up again. If that is not possible or does not match the point, the page shows the point with "Genauigkeit unbekannt".
+- **A shared link contains the address and the point [Decided].** So the recipient sees the same page. The precision is never taken from the link, because anyone can edit it: the server looks the address up again. If that is not possible or does not match the point, the page shows the point with "Genauigkeit unbekannt".
 - The page is marked `noindex`. The app writes neither search text nor coordinates to its own logs, including request addresses inside error objects. An access log of a later hosting environment is beyond the app; switching it off or shortening it belongs to the publication.
 - 2a shows a short notice at the map that it is loaded from the Federal Agency for Cartography and Geodesy. The full privacy policy remains part of the launch, as set in part 1. **[Call]**
 - Coordinates from the address bar are checked: valid numbers, inside Germany. Search text is limited in length. Only configured hosts are contacted, never a URL built from user input.
@@ -208,5 +208,4 @@ Map library, map style details within Groundy's light and dark colours, storage 
 
 ## 11. Open
 
-- **What may a shared link reveal?** This document assumes address and point, so that a link sent to a partner opens the same page. The alternative is the point only: the address then does not appear in the link, but after opening it the page shows "Gewählter Punkt in Kiel" without address and precision.
-- To be checked at the start of the plans: licence texts of basemap.de (2a) and of the UBA noise service (2b), reference period of the wind grid (2b).
+- To be checked at the start of the plans: licence of the UBA noise service (2b), reference period of the wind grid (2b).
