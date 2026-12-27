@@ -39,9 +39,9 @@ test("answers carry the security headers", async ({ request }) => {
 });
 
 for (const path of [
-  "/",
+  "/market",
   "/indicators/mortgage-rate",
-  "/places/01002000",
+  "/places/01002000/figures",
   "/indicators/x",
   "/x/y",
 ]) {
@@ -63,7 +63,7 @@ for (const path of [
       }
     });
     await page.goto(path);
-    if (path === "/" || /mortgage-rate|places/.test(path)) {
+    if (/market|mortgage-rate|places/.test(path)) {
       const chart = page.locator(".chart-canvas").first();
       await expect(chart.locator("svg")).toBeVisible();
       // The tooltip uses inline styles. A chart that is still being set up misses the mouse.
@@ -97,7 +97,7 @@ test("the address page contacts the map server and nobody else", async ({
     if (/^http/.test(protocol)) hosts.add(origin);
   });
   await fakeMapHost(page);
-  await page.goto("/location?lat=48.14020&lon=11.56000");
+  await page.goto("/location/details?lat=48.14020&lon=11.56000");
   await expect(page.locator(".map-number")).toHaveCount(3);
   await page.waitForLoadState("networkidle");
   expect(problems).toEqual([]);

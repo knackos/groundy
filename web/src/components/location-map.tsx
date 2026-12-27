@@ -12,7 +12,7 @@ import {
   useState,
   type RefObject,
 } from "react";
-import { locationHref, parseLocation } from "@/app/location/href";
+import { locationDetailsHref, parseLocation } from "@/app/location/href";
 import { RADIUS_METRES, type FacilityRow } from "@/domain/facilities";
 import type { LatLon } from "@/domain/geo";
 import { circle, mapColour, styleUrl } from "./map-style";
@@ -63,7 +63,7 @@ export function LocationMap({
       )}
       {picked && (
         <p>
-          <Link href={locationHref(picked)} prefetch={false}>
+          <Link href={locationDetailsHref(picked)} prefetch={false}>
             {t("show")}
           </Link>
         </p>

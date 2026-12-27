@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("one failing indicator leaves the other tiles intact", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/market");
   const tiles = page
     .getByRole("region", { name: "Kennzahlen" })
     .getByRole("listitem");

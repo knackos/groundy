@@ -149,6 +149,18 @@
     "other": "Für {place} nicht verfügbar. Das Diagramm zeigt {region}.",
     "gap": "Lücken im Diagramm: Für diese Zeiträume liegen hier noch keine Werte vor."
   },
+  "overview": {
+    "title": "Überblick",
+    "back": "Zum Überblick",
+    "details": {
+      "market": "Details zum Markt",
+      "town": "Details zum Ort",
+      "location": "Details zu Lage und Umwelt"
+    }
+  },
+  "market": {
+    "title": "Markt in Deutschland"
+  },
   "affordability": {
     "title": "Kaufzeitpunkt Deutschland",
     "summary": "Im {quarter} war die Monatsrate für eine Immobilie, gemessen am Einkommen, {direction, select, higher {{percent} % höher als} lower {{percent} % niedriger als} other {so hoch wie}} im Durchschnitt seit {year}.",

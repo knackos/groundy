@@ -9,7 +9,7 @@ const comparison = (page: Page) =>
   page.getByRole("region", { name: "Preise und Zinsen im Vergleich" });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/market");
   // The chart is drawn in the browser, so from here on the page reacts to input.
   await expect(affordability(page).locator("svg").first()).toBeVisible();
 });
@@ -183,7 +183,7 @@ test("switches between light and dark and sends the choice with the page", async
   await expect(line).toBeAttached();
 
   // The server knows the choice, so the page never flashes in the other colours.
-  const html = await (await page.request.get("/")).text();
+  const html = await (await page.request.get("/market")).text();
   expect(html).toContain('data-theme="dark"');
   await page.reload();
   await expect(page.getByLabel("Dunkel")).toBeChecked();

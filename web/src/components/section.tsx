@@ -3,22 +3,25 @@ import { Suspense, useId, type ReactNode } from "react";
 
 /** A titled part of a page that loads on its own. */
 export function Section({
+  id,
   title,
   main = false,
   complete = false,
   children,
 }: {
+  /** Where a link can lead to. */
+  id?: string;
   title: string;
   main?: boolean;
   /** Sent together with the rest of the page, for browsers without JavaScript. */
   complete?: boolean;
   children: ReactNode;
 }) {
-  const id = useId();
+  const headingId = useId();
   const Heading = main ? "h1" : "h2";
   return (
-    <section aria-labelledby={id}>
-      <Heading id={id}>{title}</Heading>
+    <section id={id} aria-labelledby={headingId}>
+      <Heading id={headingId}>{title}</Heading>
       <Part complete={complete}>{children}</Part>
     </section>
   );
