@@ -40,6 +40,11 @@ const INDICATORS: Record<
   affordability_index: { unit: "index", decimals: 1, flatThreshold: 1 },
   disposable_income: { unit: "million_eur", decimals: 0, flatThreshold: 5000 },
   population: { unit: "thousand_persons", decimals: 0, flatThreshold: 50 },
+  inhabitants: { unit: "persons", decimals: 0, flatThreshold: 0 },
+  unemployment_rate: { unit: "percent", decimals: 1, flatThreshold: 0.2 },
+  median_age: { unit: "years", decimals: 1, flatThreshold: 0.2 },
+  gdp_per_capita: { unit: "eur", decimals: 0, flatThreshold: 500 },
+  company_insolvencies: { unit: "cases", decimals: 0, flatThreshold: 0 },
 };
 
 const SOURCES: Record<SourceKey | "groundy", SeriesView["source"]> = {
@@ -57,6 +62,16 @@ const SOURCES: Record<SourceKey | "groundy", SeriesView["source"]> = {
     name: "Eurostat",
     url: "https://ec.europa.eu/eurostat/",
     attribution: "Quelle: Eurostat",
+  },
+  destatis: {
+    name: "Statistisches Bundesamt (Destatis)",
+    url: "https://www.destatis.de/",
+    attribution: "Quelle: Statistisches Bundesamt (Destatis)",
+  },
+  labour_agency: {
+    name: "Statistik der Bundesagentur für Arbeit",
+    url: "https://statistik.arbeitsagentur.de/",
+    attribution: "Quelle: Statistik der Bundesagentur für Arbeit",
   },
   groundy: {
     name: "Groundy",

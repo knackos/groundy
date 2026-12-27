@@ -1,6 +1,7 @@
 import { strFromU8 } from "fflate";
+import type { Point } from "@/domain/types";
 import { readSheet, unzip } from "./archive";
-import { SourceFormatError } from "./format";
+import { SourceFormatError, toSeries, type RegionPoints } from "./format";
 
 export type RegisterRegion = {
   /** 2 digits for a state, 5 for a district, 8 for a municipality. */
@@ -34,6 +35,26 @@ export const STATE_NUTS: Record<string, string> = {
   "16": "DEG",
 };
 
+/** Names as the labour agency and GENESIS write them. */
+export const STATE_NAMES: Record<string, string> = {
+  "Schleswig-Holstein": "01",
+  Hamburg: "02",
+  Niedersachsen: "03",
+  Bremen: "04",
+  "Nordrhein-Westfalen": "05",
+  Hessen: "06",
+  "Rheinland-Pfalz": "07",
+  "Baden-Württemberg": "08",
+  Bayern: "09",
+  Saarland: "10",
+  Berlin: "11",
+  Brandenburg: "12",
+  "Mecklenburg-Vorpommern": "13",
+  Sachsen: "14",
+  "Sachsen-Anhalt": "15",
+  Thüringen: "16",
+};
+
 /** Record types of the register. The others are levels that Groundy does not use. */
 const LEVELS: Record<
   string,
@@ -52,12 +73,12 @@ export function parseRegister(body: Uint8Array): {
   regions: RegisterRegion[];
 } {
   const file = [...unzip(body)].find(([name]) =>
-    /^GV100AD.*\.txt$/i.test(name),
+    /^GV100AD.*\.(txt|asc)$/i.test(name),
   );
   if (!file) throw new SourceFormatError("the register file is missing");
 
   let asOf = "";
-  const regions = strFromU8(file[1])
+  const regions = decode(file[1])
     .split(/\r?\n/)
     .flatMap((line): RegisterRegion[] => {
       const type = LEVELS[line.slice(0, 2)];
@@ -97,6 +118,15 @@ export function parseRegister(body: Uint8Array): {
     throw new SourceFormatError("the register has no date");
   }
   return { asOf, regions };
+}
+
+/** Editions up to 2018 are in Latin-1, later ones in UTF-8. */
+function decode(file: Uint8Array): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(file);
+  } catch {
+    return strFromU8(file, true);
+  }
 }
 
 const unreadable = (line: string) =>
@@ -153,3 +183,39 @@ const csvFields = (line: string) =>
     line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g),
     ([, quoted, plain]) => quoted?.replaceAll('""', '"') ?? plain ?? "",
   );
+
+/** Districts that merged after the first edition: Eisenach became part of the Wartburgkreis in 2021. */
+const MERGED_DISTRICTS: Record<string, string> = { "16056": "16063" };
+
+/**
+ * Inhabitants at the end of each year for every municipality of the latest edition. Districts,
+ * states and Germany are the sums of their municipalities at the time.
+ */
+export function parseInhabitants(editions: Uint8Array[]): RegionPoints[] {
+  const years = editions
+    .map((body) => {
+      const { asOf, regions } = parseRegister(body);
+      const totals = new Map<string, number>();
+      for (const { key, parentKey, inhabitants } of regions) {
+        if (inhabitants === null) continue;
+        const district = MERGED_DISTRICTS[parentKey] ?? parentKey;
+        for (const region of [key, district, key.slice(0, 2), "DE"]) {
+          totals.set(region, (totals.get(region) ?? 0) + inhabitants);
+        }
+      }
+      return { period: `${asOf.slice(0, 4)}-01-01`, totals };
+    })
+    .toSorted((a, b) => (a.period < b.period ? -1 : 1));
+
+  return [...(years.at(-1)?.totals.keys() ?? [])].map((region) => ({
+    region,
+    points: toSeries(
+      years.flatMap(({ period, totals }): Point[] => {
+        const value = totals.get(region);
+        return value === undefined
+          ? []
+          : [{ period, value, provisional: false }];
+      }),
+    ),
+  }));
+}

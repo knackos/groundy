@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Point } from "@/domain/types";
-import { SourceFormatError, toSeries } from "./format";
+import { SourceFormatError, toSeries, type RegionPoints } from "./format";
 
 const answerSchema = z.object({
   id: z.array(z.string()),
@@ -15,20 +15,51 @@ const answerSchema = z.object({
   status: z.record(z.string(), z.string()).optional(),
 });
 
+type Answer = z.infer<typeof answerSchema>;
+
 /**
- * Quarterly series from a JSON-stat answer. Values are stored flat, row by row in the order
- * of `id`. `select` must name a category for every dimension that has more than one.
+ * One series from a JSON-stat answer. `select` must name a category for every dimension that has
+ * more than one.
  */
 export function parseEurostatJson(
   body: unknown,
   select: Record<string, string>,
 ): Point[] {
+  return toSeries(readPoints(parseAnswer(body), select));
+}
+
+/** The series of all German regions in an answer. Regions without values are left out. */
+export function parseEurostatRegions(
+  body: unknown,
+  select: Record<string, string>,
+): RegionPoints[] {
+  const answer = parseAnswer(body);
+  const regions = Object.keys(answer.dimension.geo?.category.index ?? {})
+    .filter((geo) => geo.startsWith("DE"))
+    .flatMap((geo) => {
+      const points = readPoints(answer, { ...select, geo });
+      return points.length > 0
+        ? [{ region: geo, points: toSeries(points) }]
+        : [];
+    });
+  if (regions.length === 0) throw new SourceFormatError("no regions found");
+  return regions;
+}
+
+function parseAnswer(body: unknown): Answer {
   const parsed = answerSchema.safeParse(body);
   if (!parsed.success) throw new SourceFormatError(parsed.error.message);
-  const { id, size, dimension, value, status } = parsed.data;
-  if (id.length !== size.length) {
+  if (parsed.data.id.length !== parsed.data.size.length) {
     throw new SourceFormatError("id and size do not match");
   }
+  return parsed.data;
+}
+
+/** Values are stored flat, row by row in the order of `id`. */
+function readPoints(
+  { id, size, dimension, value, status }: Answer,
+  select: Record<string, string>,
+): Point[] {
   for (const name of Object.keys(select)) {
     if (!id.includes(name)) throw new SourceFormatError(`no dimension ${name}`);
   }
@@ -56,25 +87,25 @@ export function parseEurostatJson(
     return found;
   }
 
-  const quarters = Object.entries(dimension.time?.category.index ?? {});
-  return toSeries(
-    quarters.flatMap(([quarter, i]): Point[] => {
-      const key = String(offset + i * timeStride);
-      const number = value[key];
-      if (number === undefined || number === null) return [];
-      return [
-        {
-          period: quarterPeriod(quarter),
-          value: number,
-          provisional: status?.[key]?.includes("p") ?? false,
-        },
-      ];
-    }),
-  );
+  const periods = Object.entries(dimension.time?.category.index ?? {});
+  return periods.flatMap(([period, i]): Point[] => {
+    const key = String(offset + i * timeStride);
+    const number = value[key];
+    if (number === undefined || number === null) return [];
+    return [
+      {
+        period: periodStart(period),
+        value: number,
+        provisional: status?.[key]?.includes("p") ?? false,
+      },
+    ];
+  });
 }
 
-function quarterPeriod(quarter: string): string {
-  const [, year, number] = /^(\d{4})-Q([1-4])$/.exec(quarter) ?? [];
-  if (!year) throw new SourceFormatError(`invalid quarter "${quarter}"`);
-  return `${year}-${String(Number(number) * 3 - 2).padStart(2, "0")}-01`;
+/** First day of "2026-Q1" or "2026". */
+function periodStart(period: string): string {
+  const [, year, quarter] = /^(\d{4})(?:-Q([1-4]))?$/.exec(period) ?? [];
+  if (!year) throw new SourceFormatError(`invalid period "${period}"`);
+  const month = quarter ? Number(quarter) * 3 - 2 : 1;
+  return `${year}-${String(month).padStart(2, "0")}-01`;
 }
