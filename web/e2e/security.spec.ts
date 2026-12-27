@@ -56,8 +56,12 @@ for (const path of [
     if (path === "/" || /mortgage-rate|places/.test(path)) {
       const chart = page.locator(".chart-canvas").first();
       await expect(chart.locator("svg")).toBeVisible();
-      await chart.hover(); // the tooltip uses inline styles
-      await expect(chart).toContainText(/, .* \d{4}: /);
+      // The tooltip uses inline styles. A chart that is still being set up misses the mouse.
+      await expect(async () => {
+        await page.mouse.move(0, 0);
+        await chart.hover();
+        await expect(chart).toContainText(/, .* \d{4}: /, { timeout: 500 });
+      }).toPass({ timeout: 10_000 });
     } else {
       await expect(page.getByText("Seite nicht gefunden")).toBeVisible();
     }
