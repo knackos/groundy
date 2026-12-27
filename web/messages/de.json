@@ -153,6 +153,11 @@
     "title": "Überblick",
     "back": "Zum Überblick",
     "disclaimer": "Die Einschätzungen gelten aus Sicht eines Käufers, jede für sich. Sie sind keine Empfehlung.",
+    "notFound": "Nicht gefunden: {kinds} (im Umkreis von {metres}\u00a0m).",
+    "neighbour": "Wert des nächsten Feldes, etwa {metres}\u00a0m entfernt",
+    "years": "Mittel {from}–{to}",
+    "townUnknown": "Der Ort dieses Punktes ist nicht bekannt.",
+    "locationSources": "Quellen: <osm>© OpenStreetMap-Mitwirkende (ODbL)</osm> · <dwd>Deutscher Wetterdienst</dwd> (Sonne und Niederschlag <ccby>CC BY 4.0</ccby>, Wind <geonutzv>GeoNutzV</geonutzv>; Mittelwerte: eigene Berechnung) · <uba>Umweltbundesamt</uba>, Lärmkartierung 2022",
     "groups": {
       "buy": "Kaufzeitpunkt in Deutschland",
       "economy": "Wirtschaft in Deutschland",
@@ -229,6 +234,7 @@
       "facility": "Kann Lärm, Verkehr oder Schatten bringen.",
       "noTrend": "Keine Einordnung möglich: zu wenige Daten.",
       "unmapped": "Nicht kartiert heißt nicht leise.",
+      "noValue": "Für diesen Punkt liegt kein Wert vor.",
       "unavailable": "Daten derzeit nicht verfügbar"
     }
   },

@@ -41,6 +41,7 @@ test("answers carry the security headers", async ({ request }) => {
 for (const path of [
   "/",
   "/places/01002000",
+  "/location?lat=48.14020&lon=11.56000",
   "/market",
   "/indicators/mortgage-rate",
   "/places/01002000/figures",
@@ -65,7 +66,7 @@ for (const path of [
       }
     });
     await page.goto(path);
-    if (path === "/" || path === "/places/01002000") {
+    if (["/", "/places/01002000"].includes(path) || /^\/location/.test(path)) {
       await expect(page.locator(".indication")).not.toHaveCount(0);
       await expect(page.getByText("Daten werden geladen")).toHaveCount(0);
     } else if (/market|mortgage-rate|places/.test(path)) {

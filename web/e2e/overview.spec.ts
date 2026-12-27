@@ -3,6 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 const BUY = "Kaufzeitpunkt in Deutschland";
 const ECONOMY = "Wirtschaft in Deutschland";
 const LOCATION = "Lage und Umwelt";
+const ADDRESS = "Leopoldstraße 50, 80802 München";
+const HOUSE = `/location?lat=48.15780&lon=11.58533&address=${encodeURIComponent(ADDRESS)}`;
+const BERLIN = "/location?lat=52.51860&lon=13.37620";
 const MARKS = /eher günstig|eher ungünstig|neutral/;
 
 const group = (page: Page, name: string | RegExp) =>
@@ -133,4 +136,132 @@ test("a town without a rate of its own never passes off that of the district", a
 test("overviews fit a narrow phone", async ({ page }) => {
   await expectFit(page, "/");
   await expectFit(page, "/places/01002000");
+  await expectFit(page, HOUSE);
+});
+
+const expectHouse = async (page: Page) => {
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ADDRESS);
+  await expect(page.getByText("Lage: auf die Hausnummer genau")).toBeVisible();
+  await expect(line(page, BUY, "Bauzins")).toContainText("4,26 %");
+  await expect(lines(page, /^Ort: München/)).toHaveCount(5);
+
+  const building = lines(page, LOCATION).filter({ hasText: "Großes Gebäude" });
+  await expect(building).toHaveCount(1);
+  await expect(building).toContainText(/150\sm/);
+  await expect(building).toContainText("eher ungünstig");
+  const missing = lines(page, LOCATION).filter({ hasText: "Nicht gefunden:" });
+  await expect(missing).toContainText("Tankstelle");
+  await expect(missing).toContainText("500");
+  await expect(missing).toContainText("Einträge können fehlen");
+  await expect(missing).not.toContainText(MARKS);
+
+  for (const [figure, value, mark] of [
+    ["Sonne", "1.256", "eher günstig"],
+    ["Niederschlag", "940", "eher ungünstig"],
+    ["Wind", "2,5", "eher günstig"],
+    ["Lärm Straße", "60–64", "eher ungünstig"],
+  ] as const) {
+    await expect(line(page, LOCATION, figure)).toContainText(value);
+    await expect(line(page, LOCATION, figure)).toContainText(mark);
+  }
+};
+
+test("an address fills all four groups", async ({ page }) => {
+  await page.goto(HOUSE);
+  await expectHouse(page);
+  await expect(line(page, LOCATION, "Sonne")).toContainText("2016–2025");
+  for (const name of [
+    /OpenStreetMap/,
+    "Deutscher Wetterdienst",
+    "Umweltbundesamt",
+  ]) {
+    await expect(
+      group(page, LOCATION).getByRole("link", { name }),
+    ).toBeVisible();
+  }
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+  await expect(page.locator("canvas, .chart-canvas")).toHaveCount(0);
+  await group(page, LOCATION)
+    .getByRole("link", { name: "Details zu Lage und Umwelt" })
+    .click();
+  await expect(page).toHaveURL(
+    /\/location\/details\?lat=48\.15780&lon=11\.58533&/,
+  );
+  expect(new URL(page.url()).searchParams.get("address")).toBe(ADDRESS);
+});
+
+test("what is not known about noise is told apart and never marked", async ({
+  page,
+}) => {
+  await page.goto(BERLIN);
+  const road = line(page, LOCATION, "Lärm Straße");
+  await expect(road).toContainText("55–59 dB");
+  await expect(road).toContainText("Nacht (LNight): nicht verfügbar");
+  await expect(road).toContainText("eher ungünstig");
+  const rail = line(page, LOCATION, "Lärm Schiene");
+  await expect(rail).toContainText("nicht kartiert");
+  await expect(rail).toContainText("Nicht kartiert heißt nicht leise.");
+  await expect(rail).not.toContainText(MARKS);
+  await expect(line(page, LOCATION, "Sonne")).toContainText("neutral");
+});
+
+test("a slow source holds up only its own lines", async ({ page }) => {
+  // The recorded surroundings of this point come late.
+  await page.goto(BERLIN, { waitUntil: "commit" });
+  await expect(line(page, LOCATION, "Sonne")).toContainText("neutral");
+  await expect(line(page, BUY, "Bauzins")).toContainText("4,26 %");
+  await expect(line(page, LOCATION, "Im Umkreis von 500 m")).toContainText(
+    "Daten werden geladen",
+  );
+  await expect(line(page, LOCATION, "Im Umkreis von 500 m")).toHaveCount(0);
+  await expect(
+    lines(page, LOCATION).filter({ hasText: "Bahnstrecke" }),
+  ).not.toHaveCount(0);
+});
+
+test("on the coast a missing value says so, a neighbour's is labelled", async ({
+  page,
+}) => {
+  await page.goto("/location?lat=54.18000&lon=12.08000");
+  const sun = line(page, LOCATION, "Sonne");
+  await expect(sun).toContainText("Für diesen Punkt liegt kein Wert vor.");
+  await expect(sun).not.toContainText(MARKS);
+  await expect(line(page, LOCATION, "Wind")).toContainText(
+    /Wert des nächsten Feldes, etwa 700\sm entfernt/,
+  );
+});
+
+test("sources that failed never read like good news", async ({ page }) => {
+  await page.goto("/location?lat=54.32000&lon=10.13000");
+  await expect(group(page, "Ort")).toContainText(
+    "Daten derzeit nicht verfügbar",
+  );
+  const failed = lines(page, LOCATION);
+  await expect(failed).toHaveCount(6); // surroundings, three of climate, two of noise
+  for (const one of await failed.all()) {
+    await expect(one).toContainText("Daten derzeit nicht verfügbar");
+    await expect(one).not.toContainText(MARKS);
+  }
+});
+
+test("a point outside Germany says so and lists nothing", async ({ page }) => {
+  await page.goto("/location?lat=55.00000&lon=7.00000");
+  for (const name of ["Ort", LOCATION]) {
+    await expect(group(page, name)).toContainText(
+      "Dieser Punkt liegt außerhalb Deutschlands.",
+    );
+    await expect(lines(page, name)).toHaveCount(0);
+  }
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the overview of an address is complete", async ({ page }) => {
+    await page.goto(HOUSE);
+    await expectHouse(page);
+    await expect(page.getByText("Daten werden geladen")).toHaveCount(0);
+  });
 });

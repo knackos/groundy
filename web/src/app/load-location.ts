@@ -100,6 +100,9 @@ export const loadClimate = cache(async function loadClimate(
   }
 });
 
+/** Without JavaScript the whole page waits for the noise maps, which can be very slow. */
+export const PATIENCE_MS = 8000;
+
 /** The source can take 25 seconds. After `withinMs` its answer no longer counts. */
 export async function loadNoise(
   at: LatLon,

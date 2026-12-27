@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PlaceSearch } from "@/components/place-search";
 import { Part } from "@/components/section";
+import {
+  LocationGroup,
+  MarketGroups,
+  Overview,
+  TownOfPoint,
+} from "../overview";
 import { LocationHeading, ReloadWithoutScript } from "./heading";
-import { locationDetailsHref, locationHref, parseLocation } from "./href";
+import { locationHref, parseLocation } from "./href";
 
 type Props = PageProps<"/location">;
 
@@ -20,13 +25,13 @@ export async function generateMetadata({
   };
 }
 
+/** The overview of a point: the market, its town and what is around it. */
 export default async function LocationPage({ searchParams }: Props) {
   const params = await searchParams;
   const spot = parseLocation(params);
   if (!spot) notFound();
   const { at, address } = spot;
   const complete = params.complete !== undefined;
-  const t = await getTranslations("overview");
   return (
     <main>
       {!complete && <ReloadWithoutScript href={locationHref(at, address)} />}
@@ -34,11 +39,11 @@ export default async function LocationPage({ searchParams }: Props) {
       <Part complete={complete}>
         <LocationHeading at={at} address={address} />
       </Part>
-      <p>
-        <Link href={locationDetailsHref(at, address)} prefetch={false}>
-          {t("details.location")}
-        </Link>
-      </p>
+      <Overview>
+        <MarketGroups complete={complete} />
+        <TownOfPoint at={at} complete={complete} />
+        <LocationGroup at={at} address={address} complete={complete} />
+      </Overview>
     </main>
   );
 }

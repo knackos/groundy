@@ -16,7 +16,13 @@ type JudgedReason =
   | keyof Climate;
 type NeutralReason = "inflation" | "inhabitants" | "age" | "gdpPerCapita";
 type SingleReason =
-  NeutralReason | "noise" | "facility" | "noTrend" | "unmapped" | "unavailable";
+  | NeutralReason
+  | "noise"
+  | "facility"
+  | "noTrend"
+  | "unmapped"
+  | "noValue"
+  | "unavailable";
 /** A key below `overview.reasons`. */
 export type ReasonKey = `${JudgedReason}.${Mark}` | SingleReason;
 /** What has to stand below `overview.reasons`. */
@@ -83,7 +89,8 @@ export function indicateClimate(
   kind: keyof Climate,
   climate: ClimateValue | undefined,
 ): Indication {
-  if (!climate || climate.value === null) return UNAVAILABLE;
+  if (!climate) return UNAVAILABLE;
+  if (climate.value === null) return { mark: null, reason: "noValue" };
   const ratio = climate.value / climate.average;
   return judged(
     kind,

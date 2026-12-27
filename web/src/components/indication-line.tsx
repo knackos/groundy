@@ -18,7 +18,7 @@ export function IndicationLine({
   note,
   indication: { mark, reason },
 }: {
-  name: string;
+  name: ReactNode;
   value?: ReactNode;
   /** What else is needed to read the value correctly. */
   note?: ReactNode;
@@ -51,7 +51,7 @@ function Line({
   value,
   children,
 }: {
-  name: string;
+  name: ReactNode;
   value?: ReactNode;
   children?: ReactNode;
 }) {

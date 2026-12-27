@@ -1,15 +1,39 @@
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Fragment, type ReactNode } from "react";
-import { LoadingLine, SeriesLine } from "@/components/indication-line";
+import type { ClimateKind } from "@/components/environment-tiles";
+import {
+  IndicationLine,
+  LoadingLine,
+  SeriesLine,
+} from "@/components/indication-line";
 import type { Overviewed } from "@/components/indications";
+import {
+  ClimateLine,
+  FacilityLines,
+  LocationSources,
+  NoiseLine,
+} from "@/components/location-lines";
 import { OverviewGroup } from "@/components/overview-group";
 import { placeLevels, type PlaceLevel } from "@/components/place-levels";
-import { Part } from "@/components/section";
+import { Loading, Part, Unavailable } from "@/components/section";
+import { RADIUS_METRES } from "@/domain/facilities";
+import type { LatLon } from "@/domain/geo";
+import type { NoiseKind } from "@/domain/noise";
 import type { Place, SeriesView } from "@/read";
 import type { RegionalIndicator } from "@/sources/catalogue";
+import {
+  isAbroad,
+  loadClimate,
+  loadFacilities,
+  loadNoise,
+  loadTownKey,
+  PATIENCE_MS,
+} from "./load-location";
 import { loadPlaceRows, PLACE_INDICATORS } from "./load-place-rows";
 import { loadSeries } from "./load-series";
+import { loadTown } from "./load-town";
+import { locationDetailsHref } from "./location/href";
 import { placeFiguresHref } from "./places/href";
 
 const MARKET = {
@@ -162,6 +186,129 @@ export function EmptyGroup({ kind }: { kind: "town" | "location" }) {
       <p>{t(`empty.${kind}`)}</p>
     </OverviewGroup>
   );
+}
+
+type Spot = { at: LatLon; address?: string; complete: boolean };
+
+/** The town a point lies in, or why there is none. */
+export function TownOfPoint({ at, complete }: Omit<Spot, "address">) {
+  const t = useTranslations("overview.groups");
+  return (
+    <Part
+      complete={complete}
+      fallback={
+        <OverviewGroup title={t("town")}>
+          <Loading />
+        </OverviewGroup>
+      }
+    >
+      <FoundTown at={at} complete={complete} />
+    </Part>
+  );
+}
+
+async function FoundTown({ at, complete }: Omit<Spot, "address">) {
+  const town = await loadTown(at);
+  if (town) return <TownGroup place={town.place} complete={complete} />;
+  const t = await getTranslations();
+  return (
+    <OverviewGroup title={t("overview.groups.town")}>
+      {town === undefined ? (
+        <Unavailable />
+      ) : (
+        <p>
+          {(await loadTownKey(at)) === null
+            ? t("location.abroad")
+            : t("overview.townUnknown")}
+        </p>
+      )}
+    </OverviewGroup>
+  );
+}
+
+const CLIMATE = ["sun", "precipitation", "wind"] as const;
+const NOISE = ["rail", "road"] as const;
+
+/** What is around a point. Its lines load independently, because each source can be slow or fail. */
+export function LocationGroup({ at, address, complete }: Spot) {
+  const t = useTranslations();
+  const loading = (kind: ClimateKind | NoiseKind) => (
+    <LoadingLine key={kind} name={t(`environment.names.${kind}`)} />
+  );
+  return (
+    <OverviewGroup
+      title={t("overview.groups.location")}
+      details={{
+        href: locationDetailsHref(at, address),
+        label: t("overview.details.location"),
+      }}
+      sources={<LocationSources />}
+    >
+      <Part
+        complete={complete}
+        fallback={
+          <ul className="indications">
+            <LoadingLine
+              name={t("location.around", { metres: RADIUS_METRES })}
+            />
+          </ul>
+        }
+      >
+        <Surroundings at={at} address={address} />
+      </Part>
+      <ul className="indications">
+        <Part complete={complete} fallback={CLIMATE.map(loading)}>
+          <ClimateLines at={at} />
+        </Part>
+        {NOISE.map((kind) => (
+          <Part key={kind} complete={complete} fallback={loading(kind)}>
+            <NoiseAt at={at} kind={kind} complete={complete} />
+          </Part>
+        ))}
+      </ul>
+    </OverviewGroup>
+  );
+}
+
+async function Surroundings({ at, address }: Omit<Spot, "complete">) {
+  const facilities = await loadFacilities(at, address);
+  if (facilities) return <FacilityLines {...facilities} />;
+  const t = await getTranslations("location");
+  if (facilities === null) return <p>{t("abroad")}</p>;
+  return (
+    <ul className="indications">
+      <IndicationLine
+        name={t("around", { metres: RADIUS_METRES })}
+        indication={{ mark: null, reason: "unavailable" }}
+      />
+    </ul>
+  );
+}
+
+/** Does not wait for the slower question whether the point is in Germany, unless there is no value. */
+async function ClimateLines({ at }: { at: LatLon }) {
+  const climate = await loadClimate(at);
+  const empty = CLIMATE.every(
+    (kind) => (climate[kind]?.value ?? null) === null,
+  );
+  if (empty && (await isAbroad(at))) return null;
+  return CLIMATE.map((kind) => (
+    <ClimateLine key={kind} kind={kind} climate={climate[kind]} />
+  ));
+}
+
+async function NoiseAt({
+  at,
+  kind,
+  complete,
+}: {
+  at: LatLon;
+  kind: NoiseKind;
+  complete: boolean;
+}) {
+  if (await isAbroad(at)) return null;
+  const noise = await loadNoise(at, kind, complete ? PATIENCE_MS : undefined);
+  return <NoiseLine kind={kind} noise={noise} />;
 }
 
 /** Each source of a group once. */

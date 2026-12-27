@@ -4,7 +4,7 @@ import type { Noise, NoiseKind, NoiseLevel } from "@/domain/noise";
 import type { Climate, ClimateValue } from "@/read";
 import { Loading, Unavailable } from "./section";
 
-type ClimateKind = keyof Climate;
+export type ClimateKind = keyof Climate;
 
 const DIGITS: Record<ClimateKind, number> = {
   sun: 0,
@@ -12,7 +12,7 @@ const DIGITS: Record<ClimateKind, number> = {
   wind: 1,
 };
 const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
-const LICENCES: Record<ClimateKind, string> = {
+export const LICENCES: Record<ClimateKind, string> = {
   sun: CC_BY,
   precipitation: CC_BY,
   wind: "https://www.gesetze-im-internet.de/geonutzv/",
@@ -66,13 +66,7 @@ function ClimateText({
   metresAway,
 }: ClimateValue & { kind: ClimateKind }) {
   const t = useTranslations("environment");
-  const format = useFormatter();
-  const digits = DIGITS[kind];
-  const number = (amount: number) =>
-    format.number(amount, {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-    });
+  const number = useClimateNumber(kind);
   // As text: a year is written without a separator.
   const years = { from: `${from}`, to: `${to}` };
   return (
@@ -81,10 +75,7 @@ function ClimateText({
         <p>{t("noValue")}</p>
       ) : (
         <p className="latest-value">
-          {t.rich(`values.${kind}`, {
-            value: number(value),
-            strong: (text) => <strong>{text}</strong>,
-          })}
+          <ClimateAmount kind={kind} value={value} />
         </p>
       )}
       <p>{t(`averages.${kind}`, { value: number(average) })}</p>
@@ -110,6 +101,31 @@ function ClimateText({
       </p>
     </>
   );
+}
+
+export function useClimateNumber(kind: ClimateKind) {
+  const format = useFormatter();
+  const digits = DIGITS[kind];
+  return (amount: number) =>
+    format.number(amount, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+}
+
+/** A value with its unit. */
+export function ClimateAmount({
+  kind,
+  value,
+}: {
+  kind: ClimateKind;
+  value: number;
+}) {
+  const number = useClimateNumber(kind);
+  return useTranslations("environment").rich(`values.${kind}`, {
+    value: number(value),
+    strong: (text) => <strong>{text}</strong>,
+  });
 }
 
 /** The official levels of day and night. A gap in the map must not look like silence. */
@@ -143,7 +159,7 @@ export function NoiseTile({ kind, noise }: { kind: NoiseKind; noise: Noise }) {
   );
 }
 
-function Level({ level }: { level: NoiseLevel }) {
+export function Level({ level }: { level: NoiseLevel }) {
   const t = useTranslations("environment.levels");
   if (typeof level === "string") return t(level);
   const { from, to, withinMetres } = level;

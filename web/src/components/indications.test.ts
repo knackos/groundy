@@ -133,11 +133,13 @@ test.each<["sun" | "precipitation" | "wind", number, Mark]>([
 });
 
 test("a climate without a value has no mark", () => {
-  const none = { mark: null, reason: "unavailable" };
-  expect(indicateClimate("sun", undefined)).toEqual(none);
+  expect(indicateClimate("sun", undefined)).toEqual({
+    mark: null,
+    reason: "unavailable",
+  });
   expect(
     indicateClimate("wind", { value: null, average: 3, from: 2016, to: 2025 }),
-  ).toEqual(none);
+  ).toEqual({ mark: null, reason: "noValue" });
 });
 
 const BAND = { from: 55, to: 59 };

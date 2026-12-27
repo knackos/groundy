@@ -20,6 +20,7 @@ import {
   loadClimate,
   loadFacilities,
   loadNoise,
+  PATIENCE_MS,
 } from "../../load-location";
 import { loadTown } from "../../load-town";
 import { placeFiguresHref } from "../../places/href";
@@ -103,8 +104,6 @@ async function Surroundings({ at, address }: Spot) {
 
 const CLIMATE = ["sun", "precipitation", "wind"] as const;
 const NOISE = ["rail", "road"] as const;
-/** Without JavaScript the whole page waits for the noise maps, which can be very slow. */
-const PATIENCE_MS = 8000;
 
 async function Environment({
   at,
