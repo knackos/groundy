@@ -79,6 +79,19 @@
     "licence": "© OpenStreetMap-Mitwirkende (ODbL)",
     "incomplete": "Einträge können fehlen, besonders die Zahl der Etagen von Gebäuden."
   },
+  "map": {
+    "label": "Karte. Die Liste darunter enthält dieselben Angaben als Text.",
+    "title": "Karte",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "twoFingers": "Zum Verschieben zwei Finger verwenden",
+    "ctrlScroll": "Zum Zoomen Strg gedrückt halten und scrollen",
+    "cmdScroll": "Zum Zoomen ⌘ gedrückt halten und scrollen",
+    "show": "Umgebung dieses Punktes anzeigen",
+    "unavailable": "Die Karte kann derzeit nicht angezeigt werden.",
+    "source": "© GeoBasis-DE / <agency>BKG</agency> ({year}) <licence>CC BY 4.0</licence>",
+    "privacy": "Die Karte wird direkt vom Bundesamt für Kartographie und Geodäsie geladen. Dabei werden Ihre IP-Adresse und der Kartenausschnitt übertragen."
+  },
   "place": {
     "region": "Region",
     "levels": {

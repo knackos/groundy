@@ -1,4 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fakeMapHost } from "./map-host";
+
+test.beforeEach(async ({ page }) => {
+  await fakeMapHost(page);
+});
 
 const search = async (page: Page, query: string) => {
   await page.getByLabel("Ort, Postleitzahl oder Adresse").fill(query);

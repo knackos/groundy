@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { FacilityList } from "@/components/facility-list";
+import { LocationMap } from "@/components/location-map";
 import { PlaceSearch } from "@/components/place-search";
 import { Part, Section, Unavailable } from "@/components/section";
 import type { LatLon } from "@/domain/geo";
@@ -54,6 +55,7 @@ export default async function LocationPage({ searchParams }: Props) {
       <Part complete={complete} fallback={null}>
         <TownLink at={spot.at} />
       </Part>
+      {complete ? <NoMap /> : <MapSection {...spot} />}
       <Section title={t("around")} complete={complete}>
         <Surroundings {...spot} />
       </Section>
@@ -107,14 +109,50 @@ async function loadTown(at: LatLon) {
 }
 
 async function Surroundings({ at, address }: Spot) {
-  const [{ precision }, townKey] = await Promise.all([
-    locate(at, address),
-    loadTownKey(at),
-  ]);
-  if (townKey === null) return <Abroad />;
-  // Also when there is no town key: the source is asked once for both and remembers its answer.
-  const facilities = await loadFacilities(at, precision === "house");
+  const facilities = await loadFacilities(at, address);
+  if (facilities === null) return <Abroad />;
   return facilities ? <FacilityList {...facilities} /> : <Unavailable />;
+}
+
+/** The map does not wait for the facilities. They follow as soon as they are known. */
+function MapSection({ at, address }: Spot) {
+  const t = useTranslations("map");
+  return (
+    <section aria-label={t("label")}>
+      <LocationMap
+        key={`${at.lat},${at.lon}`}
+        at={at}
+        facilities={loadFacilities(at, address).then(
+          (facilities) => facilities?.found ?? [],
+        )}
+      />
+      <p className="source-note">
+        {t.rich("source", {
+          year: `${new Date().getFullYear()}`,
+          agency: (text) => (
+            <a href="https://www.bkg.bund.de" rel="noreferrer">
+              {text}
+            </a>
+          ),
+          licence: (text) => (
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              rel="noreferrer"
+            >
+              {text}
+            </a>
+          ),
+        })}
+        {". "}
+        {t("privacy")}
+      </p>
+    </section>
+  );
+}
+
+/** Without JavaScript there is no map. */
+function NoMap() {
+  return <p>{useTranslations("map")("unavailable")}</p>;
 }
 
 function Abroad() {

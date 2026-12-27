@@ -1,4 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fakeMapHost } from "./map-host";
+
+test.beforeEach(async ({ page }) => {
+  await fakeMapHost(page);
+});
 
 const HOUSE = "?lat=48.15780&lon=11.58533&address=";
 const NOTHING_RECORDED = "?lat=54.32000&lon=10.13000&address=";

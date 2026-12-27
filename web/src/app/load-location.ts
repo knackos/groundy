@@ -60,12 +60,23 @@ export const loadTownKey = cache(async function loadTownKey(
   }
 });
 
-/** `undefined` if the source is not available. */
+/**
+ * What is around a point: `null` outside Germany, `undefined` if the source is not available. A
+ * building at the point is left out only if the address is known to the house.
+ */
 export const loadFacilities = cache(async function loadFacilities(
   at: LatLon,
-  exact: boolean,
-): Promise<Facilities | undefined> {
+  address?: string,
+): Promise<Facilities | null | undefined> {
+  const [{ precision }, townKey] = await Promise.all([
+    locate(at, address),
+    loadTownKey(at),
+  ]);
+  if (townKey === null) return null;
+  // The source was already asked for the town. Asking again right away would only repeat a failure.
+  if (townKey === undefined) return undefined;
   try {
+    const exact = precision === "house";
     return await getLocationReader().getFacilities(at, { exact });
   } catch (error) {
     logFailure("could not read the surroundings of a point", error);
