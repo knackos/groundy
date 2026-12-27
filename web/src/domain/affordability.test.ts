@@ -5,6 +5,7 @@ import {
   applyScenario,
   buildAffordabilityIndex,
   cheapPeriods,
+  quarterlyRate,
 } from "./affordability";
 
 describe("annuityFactor", () => {
@@ -124,4 +125,10 @@ test("cheapPeriods returns the lowest fifth, rounded down", () => {
   const index = series("2020-01-01", 3, [5, 9, 1, 8, 7, 2, 6, 4, 3, 10, 11]);
   expect(cheapPeriods(index)).toEqual(new Set(["2020-07-01", "2021-04-01"]));
   expect(cheapPeriods([])).toEqual(new Set());
+});
+
+test("quarterlyRate averages the three months and needs all of them", () => {
+  const rates = series("2026-04-01", 1, [3.8, 3.9, 4.0, 4.1]);
+  expect(quarterlyRate(rates, "2026-04-01")).toBeCloseTo(3.9, 10);
+  expect(quarterlyRate(rates, "2026-07-01")).toBeNull();
 });

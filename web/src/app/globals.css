@@ -1,11 +1,11 @@
 :root {
   color-scheme: light dark;
-  --background: light-dark(#ffffff, #111416);
-  --surface: light-dark(#f5f7f8, #1b2023);
-  --foreground: light-dark(#1a1f22, #e8ecee);
-  --muted: light-dark(#5a666d, #a3afb6);
-  --border: light-dark(#d5dcdf, #353d42);
-  --accent: light-dark(#0b6480, #6cc3de);
+  --background: light-dark(#ffffff, #191919);
+  --surface: light-dark(#f7f7f7, #232323);
+  --foreground: light-dark(#191919, #efefef);
+  --muted: light-dark(#595959, #a8a8a8);
+  --border: light-dark(#dcdcdc, #3d3d3d);
+  --accent: light-dark(#1b64be, #84b9f3);
 }
 
 * {
@@ -41,4 +41,143 @@ a {
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+section {
+  margin: 2rem 0;
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+}
+
+.summary {
+  font-size: 1.25rem;
+}
+
+.source-note {
+  color: var(--muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.chart {
+  margin: 1rem 0;
+}
+
+.chart-canvas {
+  width: 100%;
+  height: 22rem;
+}
+
+.chart-controls,
+.chart-drawing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.chart-drawing p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+select,
+button {
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  color: inherit;
+  background: var(--surface);
+  font: inherit;
+}
+
+input {
+  accent-color: var(--accent);
+}
+
+summary {
+  cursor: pointer;
+}
+
+.tables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.table-scroll {
+  flex: 1 1 18rem;
+  max-width: 100%;
+  max-height: 24rem;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+caption {
+  text-align: left;
+  font-weight: 700;
+}
+
+th,
+td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-weight: 400;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--background);
+  font-weight: 700;
+}
+
+.scenario {
+  max-width: 32rem;
+}
+
+.scenario label {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.scenario label span {
+  min-width: 4rem;
+}
+
+.scenario input {
+  flex: 1;
+  min-width: 0;
+}
+
+.scenario-result {
+  font-size: 1.25rem;
+  font-weight: 700;
 }

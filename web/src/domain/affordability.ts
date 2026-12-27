@@ -51,6 +51,15 @@ export function buildAffordabilityIndex(input: {
   return raw.map((point) => ({ ...point, value: (point.value / mean) * 100 }));
 }
 
+/** Mean of the three monthly rates of a quarter, or `null` while one is missing. */
+export function quarterlyRate(
+  mortgageRates: Point[],
+  quarter: string,
+): number | null {
+  const rates = pick(byPeriod(mortgageRates), quarter, [0, 1, 2]);
+  return rates && sum(rates) / 3;
+}
+
 /** Periods in the lowest fifth of the index. */
 export function cheapPeriods(index: Point[]): Set<string> {
   return new Set(
