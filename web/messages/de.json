@@ -1,0 +1,114 @@
+{
+  "app": {
+    "title": "Groundy",
+    "description": "Immobilienpreise, Bauzinsen und Einkommen in Deutschland im Zeitverlauf"
+  },
+  "disclaimer": "Keine Anlage- oder Kaufberatung.",
+  "loading": "Daten werden geladen …",
+  "unavailable": "Daten derzeit nicht verfügbar",
+  "stale": "Daten möglicherweise veraltet",
+  "provisional": "vorläufig",
+  "quarter": "{quarter}. Quartal {year}",
+  "percent": "{value}\u00a0%",
+  "indicators": {
+    "affordability_index": "Belastung",
+    "deposit_rate": "Leitzins",
+    "mortgage_rate": "Bauzins",
+    "pfandbrief_yield": "Pfandbriefrendite",
+    "inflation": "Inflation",
+    "house_price_index": "Preisindex",
+    "gdp_growth": "Wirtschaftswachstum (BIP)"
+  },
+  "affordability": {
+    "title": "Kaufzeitpunkt Deutschland",
+    "summary": "Im {quarter} war die Monatsrate für eine Immobilie, gemessen am Einkommen, {direction, select, higher {{percent} % höher als} lower {{percent} % niedriger als} other {so hoch wie}} im Durchschnitt seit {year}.",
+    "high": "Kurve hoch: Kaufen ist schwerer bezahlbar.",
+    "low": "Kurve niedrig: Kaufen ist leichter bezahlbar.",
+    "highlight": "Grün: die günstigsten Quartale im gewählten Zeitraum.",
+    "average": "Durchschnitt seit {year} (= 100)",
+    "method": "Wie wird das berechnet?",
+    "note": "Aus Immobilienpreisen, Bauzinsen und dem Einkommen je Einwohner in Deutschland. Angenommen ist ein Kredit über den ganzen Kaufpreis mit 30 Jahren Laufzeit, ohne Eigenkapital und Nebenkosten. Der Durchschnitt seit {year} entspricht 100. Grün ist das günstigste Fünftel der Quartale im gewählten Zeitraum, mindestens aber eines."
+  },
+  "comparison": {
+    "title": "Preise und Zinsen im Vergleich",
+    "legend": "Anzeigen",
+    "percentAxis": "in %",
+    "empty": "Bitte mindestens eine Kennzahl auswählen.",
+    "note": "Steigende Zinsen drücken auf die Preise, erzwingen aber keinen Rückgang. Vom 2. Quartal 2022 bis zum 1. Quartal 2024 fiel der Preisindex um rund 13 %."
+  },
+  "range": {
+    "legend": "Zeitraum für alle Diagramme",
+    "options": {
+      "1m": "1 Monat",
+      "6m": "6 Monate",
+      "1y": "1 Jahr",
+      "2y": "2 Jahre",
+      "5y": "5 Jahre",
+      "10y": "10 Jahre",
+      "all": "Alles"
+    },
+    "shortNote": "Vierteljährliche Kennzahlen zeigen mindestens ihre letzten zwei Werte."
+  },
+  "theme": {
+    "legend": "Farben",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "chart": {
+    "trend": "Trendlinie",
+    "trends": {
+      "off": "Aus",
+      "auto": "Automatisch",
+      "average": "Gleitender Durchschnitt",
+      "draw": "Selbst zeichnen"
+    },
+    "trendNames": {
+      "auto": "Trend {label}",
+      "average": "Durchschnitt über 1 Jahr, {label}",
+      "draw": "Eigene Linie"
+    },
+    "drawHelp": "Zwei Punkte im Diagramm anklicken oder hier auswählen. Die Linie gilt für: {label}.",
+    "drawFrom": "Beginn der Linie",
+    "drawTo": "Ende der Linie",
+    "drawNone": "auswählen",
+    "drawn": "Linie von {from} ({fromValue}) bis {to} ({toValue})",
+    "point": "{label}, {period}: {value}"
+  },
+  "table": {
+    "show": "Als Tabelle anzeigen",
+    "period": "Zeitraum",
+    "value": "Wert",
+    "remark": "Hinweis",
+    "cheap": "günstige Phase"
+  },
+  "source": {
+    "region": "Region: {region}",
+    "retrieved": "Datenstand: {period}, abgerufen am {date}"
+  },
+  "classification": {
+    "text": "Höher als in {percent} % der letzten 10 Jahre, Trend {trend}",
+    "none": "Zu wenige Daten für eine Einordnung",
+    "trend": {
+      "up": "steigend",
+      "down": "fallend",
+      "flat": "seitwärts"
+    }
+  },
+  "tiles": {
+    "title": "Kennzahlen",
+    "edit": "Anpassen",
+    "done": "Fertig",
+    "reset": "Zurücksetzen",
+    "up": "{name} nach oben",
+    "down": "{name} nach unten",
+    "hide": "{name} ausblenden",
+    "show": "{name} einblenden",
+    "hideShort": "Ausblenden",
+    "showShort": "Einblenden",
+    "change": "{from}: {fromValue} → {to}: {toValue}"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "home": "Zur Startseite"
+  }
+}

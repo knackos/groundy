@@ -1,0 +1,26 @@
+import type { Classification } from "@/domain/classify";
+import type { Frequency, Point } from "@/domain/types";
+import type { IndicatorKey } from "@/sources/catalogue";
+
+export type SeriesView = {
+  indicator: IndicatorKey;
+  region: { key: string; name: string; level: string };
+  frequency: Frequency;
+  unit: string;
+  decimals: number;
+  points: Point[];
+  source: { name: string; url: string; attribution: string };
+  /** When the values were last confirmed by the source, as ISO 8601 in UTC. */
+  retrievedAt: string;
+  stale: boolean;
+  classification: Classification | null;
+};
+
+/** The only way for the user interface to get market data. A separate backend can implement it later. */
+export interface MarketReader {
+  /** `null` if there is no such series or it has no values yet. */
+  getSeries(
+    indicator: IndicatorKey,
+    regionKey: string,
+  ): Promise<SeriesView | null>;
+}

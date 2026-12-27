@@ -1,25 +1,25 @@
-App-Name: Groundy
+App name: Groundy
 
-Beschreibung: Eine Webapplikation, welche private und professionelle Immobilien Interessenten bei einer Bewertung unterstützt. Die Applikation bündelt verschiedene Makro und Mikro Daten und bereitet diese Daten professionell für die Nutzer auf. Dabei sollen Trends und Indikatoren errechnet werden um den Nutzer bei folgenden Fragestellungen zu unterstützen:
+Description: A web application that supports private and professional property buyers in assessing a property. The application brings together various macro and micro data and prepares them professionally for its users. It should calculate trends and indicators that help the user with the following questions:
 
-- Ist es ein günstiger Zeitpunkt die Immobilie zu kaufen? Hier sollen vor Allem Finanzkennzahlen einfließen: EZB-Leitzins, Rendite Deutsche Pfandbrief Anleihe, Bauzinsen, Bodenrichtwert, Gründstrückspreise, Inflation, Sprengnatter Marktpreis Immobilie. Wie sieht es allgemein in dem Bundeslang und Land um die Wirtschaft aus? Wirtschaftliche Kennzahlen wie BIP Entwicklung und Arbeitslosenzahlen?
-- Wie sieht es um den Ort aus? Ist dieser Ort eher im Auf- oder Abschwung? Einwohnzerzahl Trend, Arbeitslosigkeit, Firmengründungen / Registrierungen, Kriminalitätsstatistik, Alterstruktur des Orts, Nachrichten (positive,negativ), Insolvenzen 
-- Wie sieht es mit den Umweltbedingungen aus, vor Allem Sonneneinstrahlung (eher positiv zu bewerten), Niederschlagsmenge und Wind (eher negativ), evtl. Lärmbelästigung?
-- Gibt es im Umkreis von 1km Einrichtungen welche sich eher negativ auswirken: Zuggleis, Autobahn, große Straße, Tankstelle, Einkaufzentrum, Flüchtlingsheim, hohes/großes Gebäude
+- Is it a good time to buy the property? This should draw mainly on financial indicators: ECB key interest rate, yield of German Pfandbriefe, mortgage rates, Bodenrichtwert (official standard land value), land prices, inflation, Sprengnetter market price for property. How is the economy doing in general in the federal state and in the country? Economic indicators such as GDP growth and unemployment figures?
+- What about the town itself? Is it on the way up or down? Population trend, unemployment, company foundations / registrations, crime statistics, age structure of the town, news (positive, negative), insolvencies
+- What are the environmental conditions, above all solar radiation (rather positive), precipitation and wind (rather negative), possibly noise?
+- Are there facilities within 1 km that tend to have a negative effect: railway track, motorway, major road, petrol station, shopping centre, refugee accommodation, tall/large building
 
-Funktionale Anforderungen:
-- Integration verschiedener Webdienste zu erfassung der 
-- Public View mit eingeschränkter Funktionsansicht
-- Private View mit erweiterter Funktionsansicht und perspektivisch mit einer Paywall um je nach Abomodell unterschiedliche Funktionen zu unterstützen
-- Public View zugänglich anonym ohne Nutzer
-- Priate View nur für registrierte Nutzer zugänglich
-- Registrierung über OAuthProvider: Facebook, Googlemail
-- Nutzung Google-Maps Karte aber mit anderem Design, gibt es Alternativen zu Google Maps?
-- Gruppoerung von verschiedenen Kennzahlen in Kacheln, welche flexible konfiguriert werden könnnen.
-- Laden der verschiedenen Daten asynchron von verfügbaren Webdiensten
-- Mögliche Persistierung in einer Datenbank
-- Eingabe Bundesland, Ort/PLZ oder genauer die Adresse
+Functional requirements:
+- Integration of various web services to collect the data
+- Public view with a limited set of functions
+- Private view with an extended set of functions and, in the longer term, a paywall to support different functions depending on the subscription model
+- Public view accessible anonymously, without a user account
+- Private view accessible to registered users only
+- Registration through OAuth providers: Facebook, Googlemail
+- Use of a Google Maps map but with a different design; are there alternatives to Google Maps?
+- Grouping of various indicators in tiles that can be configured flexibly
+- Asynchronous loading of the various data from available web services
+- Possible persistence in a database
+- Input of federal state, town/postcode or, more precisely, the address
 
-Nicht funktionale Anforderungen: 
-- Unterstützung Mehrsprachigkeit vorbereiten. Zu aller erst Deutsch aber dann evtl. noch Englisch.
-- hohen Sicherheitsanspruch
+Non-functional requirements:
+- Prepare support for several languages. German first, but possibly English later.
+- High security standards
