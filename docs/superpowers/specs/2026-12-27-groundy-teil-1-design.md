@@ -220,7 +220,7 @@ Regeln:
   - Der Import ist ein eigenständiger Befehl, den jeder Zeitplaner starten kann. Er arbeitet in kleinen, fortsetzbaren Schritten je Quelle und Region.
   - Störungsmeldungen laufen über eine austauschbare Schnittstelle, lokal ins Protokoll. Der Versandweg folgt mit der Zielumgebung.
 - Veröffentlichung, Backups, Überwachung und die Begrenzung von Anfragen auf Serverebene sind ein eigener Abschnitt nach der Entscheidung.
-- **Repository: privat [Entschieden].** Im kostenlosen GitHub-Tarif warnen die Guardrails dann nur und blockieren keine Merges. Ein Bezahltarif ist nötig, wenn blockiert werden soll.
+- **Repository: öffentlich [Entschieden].** Die Sicherheitsfunktionen von GitHub (CodeQL, Secret Scanning, blockierende Prüfungen) sind dem Auftraggeber wichtiger als ein geheimer Quellcode. Folge: Geheimnisse, Zugangsdaten und Nutzerdaten gehören nie ins Repository.
 
 ## 14. Dem Bauenden überlassen
 

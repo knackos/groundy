@@ -45,7 +45,7 @@ Aufgezeichnete Antworten liegen in `docs/superpowers/plans/fixtures/`. **Alle Pr
 - Keine Wertung als gut oder schlecht, keine Kaufempfehlung. Szenarien tragen „Rechenbeispiel, keine Prognose“.
 - Jeder Wert zeigt Region, Quelle und Datenstand.
 - Keine Drittanbieter-Skripte oder extern geladenen Schriften. Keine Live-Abrufe in Tests.
-- Repository privat. Keine Geheimnisse im Repository.
+- Das Repository ist öffentlich. Keine Geheimnisse, auch nicht in Tests, Beispielen oder der Historie. `.env.example` enthält nur Platzhalter.
 
 ## Review Focus
 
@@ -76,7 +76,7 @@ web/e2e/                          Playwright
 
 ### Task 1: Anwendung mit Guardrails
 
-**Voraussetzung:** Das Repository hat noch keinen Commit, und es sind bereits Skill-Dateien vorgemerkt. Vor Beginn mit dem Auftraggeber klären, dass diese und `docs/` als erster Commit auf `main` landen. Danach auf einem Feature-Branch arbeiten.
+**Voraussetzung:** Der erste Commit mit Skills und `docs/` liegt auf `main`. Auf einem Feature-Branch arbeiten.
 
 **Files:**
 - Create: `web/` (create-next-app), `web/messages/de.json`, `web/src/i18n/request.ts`, `web/src/app/layout.tsx`, `web/src/app/page.tsx`
@@ -93,7 +93,9 @@ web/e2e/                          Playwright
 - [ ] **Step 5:** `./nextjs-guardrails/bin/verify` ausführen, erwartet: alle Prüfungen bestanden, `e2e` übersprungen.
 - [ ] **Step 6:** Commit `feat: add Next.js app with guardrails`.
 
-**Hinweis CI:** Der Workflow lädt alle Submodule. `.agent-skills` nutzt eine SSH-Adresse. Falls dieses Repository privat ist, scheitert der Checkout. Dann den Auftraggeber fragen, bevor `.github/` geändert wird.
+**GitHub-Schutz:** Sobald der Workflow auf `main` liegt, den Auftraggeber bitten, `./nextjs-guardrails/bin/protect` auszuführen (GitHub CLI, Adminrechte). Das schaltet CodeQL, Secret Scanning, Push Protection, Dependabot-Meldungen und den Merge-Schutz ein. Nicht selbst ausführen.
+
+**Hinweis CI:** Der Workflow lädt alle Submodule. `.agent-skills` nutzt eine SSH-Adresse. Falls das Repository `agent-skills` privat ist, scheitert der Checkout. Dann den Auftraggeber fragen, bevor `.github/` geändert wird.
 
 ---
 
