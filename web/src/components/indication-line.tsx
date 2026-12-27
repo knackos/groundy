@@ -86,7 +86,6 @@ export function SeriesLine({
   }
   const { classification } = series;
   const notes = [
-    level && `${level.name} (${t(`place.levels.${level.label}`)})`,
     series.stale && t("stale"),
     classification &&
       t("classification.text", {
@@ -102,6 +101,7 @@ export function SeriesLine({
           <strong>{format.value(latest.value, series)}</strong>{" "}
           {format.period(latest.period, series.frequency)}
           {latest.provisional && ` (${t("provisional")})`}
+          {level && ` · ${level.name} (${t(`place.levels.${level.label}`)})`}
         </>
       }
       note={notes.join(" · ")}

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { chartFields } from "@/components/chart-fields";
 import { connectedParts } from "@/components/chart-options";
 import { IndicatorNote } from "@/components/indicator-note";
+import { OverviewLink } from "@/components/overview-link";
 import {
   placeLevels,
   type PlaceLevel,
@@ -51,11 +51,7 @@ export default async function PlaceFiguresPage(props: Props) {
   return (
     <main>
       <PlaceSearch />
-      <p>
-        <Link href={placeHref(place.municipality.key)}>
-          {t("overview.back")}
-        </Link>
-      </p>
+      <OverviewLink href={placeHref(place.municipality.key)} />
       <h1>{place.municipality.name}</h1>
       <RangeControl />
       {PLACE_INDICATORS.map((indicator) => (

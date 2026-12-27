@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -11,6 +10,7 @@ import {
   type Comparable,
 } from "@/components/comparison-chart";
 import { IndicatorTile, TileHeading } from "@/components/indicator-tile";
+import { OverviewLink } from "@/components/overview-link";
 import { RangeControl } from "@/components/range-control";
 import { Loading, Section, Unavailable } from "@/components/section";
 import { SourceNote } from "@/components/source-note";
@@ -29,9 +29,7 @@ export default function MarketPage() {
   const t = useTranslations();
   return (
     <main>
-      <p>
-        <Link href="/">{t("overview.back")}</Link>
-      </p>
+      <OverviewLink href="/" />
       <h1>{t("market.title")}</h1>
       <RangeControl />
       <Section title={t("affordability.title")}>

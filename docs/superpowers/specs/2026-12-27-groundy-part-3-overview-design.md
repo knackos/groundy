@@ -106,3 +106,4 @@ The marks take the view of somebody who wants to buy and live there. All thresho
 - **A point without a climate value** says "Für diesen Punkt liegt kein Wert vor." instead of "nicht verfügbar", because nothing failed.
 - **Climate does not wait** for the check whether a point is in Germany, so that a slow map service does not hold it up. Up to 1.5 km beyond the border, climate can therefore appear next to "außerhalb Deutschlands".
 - **Own building:** if the address lies in a large building, the overview says so in a line without a mark, as the detail view does.
+- **The way back** leads to the overview the visitor came from, so an address is not lost on the way through the market or the town. The browser tab remembers it in `sessionStorage` until it is closed; the server does not learn of it.

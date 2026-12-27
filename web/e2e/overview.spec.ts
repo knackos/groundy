@@ -107,7 +107,10 @@ test("a town fills its group and names the level of other values", async ({
   await expect(rate).not.toContainText("Bundesland");
   const insolvencies = line(page, town, "Firmeninsolvenzen");
   await expect(insolvencies).toContainText("903");
-  await expect(insolvencies).toContainText("Schleswig-Holstein (Bundesland)");
+  // Next to the number, so that nobody takes it for the one of Kiel.
+  await expect(insolvencies.locator(".indication-value")).toContainText(
+    "Schleswig-Holstein (Bundesland)",
+  );
   await expect(line(page, BUY, "Bauzins")).toContainText("4,26 %");
   await expect(group(page, LOCATION)).toContainText(
     "Bitte oben eine Adresse eingeben.",
@@ -255,6 +258,38 @@ test("a point outside Germany says so and lists nothing", async ({ page }) => {
     );
     await expect(lines(page, name)).toHaveCount(0);
   }
+});
+
+test("the way back from any details keeps the address", async ({ page }) => {
+  await page.goto(HOUSE);
+  for (const details of [
+    "Details zum Kaufzeitpunkt",
+    "Details zur Wirtschaft",
+    "Details zum Ort",
+  ]) {
+    await page.getByRole("link", { name: details }).click();
+    await expect(page).not.toHaveURL(/\/location/);
+    await page.getByRole("link", { name: "Zum Überblick" }).click();
+    await expect(page).toHaveURL(/\/location\?lat=48\.15780&lon=11\.58533&/);
+    expect(new URL(page.url()).searchParams.get("address")).toBe(ADDRESS);
+  }
+});
+
+test("the way back leads to the overview that was seen last", async ({
+  page,
+}) => {
+  const back = page.getByRole("link", { name: "Zum Überblick" });
+  await page.goto("/market");
+  await expect(back).toHaveAttribute("href", "/");
+  await page.goto("/places/01002000");
+  await page.getByRole("link", { name: "Details zur Wirtschaft" }).click();
+  await expect(back).toHaveAttribute("href", "/places/01002000");
+  // The details of another town do not lead to this one.
+  await page.goto("/places/09162000/figures");
+  await expect(back).toHaveAttribute("href", "/places/09162000");
+  await page.goto("/");
+  await page.getByRole("link", { name: "Details zur Wirtschaft" }).click();
+  await expect(back).toHaveAttribute("href", "/");
 });
 
 test.describe("without JavaScript", () => {

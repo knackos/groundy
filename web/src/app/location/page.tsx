@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { RememberOverview } from "@/components/overview-link";
 import { PlaceSearch } from "@/components/place-search";
 import { Part } from "@/components/section";
 import {
@@ -39,6 +40,7 @@ export default async function LocationPage({ searchParams }: Props) {
       <Part complete={complete}>
         <LocationHeading at={at} address={address} />
       </Part>
+      <RememberOverview href={locationHref(at, address)} />
       <Overview>
         <MarketGroups complete={complete} />
         <TownOfPoint at={at} complete={complete} />
