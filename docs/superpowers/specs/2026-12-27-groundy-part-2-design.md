@@ -240,3 +240,4 @@ What was decided or turned out differently for sun, precipitation, wind and nois
 - **Age of the noise maps.** They are renewed every five years, last in 2022, and are the newest there are.
 - **Gaps in the noise maps** also occur in the middle of mapped areas, for example at Munich main station. Day and night can differ in whether they are mapped.
 - **Licence of the noise maps.** The service states none. GeoNutzV, which allows free use with attribution, probably applies.
+- **Points inside buildings.** The noise maps often seem to leave out buildings, while the point of an address is inside one. In the check of all 16 states, 2 of 16 addresses beside main roads therefore looked unmapped. If neither layer has a value at the point, the app asks again within 10 m and shows the highest band there, labelled as such **[Decided]**. If that second request fails, the result is "nicht verfügbar". Such a point can take up to twice the time limit.

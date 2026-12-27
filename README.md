@@ -88,7 +88,7 @@ Addresses, facilities, noise and the map are fetched when a visitor asks for the
 | Map | [basemap.de](https://basemap.de/), loaded by the browser | – |
 
 - Photon and Overpass are public servers that many projects share, without any guarantee. The app keeps to one request per second for each and to 5,000 (Photon) and 2,000 (Overpass) per day. **Replace both with a paid or own server before opening the app to a larger audience.** If the app runs in several instances, each one counts for itself.
-- The noise service can take 20 seconds for an answer. The app asks at most twice per second and 8,000 times per day; a page needs eight requests. It gives up after 25 seconds, and the tile then says that the value is not available.
+- The noise service can take 20 seconds for an answer. The app asks at most twice per second and 8,000 times per day; a page needs eight requests, and up to eight more if the map has no value at the exact point. It gives up on a request after 25 seconds, and the tile then says that the value is not available.
 - **Before publishing the app, have the UBA confirm the licence of the noise maps.** The service states none. For geodata of federal authorities the regulation GeoNutzV usually allows free use with attribution.
 - The outside services see the address or the point, but not the visitor, because Groundy's server asks them.
 - Another kind of address service needs its own adapter in place of `web/src/sources/photon.ts`.

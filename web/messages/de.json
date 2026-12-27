@@ -112,6 +112,7 @@
     "levels": {
       "band": "{from}–{to}\u00a0dB",
       "open": "ab {from}\u00a0dB",
+      "nearby": "(höchster Wert im Umkreis von {metres}\u00a0m)",
       "unmapped": "nicht kartiert",
       "unavailable": "nicht verfügbar"
     },

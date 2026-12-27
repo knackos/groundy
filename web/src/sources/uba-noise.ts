@@ -46,7 +46,7 @@ const answerSchema = z.object({
 });
 
 /** The body of a request to a layer, so that the point does not appear in an address. */
-export const noiseRequest = ({ lat, lon }: LatLon) =>
+export const noiseRequest = ({ lat, lon }: LatLon, withinMetres = 0) =>
   new URLSearchParams({
     geometry: `${lon.toFixed(6)},${lat.toFixed(6)}`,
     geometryType: "esriGeometryPoint",
@@ -55,6 +55,10 @@ export const noiseRequest = ({ lat, lon }: LatLon) =>
     outFields: "category",
     returnGeometry: "false",
     f: "json",
+    ...(withinMetres > 0 && {
+      distance: `${withinMetres}`,
+      units: "esriSRUnit_Meter",
+    }),
   });
 
 /** `null` if nothing is mapped at the point. */

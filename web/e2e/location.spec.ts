@@ -153,6 +153,7 @@ test("five tiles show sun, precipitation, wind and noise", async ({ page }) => {
     "Nacht (LNight): 50–54 dB",
   );
   await expect(tile(page, "Lärm Straße")).not.toContainText("nicht kartiert");
+  await expect(tile(page, "Lärm Straße")).not.toContainText("Umkreis");
   await expect(
     tile(page, "Lärm Straße").getByRole("link", { name: "Umweltbundesamt" }),
   ).toBeVisible();
@@ -185,6 +186,18 @@ test("a place that is not mapped does not look quiet", async ({ page }) => {
       "Nicht kartiert heißt nicht leise",
     );
   }
+});
+
+test("a level from beside the house says so", async ({ page }) => {
+  await open(page, "?lat=53.56081&lon=9.95616");
+  await expect(tile(page, "Lärm Straße")).toContainText(
+    /Ganzer Tag \(LDEN\): 65–69\sdB \(höchster Wert im Umkreis von 10\sm\)/,
+  );
+  await expect(tile(page, "Lärm Straße")).toContainText(
+    /Nacht \(LNight\): 60–64\sdB \(höchster Wert im Umkreis von 10\sm\)/,
+  );
+  await expect(tile(page, "Lärm Straße")).not.toContainText("nicht kartiert");
+  await expect(tile(page, "Lärm Schiene")).toContainText("nicht kartiert");
 });
 
 test("a failed noise layer takes only its own line away", async ({ page }) => {

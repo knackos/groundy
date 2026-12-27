@@ -146,10 +146,15 @@ export function NoiseTile({ kind, noise }: { kind: NoiseKind; noise: Noise }) {
 function Level({ level }: { level: NoiseLevel }) {
   const t = useTranslations("environment.levels");
   if (typeof level === "string") return t(level);
-  const { from, to } = level;
+  const { from, to, withinMetres } = level;
   return (
-    <strong>
-      {to === null ? t("open", { from }) : t("band", { from, to })}
-    </strong>
+    <>
+      <strong>
+        {to === null ? t("open", { from }) : t("band", { from, to })}
+      </strong>
+      {withinMetres !== undefined && (
+        <> {t("nearby", { metres: withinMetres })}</>
+      )}
+    </>
   );
 }

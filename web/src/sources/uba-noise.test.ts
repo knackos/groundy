@@ -73,3 +73,10 @@ test("asks for the bands at a point", () => {
     rail: { day: [5110, 5210], night: [5120, 5220] },
   });
 });
+
+test("asks for the bands close to a point", () => {
+  const body = noiseRequest({ lat: 48.1402, lon: 11.56 }, 10);
+  expect(body.get("geometry")).toBe("11.560000,48.140200");
+  expect(body.get("distance")).toBe("10");
+  expect(body.get("units")).toBe("esriSRUnit_Meter");
+});

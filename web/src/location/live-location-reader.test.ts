@@ -160,6 +160,50 @@ describe("noise", () => {
     expect(asked()).toEqual(["4210"]);
   });
 
+  describe("at a point inside a building", () => {
+    const hamburg = JSON.parse(recorded("noise-hamburg")) as Record<
+      string,
+      unknown
+    > & { within10: Record<string, unknown> };
+    const HOUSE = { lat: 53.56081, lon: 9.95616 };
+
+    function house(near: (layer: string) => Response | undefined) {
+      const all = setup("");
+      all.fetch.mockImplementation((url, init) => {
+        const layer = layerOf(url);
+        const isNear = (init?.body as URLSearchParams).has("distance");
+        const recording = isNear ? hamburg.within10 : hamburg;
+        return Promise.resolve(
+          (isNear ? near(layer) : undefined) ??
+            new Response(JSON.stringify(recording[layer])),
+        );
+      });
+      return all;
+    }
+
+    test("takes the highest level within 10 m and remembers it", async () => {
+      const { reader, fetch } = house(() => undefined);
+      const expected = {
+        day: { from: 65, to: 69, withinMetres: 10 },
+        night: { from: 60, to: 64, withinMetres: 10 },
+      };
+      expect(await finish(reader.getNoise(HOUSE, "road"))).toEqual(expected);
+      expect(fetch).toHaveBeenCalledTimes(8);
+      expect(await finish(reader.getNoise(HOUSE, "road"))).toEqual(expected);
+      expect(fetch).toHaveBeenCalledTimes(8);
+    });
+
+    test("is not called unmapped if looking around failed", async () => {
+      const { reader } = house((layer) =>
+        layer === "4210" ? new Response("", { status: 500 }) : undefined,
+      );
+      expect(await finish(reader.getNoise(HOUSE, "road"))).toEqual({
+        day: "unavailable",
+        night: { from: 60, to: 64, withinMetres: 10 },
+      });
+    });
+  });
+
   test("gives up on a layer after 25 seconds, without a second attempt", async () => {
     const slow = setup("");
     slow.fetch.mockImplementation(

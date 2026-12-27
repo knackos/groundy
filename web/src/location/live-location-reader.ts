@@ -8,6 +8,7 @@ import { facilitiesAround } from "@/domain/facilities";
 import type { LatLon } from "@/domain/geo";
 import {
   combine,
+  levelAround,
   type Noise,
   type NoiseBand,
   type NoiseKind,
@@ -35,10 +36,10 @@ const MEMORY = { ttlMs: 10 * 60 * 1000, max: 200 };
 export class LiveLocationReader implements LocationReader {
   private readonly addresses = remember<Address[]>(MEMORY);
   private readonly surroundings = remember<Surroundings>(MEMORY);
-  /** Eight layers for each point. */
+  /** Eight layers for each point, and again for what is close to it. */
   private readonly noiseLayers = remember<NoiseBand | null>({
     ...MEMORY,
-    max: 8 * MEMORY.max,
+    max: 16 * MEMORY.max,
   });
   private readonly askPhoton;
   private readonly askOverpass;
@@ -81,7 +82,7 @@ export class LiveLocationReader implements LocationReader {
       timeoutMs: 25_000, // a layer can take 20 s
       retryLate: false,
       perSecond: 2,
-      perDay: 8000, // a page needs eight
+      perDay: 8000, // a page needs eight to sixteen
       maxWaiting: 24,
       maxBytes: 1_000_000,
     });
@@ -110,14 +111,18 @@ export class LiveLocationReader implements LocationReader {
   }
 
   async getNoise(point: LatLon, kind: NoiseKind): Promise<Noise> {
-    const level = async (period: NoisePeriod) =>
-      combine(
-        await Promise.all(
-          NOISE_LAYERS[kind][period].map((layer) =>
-            this.noiseAt(point, layer, period).catch((error: unknown) => {
-              this.options.log(error);
-              return "failed" as const;
-            }),
+    const level = (period: NoisePeriod) =>
+      levelAround(async (withinMetres) =>
+        combine(
+          await Promise.all(
+            NOISE_LAYERS[kind][period].map((layer) =>
+              this.noiseAt(point, layer, period, withinMetres).catch(
+                (error: unknown) => {
+                  this.options.log(error);
+                  return "failed" as const;
+                },
+              ),
+            ),
           ),
         ),
       );
@@ -129,11 +134,13 @@ export class LiveLocationReader implements LocationReader {
     point: LatLon,
     layer: number,
     period: NoisePeriod,
+    withinMetres: number,
   ): Promise<NoiseBand | null> {
-    return this.noiseLayers(`${layer},${keyOf(point)}`, async () => {
+    const key = `${layer},${withinMetres},${keyOf(point)}`;
+    return this.noiseLayers(key, async () => {
       const answer = await this.askNoise(
         `${this.options.noiseUrl}/${layer}/query`,
-        { method: "POST", body: noiseRequest(point) },
+        { method: "POST", body: noiseRequest(point, withinMetres) },
       );
       return understand("uba", (body) => parseNoise(body, period), answer);
     });

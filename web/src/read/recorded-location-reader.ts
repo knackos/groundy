@@ -3,7 +3,12 @@ import { join } from "node:path";
 import { judgeAddresses } from "@/domain/address-query";
 import { facilitiesAround } from "@/domain/facilities";
 import { nearestPoint, type LatLon } from "@/domain/geo";
-import { combine, type Noise, type NoiseKind } from "@/domain/noise";
+import {
+  combine,
+  levelAround,
+  type Noise,
+  type NoiseKind,
+} from "@/domain/noise";
 import { normalise } from "@/domain/place-name";
 import { parseSurroundings } from "@/sources/overpass";
 import { parsePhoton } from "@/sources/photon";
@@ -30,12 +35,16 @@ const SURROUNDINGS: [LatLon, string][] = [
   [{ lat: 52.5186, lon: 13.3762 }, "overpass-berlin"],
   [{ lat: 55, lon: 7 }, "overpass-north-sea"],
 ];
-/** Points with recorded climate and noise. The coast is made up and has only the climate. */
+/**
+ * Points with recorded climate and noise. The coast is made up and has only the climate, Hamburg
+ * has only the noise.
+ */
 const ENVIRONMENT: [LatLon, string][] = [
   [{ lat: 48.1402, lon: 11.56 }, "munich"],
   [{ lat: 48.1578, lon: 11.5853 }, "leopoldstrasse"],
   [{ lat: 52.5186, lon: 13.3762 }, "berlin"],
   [{ lat: 54.18, lon: 12.08 }, "coast"],
+  [{ lat: 53.56081, lon: 9.95616 }, "hamburg"],
 ];
 /** The answer for Berlin comes late, so that tests can do something in the meantime. */
 const LATE = { name: "overpass-berlin", ms: 1500 };
@@ -80,18 +89,21 @@ export class RecordedLocationReader implements LocationReader {
     const layers = JSON.parse(await recorded(`noise-${name}`)) as Record<
       string,
       unknown
-    >;
+    > & { within10?: Record<string, unknown> };
     const level = (period: NoisePeriod) =>
-      combine(
-        NOISE_LAYERS[kind][period].map((layer) => {
+      levelAround((withinMetres) => {
+        const answers = withinMetres > 0 ? layers.within10 : layers;
+        const found = NOISE_LAYERS[kind][period].map((layer) => {
           try {
-            return parseNoise(JSON.stringify(layers[layer]), period);
+            return parseNoise(JSON.stringify(answers?.[layer]), period);
           } catch {
             return "failed";
           }
-        }),
-      );
-    return { day: level("day"), night: level("night") };
+        });
+        return Promise.resolve(combine(found));
+      });
+    const [day, night] = await Promise.all([level("day"), level("night")]);
+    return { day, night };
   }
 }
 
