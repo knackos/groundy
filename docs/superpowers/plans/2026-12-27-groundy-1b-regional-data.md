@@ -170,8 +170,8 @@ parseEurostatRegions(body: unknown, select: Record<string, string>): RegionPoint
 - Plausible ranges: inhabitants 0–100,000,000 (uninhabited areas have 0); rate 0–60; median age 20–70; GDP per capita 5,000–400,000; insolvencies 0–100,000.
 - `staleAfterDays`: inhabitants 1,100; rate 100; median age 800; GDP 1,400; insolvencies 950.
 
-- [ ] **Step 1:** Record fixtures for Germany, Schleswig-Holstein, Bavaria, Kiel and Munich, plus `06415` in the BA district file.
-- [ ] **Step 2:** Write the tests:
+- [x] **Step 1:** Record fixtures for Germany, Schleswig-Holstein, Bavaria, Kiel and Munich, plus `06415` in the BA district file.
+- [x] **Step 2:** Write the tests:
   - `inhabitants`: `09162000` is 1,456,039 for 2017 and 1,505,005 for 2024.
   - `parseDistrictRates`: `01002` ends with 7.9 (`2025-11-01`) and 7.8 (`2025-12-01`); a cell with `x` yields no point.
   - `parseCurrentRate` for Munich: 5.4 (`2026-11-01`), 5.5 (`2026-10-01`), 5.3 (`2025-11-01`); the interface's error text throws `SourceFormatError`.
@@ -179,8 +179,8 @@ parseEurostatRegions(body: unknown, select: Record<string, string>): RegionPoint
   - `median_age`: `DEF02` is 40.1 for 2025. `gdp_per_capita`: `DEF02` is 58,400 for 2023, `DEF` 43,100 for 2024.
   - `company_insolvencies` for 2025: Bavaria 3,316, Schleswig-Holstein 903, Germany 24,064 as the sum; Bavaria starts in 2003 with 4,818.
   - Every definition: a missing sheet or an HTML answer throws `SourceFormatError`.
-- [ ] **Step 3:** Run `pnpm vitest run src/sources`, expected FAIL. **Step 4:** Implement. **Step 5:** Run again, expected PASS.
-- [ ] **Step 6:** Commit `feat: add regional source adapters`.
+- [x] **Step 3:** Run `pnpm vitest run src/sources`, expected FAIL. **Step 4:** Implement. **Step 5:** Run again, expected PASS.
+- [x] **Step 6:** Commit `feat: add regional source adapters`.
 
 ---
 
@@ -209,16 +209,16 @@ importRegional(client: PoolClient, deps: ImportDependencies, definition: Regiona
 - Completeness is checked per region, but only up to the last delivered period: the BA's yearly file must not be rejected because the interface already supplied later months.
 - Interface calls: only for districts whose latest stored month is older than the previous calendar month, one after the other, 200 ms apart. A failed district does not stop the rest; more than 20 failures in a row end the loop and count as an error.
 
-- [ ] **Step 1:** Write the tests against PostgreSQL with a fake `fetch`:
+- [x] **Step 1:** Write the tests against PostgreSQL with a fake `fetch`:
   - A second run writes 0 rows.
   - Hanau is skipped, Kiel and Munich are stored, status `succeeded`.
   - 3 unknown of 10 regions → definition fails, earlier values stay.
   - After interface values for October and November 2026, importing the yearly file again succeeds and keeps them.
   - A second run in the same month makes no interface calls.
   - The labour agency answers 500 → `eurostat` and `destatis` are still `succeeded`.
-- [ ] **Step 2:** Run `pnpm vitest run src/import src/db`, expected FAIL. **Step 3:** Implement. **Step 4:** Run again, expected PASS.
-- [ ] **Step 5:** Run it for real: `pnpm market:import`, twice. Expected: all sources `succeeded`, second run 0 new rows.
-- [ ] **Step 6:** Commit `feat: import regional figures`.
+- [x] **Step 2:** Run `pnpm vitest run src/import src/db`, expected FAIL. **Step 3:** Implement. **Step 4:** Run again, expected PASS.
+- [x] **Step 5:** Run it for real: `pnpm market:import`, twice. Expected: all sources `succeeded`, second run 0 new rows.
+- [x] **Step 6:** Commit `feat: import regional figures`.
 
 ---
 
@@ -252,9 +252,9 @@ loadSeries(indicator: IndicatorKey, regionKey?: string): Promise<SeriesView | nu
 - Queries under 2 characters after normalising return no hits. Longer input is cut to 80 characters first. `%` and `_` cannot reach SQL, because `normalise` removes them.
 - `inhabitants` gets `classification: null`, because the census change would look like a trend.
 
-- [ ] **Step 1:** Extend the shared suite for both readers: `getPlace("01002000")` returns Kiel, district `01002`, state `01`, `DE`; an unknown key and a district key return `null`; `searchPlaces` finds `München` for `münchen`, `Muenchen` and `80331`; 11 hits for `01945` and for `Neuenkirchen`; `"%"`, `""` and a 10,000-character text return no hits; `getSeries("unemployment_rate", "01002000")` is `null`; `inhabitants` has no classification.
-- [ ] **Step 2:** Run `pnpm vitest run src/read`, expected FAIL. **Step 3:** Implement. **Step 4:** Run again, expected PASS.
-- [ ] **Step 5:** Commit `feat: read and search places`.
+- [x] **Step 1:** Extend the shared suite for both readers: `getPlace("01002000")` returns Kiel, district `01002`, state `01`, `DE`; an unknown key and a district key return `null`; `searchPlaces` finds `München` for `münchen`, `Muenchen` and `80331`; 11 hits for `01945` and for `Neuenkirchen`; `"%"`, `""` and a 10,000-character text return no hits; `getSeries("unemployment_rate", "01002000")` is `null`; `inhabitants` has no classification.
+- [x] **Step 2:** Run `pnpm vitest run src/read`, expected FAIL. **Step 3:** Implement. **Step 4:** Run again, expected PASS.
+- [x] **Step 5:** Commit `feat: read and search places`.
 
 ---
 
@@ -276,9 +276,9 @@ loadSeries(indicator: IndicatorKey, regionKey?: string): Promise<SeriesView | nu
 - The results page names the postcode source: `Postleitzahlen: OpenPLZ, © OpenStreetMap-Mitwirkende (ODbL)`.
 - If `q` appears several times in the address, the first one counts.
 
-- [ ] **Step 1:** Write the Playwright tests: `80331` leads straight to Munich; `01945` lists 11 places; every `Neuenkirchen` shows district and state; `Xyzstadt` shows the message; `/search?q=%25`, `/search` and a 10,000-character query answer with status 200; the form works with JavaScript turned off.
-- [ ] **Step 2:** Run, expected FAIL. **Step 3:** Implement. **Step 4:** Run, expected PASS.
-- [ ] **Step 5:** Commit `feat: add place search`.
+- [x] **Step 1:** Write the Playwright tests: `80331` leads straight to Munich; `01945` lists 11 places; every `Neuenkirchen` shows district and state; `Xyzstadt` shows the message; `/search?q=%25`, `/search` and a 10,000-character query answer with status 200; the form works with JavaScript turned off.
+- [x] **Step 2:** Run, expected FAIL. **Step 3:** Implement. **Step 4:** Run, expected PASS.
+- [x] **Step 5:** Commit `feat: add place search`.
 
 ---
 
@@ -307,10 +307,10 @@ mostLocal(columns: RegionView[], series: Map<string, SeriesView | null>): Series
 - The home page gains the Germany tiles `unemployment_rate`, `inhabitants`, `median_age` and `company_insolvencies`. Stored layouts keep their order; new tiles go to the end.
 - An unknown or outdated key gives 404.
 
-- [ ] **Step 1:** Write unit tests for `placeColumns` (Kiel three columns, a municipality in Landkreis München four) and `mostLocal`; extend the `chart-options` and `tile-layout` tests for the gap and the new tiles.
-- [ ] **Step 2:** Write the Playwright tests: Kiel shows 252.668 inhabitants, unemployment with month and the source `Bundesagentur für Arbeit` as a link, no duplicate Kiel column; a municipality in Landkreis München shows the sentence that the chart shows the district; `/places/99999999` answers 404; no CSP violation; Kiel's insolvency section shows the 903 of Schleswig-Holstein, labelled as the state; home page shows ten tiles.
-- [ ] **Step 3:** Run, expected FAIL. **Step 4:** Implement. **Step 5:** Run, expected PASS.
-- [ ] **Step 6:** Commit `feat: add place page`.
+- [x] **Step 1:** Write unit tests for `placeColumns` (Kiel three columns, a municipality in Landkreis München four) and `mostLocal`; extend the `chart-options` and `tile-layout` tests for the gap and the new tiles.
+- [x] **Step 2:** Write the Playwright tests: Kiel shows 252.668 inhabitants, unemployment with month and the source `Bundesagentur für Arbeit` as a link, no duplicate Kiel column; a municipality in Landkreis München shows the sentence that the chart shows the district; `/places/99999999` answers 404; no CSP violation; Kiel's insolvency section shows the 903 of Schleswig-Holstein, labelled as the state; home page shows ten tiles.
+- [x] **Step 3:** Run, expected FAIL. **Step 4:** Implement. **Step 5:** Run, expected PASS.
+- [x] **Step 6:** Commit `feat: add place page`.
 
 ---
 
@@ -318,9 +318,9 @@ mostLocal(columns: RegionView[], series: Map<string, SeriesView | null>): Series
 
 **Files:** Modify `README.md`, the spec (addendum after 1b), `compose.yaml` if needed.
 
-- [ ] **Step 1:** README: the `regions` command, when to run it (first start and once a quarter), the new sources and their attribution, including the ODbL notice.
-- [ ] **Step 2:** Spec addendum: what was dropped and why, the census break, the BA gap.
-- [ ] **Step 3:** Rebuild the containers and run `migrate`, `regions` and `import` in them. Look at Kiel, Munich, one small municipality and one shared postcode in the browser, also at phone width.
-- [ ] **Step 4:** `docker compose stop db`: the search and place pages show a message, not a crash. Start it again.
-- [ ] **Step 5:** Run `./nextjs-guardrails/bin/verify full`, expected: all checks passed.
-- [ ] **Step 6:** Commit `docs: describe regional data`, then a code review and a pull request. The owner merges.
+- [x] **Step 1:** README: the `regions` command, when to run it (first start and once a quarter), the new sources and their attribution, including the ODbL notice.
+- [x] **Step 2:** Spec addendum: what was dropped and why, the census break, the BA gap.
+- [x] **Step 3:** Rebuild the containers and run `migrate`, `regions` and `import` in them. Look at Kiel, Munich, one small municipality and one shared postcode in the browser, also at phone width.
+- [x] **Step 4:** `docker compose stop db`: the search and place pages show a message, not a crash. Start it again.
+- [x] **Step 5:** Run `./nextjs-guardrails/bin/verify full`, expected: all checks passed.
+- [x] **Step 6:** Commit `docs: describe regional data`, then a code review and a pull request. The owner merges.

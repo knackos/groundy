@@ -243,3 +243,11 @@ Chart library (must support two axes and custom lines), database access, transla
 - **Purchase timing in plain words [Decided].** The summary compares the latest quarter with the average since 2005 instead of giving a share of quarters. The method is behind "Wie wird das berechnet?". The cheap phases are the lowest fifth of the quarters within the chosen range, at least one.
 - **Comparison chart [Decided].** The price and rate chart can show any of the six tile indicators. Prices and mortgage rate are the default.
 - **Light and dark [Decided].** Visitors choose light or dark; until then the page follows the device. The choice is kept in the cookie `groundy_theme`, so that the server sends the right colours at once.
+
+## Addendum after implementing 1b (2026-12-27)
+
+- **Dropped:** the purchase timing curve by Kreistyp (owner's decision; the table of the 2024 district types is only available behind a captcha), business registrations, and insolvencies below state level (no nationwide source that answers without an account). Insolvencies are shown for federal states and Germany.
+- **Unemployment:** there is no official rate for municipalities, so their pages show the district, labelled as such. District values of the current year are incomplete until the next yearly file; charts leave the gap open.
+- **Inhabitants:** from 2024 on they are based on the 2022 census. The apparent fall in that year is not real, so the series is not classified and carries a note.
+- **Cities that are their own district or state** appear once. Values of a higher level are never shown as those of the place.
+- **Place pages** show one table row per level, because columns do not fit a phone.
