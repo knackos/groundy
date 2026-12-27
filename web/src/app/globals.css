@@ -123,6 +123,12 @@ h2 {
   line-height: 1.2;
 }
 
+/* Names of places can be one long word. */
+h1 {
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
 .summary {
   font-size: 1.25rem;
 }
