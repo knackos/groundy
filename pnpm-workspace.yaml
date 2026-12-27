@@ -7,3 +7,7 @@ allowBuilds:
   lefthook: false
   "@parcel/watcher": false
   "@swc/core": false
+  cpu-features: false
+  esbuild: false
+  protobufjs: false
+  ssh2: false
