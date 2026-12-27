@@ -119,3 +119,14 @@ test("refuses a month with missing hours and a file of another kind", async () =
   const cut = (await windFile(672, () => 30)).slice(0, 2000);
   await expect(read(cut, 2025, 2)).rejects.toThrow(SourceFormatError);
 });
+
+// The file still opens, and h5wasm alone would return whatever was in the memory before.
+test("refuses a file that is damaged in the middle", async () => {
+  const body = await windFile(672, (hour, row) => 30 + ((hour * 7 + row) % 11));
+  await expect(read(body, 2025, 2)).resolves.toBeDefined();
+  const middle = Math.floor(body.length / 2);
+  body.fill(0xff, middle, middle + 500);
+  await expect(read(body, 2025, 2)).rejects.toThrow(
+    "the wind of 2025-2 is not readable",
+  );
+});

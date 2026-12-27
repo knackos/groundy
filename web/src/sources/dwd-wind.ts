@@ -36,7 +36,9 @@ export async function readWindMonth(
 ): Promise<WindMonth> {
   // Not at the top: tsx loads this file as CommonJS, and the package is a module only.
   const h5wasm = await import("h5wasm/node");
-  await h5wasm.ready;
+  const hdf5 = await h5wasm.ready;
+  // Without it a failed read returns whatever was in the memory before.
+  hdf5.activate_throwing_error_handler();
   let file: File | undefined;
   try {
     file = new h5wasm.File(path, "r");

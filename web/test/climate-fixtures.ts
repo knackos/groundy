@@ -88,6 +88,7 @@ export async function windFile(
       data: values,
       shape: [hours, 3, 4],
       chunks: [1, 3, 4],
+      compression: "gzip",
     });
     file.close();
     return new Uint8Array(readFileSync(path));
