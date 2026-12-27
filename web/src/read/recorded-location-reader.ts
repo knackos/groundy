@@ -30,7 +30,7 @@ const SURROUNDINGS: [LatLon, string][] = [
   [{ lat: 52.5186, lon: 13.3762 }, "overpass-berlin"],
   [{ lat: 55, lon: 7 }, "overpass-north-sea"],
 ];
-/** Points with recorded climate and noise. For the coast there is only the climate. */
+/** Points with recorded climate and noise. The coast is made up and has only the climate. */
 const ENVIRONMENT: [LatLon, string][] = [
   [{ lat: 48.1402, lon: 11.56 }, "munich"],
   [{ lat: 48.1578, lon: 11.5853 }, "leopoldstrasse"],
