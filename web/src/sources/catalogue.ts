@@ -31,6 +31,8 @@ export type SeriesDefinition = {
   max: number;
   /** Counted from the start of the latest period. */
   staleAfterDays: number;
+  /** Where the terms of the provider ask for more than its name. */
+  attribution?: string;
   parse: (body: string) => Point[];
 };
 
@@ -41,6 +43,8 @@ export type DerivedDefinition = {
   /** Raise it when the formula changes. */
   formulaVersion: number;
   staleAfterDays: number;
+  /** Names the inputs, as their terms require. */
+  attribution: string;
   compute: (input: (indicator: SourcedIndicator) => Point[]) => Point[];
 };
 
@@ -66,10 +70,11 @@ function eurostat(
   select: Record<string, string>,
 ): Pick<
   SeriesDefinition,
-  "source" | "url" | "externalKey" | "frequency" | "parse"
+  "source" | "url" | "externalKey" | "frequency" | "attribution" | "parse"
 > {
   return {
     source: "eurostat",
+    attribution: `Quelle: Eurostat, Datensatz ${dataset}`,
     url: `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/${dataset}?geo=DE&${filter}&format=JSON`,
     externalKey: [dataset, "DE", ...Object.values(select)].join("."),
     frequency: "quarter",
@@ -117,6 +122,8 @@ export const CATALOGUE: SeriesDefinition[] = [
   {
     indicator: "cpi",
     ...bundesbank("BBDP1", "M.DE.N.VPI.C.A00000.I20.A"),
+    attribution:
+      "Quelle: Statistisches Bundesamt (Destatis), abgerufen über Deutsche Bundesbank",
     unit: "index",
     min: 10,
     max: 1000,
@@ -171,6 +178,8 @@ export const DERIVED: DerivedDefinition[] = [
     inputs: ["cpi"],
     formulaVersion: 1,
     staleAfterDays: 120,
+    attribution:
+      "Eigene Berechnung auf Grundlage des Verbraucherpreisindex. Quelle der Ausgangsdaten: Statistisches Bundesamt (Destatis), abgerufen über Deutsche Bundesbank",
     compute: (input) => yearOverYear(input("cpi")),
   },
   {
@@ -184,6 +193,8 @@ export const DERIVED: DerivedDefinition[] = [
     ],
     formulaVersion: 1,
     staleAfterDays: 300,
+    attribution:
+      "Eigene Berechnung. Quellen der Ausgangsdaten: Eurostat, Datensätze prc_hpi_q, nasq_10_nf_tr und namq_10_pe; Deutsche Bundesbank. Eurostat ist für die Berechnung nicht verantwortlich",
     compute: (input) =>
       buildAffordabilityIndex({
         housePrices: input("house_price_index"),
