@@ -15,14 +15,14 @@ export function AffordabilityPanel({ series }: { series: SeriesView }) {
   const latest = series.points.at(-1);
   if (!first || !latest) return null;
 
-  const jahr = first.period.slice(0, 4);
+  const year = first.period.slice(0, 4);
   return (
     <>
       <p className="summary">
         {t("summary", {
-          quartal: format.period(latest.period, series.frequency),
-          prozent: Math.round(shareLower(series.points) * 100),
-          jahr,
+          quarter: format.period(latest.period, series.frequency),
+          percent: Math.round(shareLower(series.points) * 100),
+          year,
         })}
       </p>
       <SeriesChart
@@ -31,7 +31,7 @@ export function AffordabilityPanel({ series }: { series: SeriesView }) {
         highlighted={[...cheapPeriods(series.points)]}
       />
       <p>{t("highlight")}</p>
-      <p>{t("note", { jahr })}</p>
+      <p>{t("note", { year })}</p>
       <SourceNote series={series} />
     </>
   );

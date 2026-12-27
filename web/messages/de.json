@@ -21,8 +21,8 @@
   },
   "affordability": {
     "title": "Kaufzeitpunkt Deutschland",
-    "summary": "Eine typische Rate war im {quartal} schwerer zu tragen als in {prozent} % der übrigen Quartale seit {jahr}.",
-    "note": "100 = Durchschnitt seit {jahr}. Höher heißt schwerer tragbar. Gerechnet mit 30 Jahren Laufzeit und bundesweitem Einkommen je Einwohner, ohne Nebenkosten und Eigenkapital.",
+    "summary": "Eine typische Rate war im {quarter} schwerer zu tragen als in {percent} % der übrigen Quartale seit {year}.",
+    "note": "100 = Durchschnitt seit {year}. Höher heißt schwerer tragbar. Gerechnet mit 30 Jahren Laufzeit und bundesweitem Einkommen je Einwohner, ohne Nebenkosten und Eigenkapital.",
     "highlight": "Hinterlegt: günstige Phasen, das Fünftel der Quartale mit der niedrigsten Belastung."
   },
   "pricesAndRates": {
@@ -33,12 +33,12 @@
   "scenario": {
     "title": "Szenario",
     "label": "Rechenbeispiel, keine Prognose",
-    "base": "Ausgangspunkt ist das {quartal} mit einem Bauzins von {zins}. Das Einkommen bleibt unverändert.",
+    "base": "Ausgangspunkt ist das {quarter} mit einem Bauzins von {rate}. Das Einkommen bleibt unverändert.",
     "rate": "Zins",
     "price": "Preise",
-    "rateChange": "{delta} Prozentpunkte, also {zins}",
+    "rateChange": "{delta} Prozentpunkte, also {rate}",
     "priceChange": "{delta} %",
-    "result": "Belastung {neu} statt {alt}"
+    "result": "Belastung {newValue} statt {oldValue}"
   },
   "chart": {
     "range": "Zeitraum",
@@ -63,7 +63,7 @@
     "drawFrom": "Beginn der Linie",
     "drawTo": "Ende der Linie",
     "drawNone": "auswählen",
-    "drawn": "Linie von {von} ({vonWert}) bis {bis} ({bisWert})",
+    "drawn": "Linie von {from} ({fromValue}) bis {to} ({toValue})",
     "point": "{label}, {period}: {value}"
   },
   "table": {
@@ -78,7 +78,7 @@
     "retrieved": "Datenstand: {period}, abgerufen am {date}"
   },
   "classification": {
-    "text": "Höher als in {prozent} % der letzten 10 Jahre, Trend {trend}",
+    "text": "Höher als in {percent} % der letzten 10 Jahre, Trend {trend}",
     "none": "Zu wenige Daten für eine Einordnung",
     "trend": {
       "up": "steigend",

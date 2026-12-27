@@ -183,10 +183,10 @@ export function SeriesChart({
             {drawing.from &&
               drawing.to &&
               t("drawn", {
-                von: format.period(drawing.from.period, main.frequency),
-                vonWert: format.value(drawing.from.value, main),
-                bis: format.period(drawing.to.period, main.frequency),
-                bisWert: format.value(drawing.to.value, main),
+                from: format.period(drawing.from.period, main.frequency),
+                fromValue: format.value(drawing.from.value, main),
+                to: format.period(drawing.to.period, main.frequency),
+                toValue: format.value(drawing.to.value, main),
               })}
           </p>
         </div>

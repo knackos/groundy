@@ -1,25 +1,27 @@
 # Groundy
 
-Groundy bündelt Daten rund um den Immobilienkauf in Deutschland. Die erste Ausbaustufe zeigt, wie schwer eine typische Kreditrate im Vergleich zu früher zu tragen ist, dazu Bauzins, Preisindex, Inflation und weitere Kennzahlen im Zeitverlauf.
+Groundy brings together data for people who want to buy property in Germany. The first release shows how hard a typical mortgage instalment is to bear compared with the past, along with mortgage rates, house prices, inflation and other indicators over time.
 
-Groundy ist keine Anlage- oder Kaufberatung.
+Groundy is not investment or purchase advice.
 
-## Voraussetzungen
+The user interface is in German. Code, documentation and everything else technical is in English.
 
-- Docker mit Compose
-- Node 24.24 und pnpm 12.31, am einfachsten über [mise](https://mise.jdx.dev)
+## Requirements
 
-Nach dem Klonen:
+- Docker with Compose
+- Node 24.24 and pnpm 12.31, most easily through [mise](https://mise.jdx.dev)
+
+After cloning:
 
 ```bash
 git submodule update --init nextjs-guardrails
 pnpm install
-cp .env.example .env   # danach beide Passwörter ersetzen, auch in den URLs
+cp .env.example .env   # then replace both passwords, also inside the URLs
 ```
 
-## Starten
+## Start
 
-Alles in Containern:
+Everything in containers:
 
 ```bash
 docker compose up --build -d --wait
@@ -27,9 +29,9 @@ docker compose run --rm migrate
 docker compose run --rm import
 ```
 
-Die Seite läuft dann unter <http://127.0.0.1:3000>.
+The page is then available at <http://127.0.0.1:3000>.
 
-Zum Entwickeln nur die Datenbank im Container:
+For development, with only the database in a container:
 
 ```bash
 docker compose up -d --wait db
@@ -39,54 +41,54 @@ pnpm market:import
 pnpm dev
 ```
 
-Ohne Datenbank, mit aufgezeichneten Daten (`DATABASE_READ_URL` muss dafür leer sein):
+Without a database, using recorded data (`DATABASE_READ_URL` must be empty for this):
 
 ```bash
 cd web
 DATABASE_READ_URL= MARKET_DATA=fixture pnpm dev
 ```
 
-Die Passwörter gelten ab dem ersten Start der Datenbank. Wer sie später in `.env` ändert, muss sie auch in PostgreSQL ändern oder das Volume neu anlegen. Dabei gehen die gespeicherten Daten verloren, auch frühere Stände revidierter Werte.
+The passwords take effect when the database starts for the first time. If you change them in `.env` later, also change them in PostgreSQL or recreate the volume. Recreating it deletes the stored data, including earlier versions of revised values.
 
 ## Import
 
-`pnpm market:import` holt alle Reihen bei EZB, Bundesbank und Eurostat, prüft sie und berechnet daraus Inflation und Belastungsindex. Mit `--source ecb`, `bundesbank` oder `eurostat` läuft nur eine Quelle.
+`pnpm market:import` fetches all series from the ECB, the Bundesbank and Eurostat, checks them, and calculates inflation and the affordability index. `--source ecb`, `bundesbank` or `eurostat` limits the run to one source.
 
-- Der Befehl lässt sich beliebig oft wiederholen. Unveränderte Werte erzeugen keine neuen Zeilen, revidierte Werte eine zusätzliche.
-- Unplausible oder unvollständige Lieferungen werden abgelehnt, der letzte gute Stand bleibt sichtbar. Der Grund steht in `market.import_run`.
-- Der Exit-Code ist 1, wenn eine Quelle nicht vollständig übernommen wurde.
-- Für den täglichen Lauf genügt ein Zeitplaner, der den Befehl oder den Container `import` startet. Eingerichtet ist noch keiner.
+- You can repeat the command as often as you like. Unchanged values add no rows, a revised value adds one.
+- Implausible or incomplete deliveries are rejected and the last good values stay visible. The reason is stored in `market.import_run`.
+- The exit code is 1 if a source could not be imported completely.
+- For daily updates, let any scheduler start the command or the `import` container. None is set up yet.
 
 ## Tests
 
 ```bash
-./nextjs-guardrails/bin/verify        # alles, wie in der CI
-cd web && pnpm vitest run             # Einzeltests, die Datenbanktests brauchen Docker
-cd web && pnpm exec playwright test   # Browsertests mit aufgezeichneten Daten
+./nextjs-guardrails/bin/verify        # everything, as in CI
+cd web && pnpm vitest run             # unit tests; the database tests need Docker
+cd web && pnpm exec playwright test   # browser tests with recorded data
 ```
 
-Einmalig vor den Browsertests: `cd web && pnpm exec playwright install chromium`.
+Once before the first browser test: `cd web && pnpm exec playwright install chromium`.
 
-## Aufbau
+## Structure
 
-| Ordner | Inhalt |
+| Folder | Content |
 |---|---|
-| `db/migrations` | Datenbankschema als SQL-Dateien `V###__name.sql` |
-| `web/src/domain` | Berechnungen als reine Funktionen |
-| `web/src/sources` | Adapter je Quelle und Katalog aller Reihen |
-| `web/src/import` | Abruf, Prüfung und Speicherung, Kommandozeile |
-| `web/src/db` | Zugriff auf PostgreSQL |
-| `web/src/read` | Leseschnittstelle `MarketReader` für die Oberfläche |
-| `web/src/app`, `web/src/components` | Seiten und Komponenten |
-| `web/messages/de.json` | alle Texte der Oberfläche |
-| `docs` | Auftrag, Entwurf und Umsetzungsplan |
+| `db/migrations` | Database schema as SQL files named `V###__name.sql` |
+| `web/src/domain` | Calculations as pure functions |
+| `web/src/sources` | One adapter per source and the catalogue of all series |
+| `web/src/import` | Fetching, checking and storing, command line |
+| `web/src/db` | Access to PostgreSQL |
+| `web/src/read` | `MarketReader`, the interface the user interface reads from |
+| `web/src/app`, `web/src/components` | Pages and components |
+| `web/messages/de.json` | All texts of the user interface |
+| `docs` | Brief, design and implementation plan |
 
-Die Webseite greift mit der Rolle `groundy_read` zu, die nur lesen darf. Der Import nutzt den Eigentümer der Datenbank.
+The web app connects with the role `groundy_read`, which can only read. The import uses the owner of the database.
 
-## Späteres eigenes Backend
+## A separate backend later
 
-Seiten und Komponenten kennen nur das Interface `MarketReader`. Fachlogik, Quellen, Import und Datenbankzugriff kommen ohne Next.js und React aus, ein Architekturtest prüft das. Für ein getrenntes Backend genügt daher eine weitere Umsetzung von `MarketReader`, die HTTP spricht, und ihre Auswahl in `web/src/read/index.ts`. Die Migrationen folgen dem Namensschema von Flyway und lassen sich auch von einem Backend in Java oder Go ausführen.
+Pages and components only know the `MarketReader` interface. Calculations, sources, import and database access work without Next.js and React, which an architecture test checks. A separate backend therefore only needs another implementation of `MarketReader` that speaks HTTP, selected in `web/src/read/index.ts`. The migrations follow Flyway's naming scheme, so a backend in Java or Go can run them too.
 
-## Datenquellen
+## Data sources
 
-Europäische Zentralbank, Deutsche Bundesbank, Statistisches Bundesamt (über die Bundesbank) und Eurostat. Die Nutzungsbedingungen verlangen die Nennung der Quelle, sie steht bei jedem Wert. Eigene Berechnungen sind als solche gekennzeichnet.
+European Central Bank, Deutsche Bundesbank, the Federal Statistical Office (through the Bundesbank) and Eurostat. Their terms require naming the source, which is shown next to every value. Our own calculations are marked as such.

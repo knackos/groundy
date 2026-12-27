@@ -69,7 +69,7 @@ export function LatestValue({ series }: { series: SeriesView }) {
       <p>
         {classification
           ? t("classification.text", {
-              prozent: Math.round(classification.shareLower * 100),
+              percent: Math.round(classification.shareLower * 100),
               trend: t(`classification.trend.${classification.trend}`),
             })
           : t("classification.none")}

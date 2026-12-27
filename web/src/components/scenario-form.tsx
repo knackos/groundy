@@ -36,8 +36,8 @@ export function ScenarioForm({
       </p>
       <p>
         {t("base", {
-          quartal: format.period(quarter, "quarter"),
-          zins: rate(ratePercent),
+          quarter: format.period(quarter, "quarter"),
+          rate: rate(ratePercent),
         })}
       </p>
       <label>
@@ -54,7 +54,7 @@ export function ScenarioForm({
       <p>
         {t("rateChange", {
           delta: format.number(rateDelta, 2, true),
-          zins: rate(ratePercent + rateDelta),
+          rate: rate(ratePercent + rateDelta),
         })}
       </p>
       <label>
@@ -73,8 +73,8 @@ export function ScenarioForm({
       </p>
       <p role="status" className="scenario-result">
         {t("result", {
-          neu: format.number(result, 1),
-          alt: format.number(index, 1),
+          newValue: format.number(result, 1),
+          oldValue: format.number(index, 1),
         })}
       </p>
     </div>
