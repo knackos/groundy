@@ -156,6 +156,62 @@
       "market": "Details zum Markt",
       "town": "Details zum Ort",
       "location": "Details zu Lage und Umwelt"
+    },
+    "reasons": {
+      "burden": {
+        "favourable": "Die Rate belastet das Einkommen weniger als im Durchschnitt seit 2005.",
+        "unfavourable": "Die Rate belastet das Einkommen stärker als im Durchschnitt seit 2005.",
+        "neutral": "Die Rate belastet das Einkommen etwa so stark wie im Durchschnitt seit 2005."
+      },
+      "rates": {
+        "favourable": "Sinkende Zinsen machen Kredite günstiger.",
+        "unfavourable": "Steigende Zinsen machen Kredite teurer.",
+        "neutral": "Die Zinsen bewegen sich kaum."
+      },
+      "prices": {
+        "favourable": "Sinkende Preise machen den Kauf günstiger, für Eigentümer sind sie ein Verlust.",
+        "unfavourable": "Steigende Preise machen den Kauf teurer.",
+        "neutral": "Die Preise bewegen sich kaum."
+      },
+      "growth": {
+        "favourable": "Die Wirtschaft wächst.",
+        "unfavourable": "Die Wirtschaft schrumpft.",
+        "neutral": "Die Wirtschaft stagniert."
+      },
+      "unemployment": {
+        "favourable": "Die Arbeitslosigkeit sinkt.",
+        "unfavourable": "Die Arbeitslosigkeit steigt.",
+        "neutral": "Die Arbeitslosigkeit ändert sich kaum."
+      },
+      "insolvencies": {
+        "favourable": "Weniger Firmen werden insolvent.",
+        "unfavourable": "Mehr Firmen werden insolvent.",
+        "neutral": "Die Zahl ändert sich kaum."
+      },
+      "sun": {
+        "favourable": "Mehr Sonne als im deutschen Durchschnitt.",
+        "unfavourable": "Weniger Sonne als im deutschen Durchschnitt.",
+        "neutral": "Etwa so viel Sonne wie im deutschen Durchschnitt."
+      },
+      "precipitation": {
+        "favourable": "Weniger Niederschlag als im deutschen Durchschnitt.",
+        "unfavourable": "Mehr Niederschlag als im deutschen Durchschnitt.",
+        "neutral": "Etwa so viel Niederschlag wie im deutschen Durchschnitt."
+      },
+      "wind": {
+        "favourable": "Weniger Wind als im deutschen Durchschnitt.",
+        "unfavourable": "Mehr Wind als im deutschen Durchschnitt.",
+        "neutral": "Etwa so viel Wind wie im deutschen Durchschnitt."
+      },
+      "inflation": "Inflation treibt die Zinsen, entwertet aber auch Schulden.",
+      "inhabitants": "Nicht mit den Vorjahren vergleichbar, weil sich die Datengrundlage 2024 geändert hat.",
+      "age": "Das Alter allein ist weder gut noch schlecht.",
+      "gdpPerCapita": "Nicht um die Inflation bereinigt, daher ohne Wertung.",
+      "noise": "Hier ist Verkehrslärm amtlich kartiert.",
+      "facility": "Kann Lärm, Verkehr oder Schatten bringen.",
+      "noTrend": "Keine Einordnung möglich: zu wenige Daten.",
+      "unmapped": "Nicht kartiert heißt nicht leise.",
+      "unavailable": "Daten derzeit nicht verfügbar"
     }
   },
   "market": {
