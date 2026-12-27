@@ -6,7 +6,7 @@ export class SourceFormatError extends Error {
 }
 
 /** The values of one region, which goes by the code that the source uses. */
-export type RegionPoints = { region: string; points: Point[] };
+export type RegionPoints = { region: string; name?: string; points: Point[] };
 
 export function parseJsonBody(body: string | Uint8Array): unknown {
   try {

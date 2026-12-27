@@ -3,6 +3,7 @@ import { parseArgs } from "node:util";
 import { Pool } from "pg";
 import { migrate } from "@/db/migrate";
 import { CATALOGUE } from "@/sources/catalogue";
+import { REGIONAL_CATALOGUE } from "@/sources/regional-catalogue";
 import { logNotifier } from "./notifier";
 import { runImport } from "./run-import";
 import { runRegions } from "./run-regions";
@@ -16,7 +17,9 @@ async function main(): Promise<number> {
     options: { source: { type: "string" } },
   });
   const command = positionals[0];
-  const only = CATALOGUE.find((d) => d.source === values.source)?.source;
+  const only = [...CATALOGUE, ...REGIONAL_CATALOGUE].find(
+    (d) => d.source === values.source,
+  )?.source;
   if (values.source !== undefined && !only) {
     console.error(`Unknown source "${values.source}"\n${USAGE}`);
     return 2;

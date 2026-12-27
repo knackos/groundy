@@ -64,9 +64,7 @@ export function parseStateRates(body: Uint8Array): RegionPoints[] {
 const unwrap = (text: string) => text.replace(/[-\s]/g, "").toLowerCase();
 
 /** Monthly rates of all districts, in a file that is renewed once a year. */
-export function parseDistrictRates(
-  body: Uint8Array,
-): (RegionPoints & { name: string })[] {
+export function parseDistrictRates(body: Uint8Array): RegionPoints[] {
   const rows = readSheet(body, "Monatszahlen");
   const header = rows.find((row) => /^\d{5}$/.test(row.get("B") ?? ""));
   if (!header) throw new SourceFormatError("the header row is missing");

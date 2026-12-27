@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg";
 import { normalise } from "@/domain/place-name";
+import { inTransaction } from "./transaction";
 import {
   STATE_NUTS,
   type PostalCode,
@@ -22,18 +23,13 @@ export async function replaceRegions(
     postalCodes: PostalCode[];
   },
 ): Promise<{ added: number; closed: number }> {
-  await client.query("begin");
-  try {
+  return inTransaction(client, async () => {
     const closed = await closeMissing(client, input);
     const added = await upsert(client, input);
     await linkParents(client, input.regions);
     await replacePostalCodes(client, input);
-    await client.query("commit");
     return { added, closed };
-  } catch (error) {
-    await client.query("rollback");
-    throw error;
-  }
+  });
 }
 
 async function closeMissing(

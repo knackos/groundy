@@ -1,9 +1,14 @@
-import type { Frequency } from "@/domain/types";
+import type { Frequency, Point } from "@/domain/types";
 import type { RegionalIndicator, SourceKey } from "./catalogue";
 import { parseEurostatRegions } from "./eurostat";
 import { parseJsonBody, type RegionPoints } from "./format";
 import { parseInsolvencies } from "./insolvencies";
-import { parseDistrictRates, parseStateRates } from "./labour";
+import {
+  currentRateUrl,
+  parseCurrentRate,
+  parseDistrictRates,
+  parseStateRates,
+} from "./labour";
 import { parseInhabitants, STATE_NUTS } from "./register";
 
 /** One download, or several that belong together, with the values of many regions. */
@@ -22,6 +27,11 @@ export type RegionalDefinition = {
   staleAfterDays: number;
   attribution: string;
   parse: (bodies: Uint8Array[]) => RegionPoints[];
+  /** For files that appear late: where to get the latest values of one region by its name. */
+  current?: {
+    url: (name: string) => string;
+    parse: (body: Uint8Array) => Point[];
+  };
 };
 
 /** Add a year when Destatis has published its edition with the figures of 31 December. */
@@ -117,6 +127,7 @@ export const REGIONAL_CATALOGUE: RegionalDefinition[] = [
       `${LABOUR}/kreise-arbeitslosenquoten/arbeitslosenquoten-k-0-xlsx.xlsx?__blob=publicationFile`,
     ],
     parse: only(parseDistrictRates),
+    current: { url: currentRateUrl, parse: parseCurrentRate },
   },
   {
     id: "median_age.states",

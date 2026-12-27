@@ -20,6 +20,7 @@ let db: Awaited<ReturnType<typeof startTestDatabase>>;
 const importAt = (now: string, broken?: string) =>
   runImport({
     pool: db.admin,
+    regional: [],
     fetch: (url) =>
       Promise.resolve(
         url === CATALOGUE.find((d) => d.indicator === broken)?.url

@@ -61,6 +61,7 @@ const run = (overrides: Partial<Parameters<typeof runImport>[0]> = {}) =>
       },
     },
     retryDelayMs: 1,
+    regional: [],
     ...overrides,
   });
 
