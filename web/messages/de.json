@@ -45,6 +45,40 @@
     "source": "Postleitzahlen:",
     "licence": "© OpenStreetMap-Mitwirkende (ODbL)"
   },
+  "location": {
+    "point": "Gewählter Punkt",
+    "pointIn": "Gewählter Punkt in {town}",
+    "precision": {
+      "house": "Lage: auf die Hausnummer genau",
+      "street": "Lage: nur auf die Straße genau. Entfernungen sind ab dem markierten Punkt gemessen.",
+      "map": "Lage: auf der Karte gewählt",
+      "unknown": "Lage: Genauigkeit unbekannt"
+    },
+    "missingNumber": "Hausnummer {number} nicht gefunden.",
+    "town": "Zahlen zum Ort: {town}",
+    "abroad": "Dieser Punkt liegt außerhalb Deutschlands.",
+    "around": "Im Umkreis von 1 km",
+    "kinds": {
+      "railway": "Bahnstrecke",
+      "motorway": "Autobahn",
+      "main_road": "Hauptstraße",
+      "fuel": "Tankstelle",
+      "mall": "Einkaufszentrum",
+      "large_building": "Großes Gebäude"
+    },
+    "floors": "({floors} Etagen)",
+    "count": "{count} gefunden",
+    "metres": "{metres}\u00a0m",
+    "veryClose": "unter 10\u00a0m",
+    "notFound": "nicht gefunden",
+    "own": {
+      "large_building": "{floors, plural, =0 {Das Gebäude selbst ist ein großes Gebäude.} other {Das Gebäude selbst hat # Etagen.}}",
+      "mall": "Die Adresse liegt in einem Einkaufszentrum."
+    },
+    "source": "Quelle:",
+    "licence": "© OpenStreetMap-Mitwirkende (ODbL)",
+    "incomplete": "Einträge können fehlen, besonders die Zahl der Etagen von Gebäuden."
+  },
   "place": {
     "region": "Region",
     "levels": {

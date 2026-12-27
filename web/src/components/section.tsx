@@ -5,10 +5,13 @@ import { Suspense, useId, type ReactNode } from "react";
 export function Section({
   title,
   main = false,
+  complete = false,
   children,
 }: {
   title: string;
   main?: boolean;
+  /** Sent together with the rest of the page, for browsers without JavaScript. */
+  complete?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
@@ -16,8 +19,25 @@ export function Section({
   return (
     <section aria-labelledby={id}>
       <Heading id={id}>{title}</Heading>
-      <Suspense fallback={<Loading />}>{children}</Suspense>
+      <Part complete={complete}>{children}</Part>
     </section>
+  );
+}
+
+/** Appears as soon as it is ready, which takes a script in the browser, unless it is `complete`. */
+export function Part({
+  complete,
+  fallback = <Loading />,
+  children,
+}: {
+  complete: boolean;
+  fallback?: ReactNode;
+  children: ReactNode;
+}) {
+  return complete ? (
+    children
+  ) : (
+    <Suspense fallback={fallback}>{children}</Suspense>
   );
 }
 
