@@ -5,11 +5,12 @@ import { migrate } from "@/db/migrate";
 import { CATALOGUE } from "@/sources/catalogue";
 import { REGIONAL_CATALOGUE } from "@/sources/regional-catalogue";
 import { logNotifier } from "./notifier";
+import { runClimate } from "./run-climate";
 import { runImport } from "./run-import";
 import { runRegions } from "./run-regions";
 
 const USAGE =
-  "Usage: cli.ts migrate | cli.ts regions | cli.ts import [--source <key>]";
+  "Usage: cli.ts migrate | cli.ts regions | cli.ts climate | cli.ts import [--source <key>]";
 
 async function main(): Promise<number> {
   const { values, positionals } = parseArgs({
@@ -41,6 +42,18 @@ async function main(): Promise<number> {
     if (command === "regions") {
       const { added, closed } = await runRegions({ pool, fetch });
       console.log(`places added: ${added}, closed: ${closed}`);
+      return 0;
+    }
+    if (command === "climate") {
+      const { from, to, loaded } = await runClimate({
+        pool,
+        fetch,
+        now: () => new Date(),
+        log: (line) => {
+          console.log(line);
+        },
+      });
+      console.log(`climate of ${from} to ${to}, new: ${loaded.length} grids`);
       return 0;
     }
     if (command === "import") {
