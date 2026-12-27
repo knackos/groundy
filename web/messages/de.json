@@ -10,6 +10,8 @@
   "provisional": "vorläufig",
   "quarter": "{quarter}. Quartal {year}",
   "percent": "{value}\u00a0%",
+  "eur": "{value}\u00a0€",
+  "years": "{value}\u00a0Jahre",
   "indicators": {
     "affordability_index": "Belastung",
     "deposit_rate": "Leitzins",
@@ -17,7 +19,39 @@
     "pfandbrief_yield": "Pfandbriefrendite",
     "inflation": "Inflation",
     "house_price_index": "Preisindex",
-    "gdp_growth": "Wirtschaftswachstum (BIP)"
+    "gdp_growth": "Wirtschaftswachstum (BIP)",
+    "unemployment_rate": "Arbeitslosenquote",
+    "inhabitants": "Einwohner",
+    "median_age": "Mittleres Alter",
+    "gdp_per_capita": "BIP je Einwohner",
+    "company_insolvencies": "Firmeninsolvenzen"
+  },
+  "notes": {
+    "inhabitants": "Stand jeweils 31.12. Ab 2024 auf Grundlage des Zensus 2022, daher nicht direkt mit den Vorjahren vergleichbar.",
+    "gdp_per_capita": "In jeweiligen Preisen, nicht um die Inflation bereinigt.",
+    "company_insolvencies": "Anzahl der beantragten Verfahren von Unternehmen im Jahr. Größere Länder haben naturgemäß mehr."
+  },
+  "search": {
+    "title": "Ortssuche",
+    "label": "Ort oder Postleitzahl",
+    "submit": "Suchen",
+    "none": "Kein Ort gefunden. Bitte Schreibweise oder Postleitzahl prüfen.",
+    "more": "Es gibt weitere Treffer. Bitte genauer suchen.",
+    "source": "Postleitzahlen:",
+    "licence": "© OpenStreetMap-Mitwirkende (ODbL)"
+  },
+  "place": {
+    "region": "Region",
+    "levels": {
+      "municipality": "Gemeinde",
+      "city": "Kreisfreie Stadt",
+      "cityState": "Stadtstaat",
+      "district": "Kreis",
+      "state": "Bundesland",
+      "country": "bundesweit"
+    },
+    "other": "Für {place} nicht verfügbar. Das Diagramm zeigt {region}.",
+    "gap": "Lücken im Diagramm: Für diese Zeiträume liegen hier noch keine Werte vor."
   },
   "affordability": {
     "title": "Kaufzeitpunkt Deutschland",
@@ -47,7 +81,7 @@
       "10y": "10 Jahre",
       "all": "Alles"
     },
-    "shortNote": "Vierteljährliche Kennzahlen zeigen mindestens ihre letzten zwei Werte."
+    "shortNote": "Vierteljährliche und jährliche Kennzahlen zeigen mindestens ihre letzten zwei Werte."
   },
   "theme": {
     "legend": "Farben",
@@ -82,7 +116,7 @@
     "cheap": "günstige Phase"
   },
   "source": {
-    "region": "Region: {region}",
+    "region": "{count, plural, one {Region} other {Regionen}}: {region}",
     "retrieved": "Datenstand: {period}, abgerufen am {date}"
   },
   "classification": {
@@ -92,7 +126,8 @@
       "up": "steigend",
       "down": "fallend",
       "flat": "seitwärts"
-    }
+    },
+    "break": "Keine Einordnung, weil sich die Datengrundlage 2024 geändert hat"
   },
   "tiles": {
     "title": "Kennzahlen",

@@ -8,4 +8,8 @@ export const SLUGS: Record<TileKey, string> = {
   inflation: "inflation",
   house_price_index: "house-price-index",
   gdp_growth: "gdp-growth",
+  unemployment_rate: "unemployment-rate",
+  inhabitants: "inhabitants",
+  median_age: "median-age",
+  company_insolvencies: "company-insolvencies",
 };

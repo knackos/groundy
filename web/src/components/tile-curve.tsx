@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { monthNumber } from "@/domain/period";
 import type { Point } from "@/domain/types";
-import { visiblePoints } from "./chart-options";
+import { connectedParts, visiblePoints } from "./chart-options";
 import type { TableSeries } from "./data-table";
 import { useSeriesFormat } from "./format";
 import { useRange } from "./range-control";
@@ -18,7 +18,12 @@ export function TileCurve({ series }: { series: Omit<TableSeries, "label"> }) {
   if (!first || !last || first === last) return null;
   return (
     <>
-      <Sparkline points={points} first={first} last={last} />
+      <Sparkline
+        points={points}
+        all={series.points}
+        first={first}
+        last={last}
+      />
       <p className="tile-range">
         {t("change", {
           from: format.period(first.period, series.frequency),
@@ -33,10 +38,13 @@ export function TileCurve({ series }: { series: Omit<TableSeries, "label"> }) {
 
 function Sparkline({
   points,
+  all,
   first,
   last,
 }: {
   points: Point[];
+  /** Every point of the series, to tell which ones are neighbours. */
+  all: Point[];
   first: Point;
   last: Point;
 }) {
@@ -45,13 +53,11 @@ function Sparkline({
   const height = Math.max(...values) - low || 1;
   const start = monthNumber(first.period);
   const width = monthNumber(last.period) - start;
-  const path = points
-    .map((point) => {
-      const x = ((monthNumber(point.period) - start) / width) * 100;
-      const y = 38 - ((point.value - low) / height) * 36;
-      return `${x.toFixed(2)},${y.toFixed(2)}`;
-    })
-    .join(" ");
+  const position = (point: Point) => {
+    const x = ((monthNumber(point.period) - start) / width) * 100;
+    const y = 38 - ((point.value - low) / height) * 36;
+    return `${x.toFixed(2)},${y.toFixed(2)}`;
+  };
   return (
     <svg
       className="sparkline"
@@ -59,7 +65,13 @@ function Sparkline({
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      <polyline points={path} vectorEffect="non-scaling-stroke" />
+      {connectedParts(points, all).map((part) => (
+        <polyline
+          key={part[0]?.period}
+          points={part.map(position).join(" ")}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
     </svg>
   );
 }

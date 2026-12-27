@@ -117,7 +117,7 @@ export const REGIONAL_CATALOGUE: RegionalDefinition[] = [
     frequency: "year",
     min: 0, // some areas are uninhabited
     max: 100_000_000,
-    staleAfterDays: 1_100,
+    staleAfterDays: 1_300, // editions appear more than a year after their date
     attribution:
       "Quelle: Statistisches Bundesamt (Destatis), Gemeindeverzeichnis; Summen: eigene Berechnung",
     levels: ["country", "state", "district", "municipality"],
@@ -165,6 +165,7 @@ export const REGIONAL_CATALOGUE: RegionalDefinition[] = [
   {
     id: "gdp_per_capita.districts",
     ...GDP,
+    staleAfterDays: 1_600, // a year later than the states
     ...eurostat("nama_10r_3gdp", "districts", "unit=EUR_HAB", {}),
   },
   {

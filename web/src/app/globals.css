@@ -186,6 +186,64 @@ input {
   accent-color: var(--accent);
 }
 
+.place-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.place-search label {
+  flex: 0 1 20rem;
+}
+
+.place-search input {
+  display: block;
+  width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  color: inherit;
+  background: var(--surface);
+  font: inherit;
+}
+
+.place-search button {
+  margin: 0;
+}
+
+.place-hits {
+  padding: 0;
+  list-style: none;
+}
+
+.place-hits li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.place-table {
+  overflow-x: auto;
+}
+
+.place-table th[scope="row"] {
+  hyphens: auto;
+}
+
+.place-table :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.place-table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.region-level {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 summary {
   cursor: pointer;
 }

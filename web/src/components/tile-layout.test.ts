@@ -8,6 +8,10 @@ const ALL = [
   "inflation",
   "house_price_index",
   "gdp_growth",
+  "unemployment_rate",
+  "inhabitants",
+  "median_age",
+  "company_insolvencies",
 ];
 const DEFAULT = { order: ALL, hidden: [] };
 
@@ -35,7 +39,10 @@ describe("parseTileLayout", () => {
         hidden: ["toString", "inflation", "inflation"],
       }),
     );
-    expect(order).toEqual(["gdp_growth", ...ALL.slice(0, 5)]);
+    expect(order).toEqual([
+      "gdp_growth",
+      ...ALL.filter((key) => key !== "gdp_growth"),
+    ]);
     expect(hidden).toEqual(["inflation"]);
   });
 
@@ -49,6 +56,7 @@ describe("parseTileLayout", () => {
         "mortgage_rate",
         "pfandbrief_yield",
         "house_price_index",
+        ...ALL.slice(6),
       ],
       hidden: [],
     });
@@ -62,7 +70,7 @@ test("moveTile swaps neighbours and stops at both ends", () => {
     "deposit_rate",
   ]);
   expect(moveTile(layout, "deposit_rate", -1)).toEqual(layout);
-  expect(moveTile(layout, "gdp_growth", 1)).toEqual(layout);
+  expect(moveTile(layout, "company_insolvencies", 1)).toEqual(layout);
 });
 
 test("toggleTile hides a tile and shows it again", () => {

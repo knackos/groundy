@@ -3,13 +3,23 @@ import type { SeriesView } from "@/read/market-reader";
 import { useSeriesFormat } from "./format";
 
 /** Region, source and age of the values, required next to every figure. */
-export function SourceNote({ series }: { series: SeriesView }) {
+export function SourceNote({
+  series,
+  regions = [series.region.name],
+}: {
+  series: SeriesView;
+  /** If the note stands for the same data of several regions. */
+  regions?: string[];
+}) {
   const t = useTranslations();
   const format = useSeriesFormat();
   const latest = series.points.at(-1);
   return (
     <p className="source-note">
-      {t("source.region", { region: series.region.name })}
+      {t("source.region", {
+        count: regions.length,
+        region: regions.join("; "),
+      })}
       {" · "}
       <a href={series.source.url} rel="noreferrer">
         {series.source.attribution}

@@ -128,6 +128,9 @@ export function buildChartOptions(input: {
     series.map((entry) => entry.points),
     range,
   );
+  const drawnPoints = visible.map((points, i) =>
+    withGaps(points, series[i]?.points ?? points),
+  );
   const color = (entry: ChartSeries, i: number) =>
     colors.series[entry.slot ?? i] ?? colors.text;
   const hasRightAxis = series.some((entry) => entry.axis === "right");
@@ -140,7 +143,7 @@ export function buildChartOptions(input: {
       name: entry.label,
       type: "line",
       yAxisIndex: axisIndex(entry),
-      data: points.map((point) => [point.period, point.value]),
+      data: (drawnPoints[i] ?? []).map(({ period, value }) => [period, value]),
       showSymbol: points.length <= FEW_POINTS,
       symbol: "circle",
       symbolSize: 8,
@@ -260,8 +263,10 @@ export function buildChartOptions(input: {
         (Array.isArray(params) ? params : [params])
           .flatMap(({ seriesId, dataIndex }) => {
             const i = Number(/^data-(\d+)$/.exec(seriesId ?? "")?.[1] ?? NaN);
-            const point = visible[i]?.[dataIndex];
-            return point ? [text.point(i, point)] : [];
+            const point = drawnPoints[i]?.[dataIndex];
+            return point && "provisional" in point
+              ? [text.point(i, point)]
+              : [];
           })
           .join("<br>"),
     },
@@ -326,6 +331,36 @@ function trendData(
 /** 12 for monthly and 4 for quarterly values. */
 export function valuesPerYear(points: Point[]): number {
   return 12 / monthsBetweenPoints(points);
+}
+
+/** Splits points where periods are missing. The usual distance is taken from `all`. */
+export function connectedParts(points: Point[], all = points): Point[][] {
+  const step = monthsBetweenPoints(all);
+  const parts: Point[][] = [];
+  let previous: Point | undefined;
+  for (const point of points) {
+    const connected =
+      previous &&
+      monthNumber(point.period) - monthNumber(previous.period) <= step;
+    if (connected) parts.at(-1)?.push(point);
+    else parts.push([point]);
+    previous = point;
+  }
+  return parts;
+}
+
+/** Adds an empty value to each gap, so that no line is drawn across it. */
+function withGaps(
+  points: Point[],
+  all: Point[],
+): (Point | { period: string; value: null })[] {
+  const step = monthsBetweenPoints(all);
+  return connectedParts(points, all).flatMap((part, i, parts) => {
+    const before = parts[i - 1]?.at(-1);
+    return before
+      ? [{ period: addMonths(before.period, step), value: null }, ...part]
+      : part;
+  });
 }
 
 function monthsBetweenPoints(points: Point[]): number {

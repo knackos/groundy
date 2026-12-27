@@ -10,12 +10,14 @@ export const COMPARABLE = [
   "gdp_growth",
 ] as const satisfies TileKey[];
 
-const DEFAULT: TileKey[] = ["house_price_index", "mortgage_rate"];
+export type ComparableKey = (typeof COMPARABLE)[number];
+
+const DEFAULT: ComparableKey[] = ["house_price_index", "mortgage_rate"];
 
 export const COMPARISON_STORE = "groundy.comparison.v1";
 
 /** Reads a stored selection; the default if it is unusable. */
-export function parseComparison(raw: string | null): TileKey[] {
+export function parseComparison(raw: string | null): ComparableKey[] {
   try {
     const stored: unknown = JSON.parse(raw ?? "null");
     if (!Array.isArray(stored)) return DEFAULT;
@@ -25,7 +27,10 @@ export function parseComparison(raw: string | null): TileKey[] {
   }
 }
 
-export function toggleComparison(selected: TileKey[], key: TileKey): TileKey[] {
+export function toggleComparison(
+  selected: ComparableKey[],
+  key: ComparableKey,
+): ComparableKey[] {
   return COMPARABLE.filter(
     (other) => selected.includes(other) !== (other === key),
   );

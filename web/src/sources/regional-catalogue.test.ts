@@ -108,3 +108,13 @@ describe("inhabitants", () => {
     );
   });
 });
+
+test.each([
+  ["inhabitants", "2024-01-01"],
+  ["gdp_per_capita.districts", "2023-01-01"],
+])("%s of the latest published year are not called outdated", (id, latest) => {
+  // Checked on 2026-12-27: no newer year was published. Leaves three months for the next one.
+  const age = (Date.parse("2027-03-27") - Date.parse(latest)) / 86_400_000;
+  const definition = REGIONAL_CATALOGUE.find((entry) => entry.id === id);
+  expect(definition?.staleAfterDays).toBeGreaterThan(age);
+});

@@ -2,12 +2,13 @@ import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { AffordabilityPanel } from "@/components/affordability-panel";
 import { chartFields } from "@/components/chart-fields";
-import { COMPARABLE } from "@/components/comparison";
+import { COMPARABLE, type ComparableKey } from "@/components/comparison";
 import {
   ComparisonChart,
   type Comparable,
 } from "@/components/comparison-chart";
 import { IndicatorTile, TileHeading } from "@/components/indicator-tile";
+import { PlaceSearch } from "@/components/place-search";
 import { RangeControl } from "@/components/range-control";
 import { Loading, Section, Unavailable } from "@/components/section";
 import { SourceNote } from "@/components/source-note";
@@ -20,6 +21,7 @@ export default function Home() {
   const t = useTranslations();
   return (
     <main>
+      <PlaceSearch />
       <RangeControl />
       <Section title={t("affordability.title")} main>
         <Affordability />
@@ -36,6 +38,10 @@ export default function Home() {
             inflation: tile("inflation"),
             house_price_index: tile("house_price_index"),
             gdp_growth: tile("gdp_growth"),
+            unemployment_rate: tile("unemployment_rate"),
+            inhabitants: tile("inhabitants"),
+            median_age: tile("median_age"),
+            company_insolvencies: tile("company_insolvencies"),
           }}
         />
       </Section>
@@ -81,13 +87,13 @@ async function Comparison() {
   );
   if (entries.every(([, series]) => !series)) return <Unavailable />;
   const indicators = Object.fromEntries(
-    entries.map(([key, series]): [TileKey, Comparable] => [
+    entries.map(([key, series]): [ComparableKey, Comparable] => [
       key,
       {
         series: series && chartFields(series),
         source: series && <SourceNote series={series} />,
       },
     ]),
-  ) as Record<TileKey, Comparable>;
+  ) as Record<ComparableKey, Comparable>;
   return <ComparisonChart indicators={indicators} />;
 }
