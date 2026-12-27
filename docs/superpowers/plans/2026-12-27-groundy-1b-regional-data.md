@@ -1,6 +1,6 @@
 # Groundy 1b: Regional Data – Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development or executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development or executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Visitors find any German municipality by name or postcode and see its figures next to those of its district, federal state and Germany.
 
@@ -14,23 +14,25 @@
 
 All of these were really retrieved, without credentials, unless stated otherwise.
 
-| Data | Source | Levels | Period | Terms |
-|---|---|---|---|---|
-| Places | Destatis register `GV100AD`, quarterly ZIP, fixed-width text | all; 10,953 municipalities, 400 districts, 16 states | as of 31.12.2025 | reproduction with attribution |
-| NUTS code per district | Destatis `04-kreise.xlsx`, column `NUTS3` | district | current | as above |
-| Postcodes | OpenPLZ `streets.csv` (from OpenStreetMap), 55 MB | municipality; 8,163 postcodes, 13,350 pairs | repository last changed 2025-11 | ODbL 1.0 |
-| `inhabitants` | the yearly `GV100AD` editions | municipality; higher levels are sums | 31.12.2017 to 31.12.2024 | as register |
-| `unemployment_rate` | Bundesagentur für Arbeit (BA): two XLSX files and an interface | country and state monthly from 1991; district monthly from 1998 | see below | free use with attribution and link, no alteration |
-| `median_age` | Eurostat `demo_r_pjanind2`, `demo_r_pjanind3`, `MEDAGEPOP` | country, state, district | district 2014 to 2025 | as in 1a |
-| `gdp_per_capita` | Eurostat `nama_10r_2gdp`, `nama_10r_3gdp`, `EUR_HAB` | country, state, district | district to 2023, state to 2024 | as in 1a |
-| `company_insolvencies` | Destatis GENESIS table 52411-0160, direct CSV download | state; Germany is the sum | yearly, 2003 to 2025 | Datenlizenz Deutschland 2.0, attribution |
+| Data                   | Source                                                         | Levels                                                                                                              | Period                          | Terms                                             |
+| ---------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------- |
+| Places                 | Destatis register `GV100AD`, quarterly ZIP, fixed-width text   | all; 10,950 municipalities (plus 3 border and coastal areas without a district, left out), 400 districts, 16 states | as of 31.12.2025                | reproduction with attribution                     |
+| NUTS code per district | Destatis `04-kreise.xlsx`, column `NUTS3`                      | district                                                                                                            | current                         | as above                                          |
+| Postcodes              | OpenPLZ `streets.csv` (from OpenStreetMap), 55 MB              | municipality; 8,163 postcodes, 13,350 pairs                                                                         | repository last changed 2025-11 | ODbL 1.0                                          |
+| `inhabitants`          | the yearly `GV100AD` editions                                  | municipality; higher levels are sums                                                                                | 31.12.2017 to 31.12.2024        | as register                                       |
+| `unemployment_rate`    | Bundesagentur für Arbeit (BA): two XLSX files and an interface | country and state monthly from 1991; district monthly from 1998                                                     | see below                       | free use with attribution and link, no alteration |
+| `median_age`           | Eurostat `demo_r_pjanind2`, `demo_r_pjanind3`, `MEDAGEPOP`     | country, state, district                                                                                            | district 2014 to 2025           | as in 1a                                          |
+| `gdp_per_capita`       | Eurostat `nama_10r_2gdp`, `nama_10r_3gdp`, `EUR_HAB`           | country, state, district                                                                                            | district to 2023, state to 2024 | as in 1a                                          |
+| `company_insolvencies` | Destatis GENESIS table 52411-0160, direct CSV download         | state; Germany is the sum                                                                                           | yearly, 2003 to 2025            | Datenlizenz Deutschland 2.0, attribution          |
 
 **Not available, so dropped from 1b** (rule in spec section 5):
+
 - **Business registrations, and insolvencies below state level.** The Regionaldatenbank timed out on every attempt, over both http and https. Eurostat's regional business demography has no German values. GovData.de lists registrations only for single states and cities; no nationwide file was found.
 - **Purchase timing curve by district type (Kreistyp).** Dropped by the owner on 2026-12-27. The official price index by type can be downloaded, but it follows the 2024 district types, and that table is only available behind a captcha. The register's own types mostly date from 2009 and would assign wrong curves.
 - **Unemployment rate per municipality.** Only counts exist. The district value is shown, labelled as such.
 
 **Peculiarities the code must respect:**
+
 - The BA district file is yearly (currently to December 2025). The interface returns only the latest month, the month before and the same month of the previous year. District series therefore have a **gap from January to September 2026** until the next yearly file.
 - Population is based on the 2022 census from the 2024 edition on. Germany "falls" from 84,669,326 to 83,577,140 between the 2023 and 2024 editions purely because of this.
 - The quarterly register of 31.12.2025 still carries the population of 31.12.2024. Only yearly editions are used for `inhabitants`.
@@ -58,30 +60,32 @@ All of these were really retrieved, without credentials, unless stated otherwise
 
 ## File structure
 
-| File | Responsibility |
-|---|---|
-| `db/migrations/V002__regional.sql` | new columns, units, indicators, sources |
-| `web/src/sources/archive.ts` | open ZIP, read XLSX sheets as rows |
-| `web/src/sources/register.ts` | register, NUTS codes, postcodes |
-| `web/src/sources/labour.ts` | the three BA formats |
-| `web/src/sources/insolvencies.ts` | the GENESIS table of company insolvencies |
-| `web/src/sources/regional-catalogue.ts` | the regional definitions |
-| `web/src/db/region-store.ts` | write places and postcodes |
-| `web/src/import/download.ts` | `download`, moved out of `run-import.ts`, returning bytes |
-| `web/src/import/run-regions.ts`, `run-regional-import.ts` | the two procedures |
-| `web/src/app/search/page.tsx`, `web/src/app/places/[key]/page.tsx` | search results, place page |
-| `web/src/components/place-search.tsx`, `place-table.tsx` | their parts |
+| File                                                               | Responsibility                                            |
+| ------------------------------------------------------------------ | --------------------------------------------------------- |
+| `db/migrations/V002__regional.sql`                                 | new columns, units, indicators, sources                   |
+| `web/src/sources/archive.ts`                                       | open ZIP, read XLSX sheets as rows                        |
+| `web/src/sources/register.ts`                                      | register, NUTS codes, postcodes                           |
+| `web/src/sources/labour.ts`                                        | the three BA formats                                      |
+| `web/src/sources/insolvencies.ts`                                  | the GENESIS table of company insolvencies                 |
+| `web/src/sources/regional-catalogue.ts`                            | the regional definitions                                  |
+| `web/src/db/region-store.ts`                                       | write places and postcodes                                |
+| `web/src/import/download.ts`                                       | `download`, moved out of `run-import.ts`, returning bytes |
+| `web/src/import/run-regions.ts`, `run-regional-import.ts`          | the two procedures                                        |
+| `web/src/app/search/page.tsx`, `web/src/app/places/[key]/page.tsx` | search results, place page                                |
+| `web/src/components/place-search.tsx`, `place-table.tsx`           | their parts                                               |
 
 ---
 
 ### Task 1: Places and postcodes
 
 **Files:**
+
 - Create: `db/migrations/V002__regional.sql`, `web/src/sources/archive.ts`, `web/src/sources/register.ts`, `web/src/db/region-store.ts`, `web/src/import/download.ts`, `web/src/import/run-regions.ts`
 - Modify: `web/src/import/cli.ts`, `web/src/import/run-import.ts`, `web/package.json`, `compose.yaml`
 - Test: `archive.test.ts`, `register.test.ts`, `region-store.test.ts`, `run-regions.test.ts`; fixtures in `web/test/fixtures/regional/`
 
 **Interfaces – produces:**
+
 ```ts
 // archive.ts
 unzip(body: Uint8Array): Map<string, Uint8Array>
@@ -99,6 +103,7 @@ download(url: string, deps: { fetch: typeof fetch; retryDelayMs?: number }): Pro
 ```
 
 **Decisions:**
+
 - Migration: `region` gains `nuts_code text`, `search_name text not null default ''` and `inhabitants integer` (for ordering hits only). Units gain `persons`, `years`, `eur`, `cases`. New sources: `destatis`, `labour_agency`, `openplz`.
 - New indicators (unit, decimals, flat threshold): `inhabitants` (persons, 0, 0), `unemployment_rate` (percent, 1, 0.2), `median_age` (years, 1, 0.2), `gdp_per_capita` (eur, 0, 500), `company_insolvencies` (cases, 0, 0).
 - Register record types: `10` state, `40` district, `60` municipality. Zero-based positions in type `60`: key 10–18, name 22–72, inhabitants 139–150, postcode 165–170. The state is the parent of a district; record types `20`, `30` and `50` are ignored.
@@ -107,24 +112,25 @@ download(url: string, deps: { fetch: typeof fetch; retryDelayMs?: number }): Pro
 - Postcodes are the union of OpenPLZ and the register's own postcode. Unknown keys are skipped.
 - Command `regions` (`pnpm market:regions`, Compose service `regions`), separate from the daily import because of the 55 MB file. It takes the same advisory lock. If any of the downloads fails, nothing changes.
 
-- [ ] **Step 1:** Record shortened fixtures: register with Schleswig-Holstein's Kiel, both Munich districts, all `Neuenkirchen` and all municipalities of `01945`; `kreise.xlsx` and `streets.csv` cut to the same places.
-- [ ] **Step 2:** Write the tests:
+- [x] **Step 1:** Record shortened fixtures: register with Schleswig-Holstein's Kiel, both Munich districts, all `Neuenkirchen` and all municipalities of `01945`; `kreise.xlsx` and `streets.csv` cut to the same places.
+- [x] **Step 2:** Write the tests:
   - `parseRegister`: `asOf` is `2025-12-31`; `09162000` is `München, Landeshauptstadt`, parent `09162`, postcode `80313`, 1,505,005 inhabitants.
   - `parseNutsCodes`: `01002` → `DEF02`. `parsePostalCodes`: `80331` → only `09162000`; `01945` → 11 keys; duplicates removed.
   - An HTML page instead of a ZIP throws `SourceFormatError` in all three.
   - `normalise("Köln")` = `koeln`, `normalise("Weißenburg i.Bay.")` = `weissenburg i bay`.
   - `replaceRegions` twice with the same input returns `{ added: 0, closed: 0 }`; without Kiel it closes Kiel and keeps its observations; a failure halfway leaves the previous state.
-- [ ] **Step 3:** Run `pnpm vitest run src/sources src/db src/domain src/import`, expected FAIL.
-- [ ] **Step 4:** Implement. `replaceRegions` works in one transaction and with `unnest`, not row by row.
-- [ ] **Step 5:** Run the tests, expected PASS. The existing import tests pass unchanged except for the fake `fetch` body type.
-- [ ] **Step 6:** Run it for real: `pnpm db:migrate`, `pnpm market:regions`. Expected: 10,953 municipalities, 400 districts, 16 states; second run 0 added, 0 closed.
-- [ ] **Step 7:** Commit `feat: add places and postcodes`.
+- [x] **Step 3:** Run `pnpm vitest run src/sources src/db src/domain src/import`, expected FAIL.
+- [x] **Step 4:** Implement. `replaceRegions` works in one transaction and with `unnest`, not row by row.
+- [x] **Step 5:** Run the tests, expected PASS. The existing import tests pass unchanged except for the fake `fetch` body type.
+- [x] **Step 6:** Run it for real: `pnpm db:migrate`, `pnpm market:regions`. Expected: 10,950 municipalities (plus 3 border and coastal areas without a district, left out), 400 districts, 16 states; second run 0 added, 0 closed.
+- [x] **Step 7:** Commit `feat: add places and postcodes`.
 
 ---
 
 ### Task 2: Regional source adapters
 
 **Files:**
+
 - Create: `web/src/sources/labour.ts`, `web/src/sources/insolvencies.ts`, `web/src/sources/regional-catalogue.ts`
 - Modify: `web/src/sources/eurostat.ts`, `web/src/sources/register.ts`, `web/src/sources/catalogue.ts`
 - Test: `labour.test.ts`, `insolvencies.test.ts`, `regional-catalogue.test.ts`, `eurostat.test.ts`
@@ -132,6 +138,7 @@ download(url: string, deps: { fetch: typeof fetch; retryDelayMs?: number }): Pro
 **Interfaces – consumes:** `readSheet`, `unzip`, `parseRegister` from Task 1.
 
 **Interfaces – produces:**
+
 ```ts
 type RegionPoints = { region: string; points: Point[] }
 type RegionalIndicator = "inhabitants" | "unemployment_rate" | "median_age" | "gdp_per_capita" | "company_insolvencies"
@@ -150,9 +157,11 @@ parseCurrentRate(csv: string): Point[]                  // at most three points
 currentRateUrl(districtName: string): string
 parseEurostatRegions(body: unknown, select: Record<string, string>): RegionPoints[]
 ```
+
 `SourceKey` gains `destatis` and `labour_agency`. `IndicatorKey` gains the regional indicators.
 
 **Decisions:**
+
 - `inhabitants`: editions 2017 to 2024, each as `YYYY-01-01`. The 2017 file is Latin-1 and named `.ASC`, later ones are UTF-8 `.txt`. District, state and `DE` are sums of their municipalities. URLs follow `GV100ADJ/GV100AD3112<year>.zip?__blob=publicationFile`.
 - BA files: country and states from `zr-alo-bl`, sheet `1.1`; districts from `kreise-arbeitslosenquoten`, sheet `Monatszahlen`, where the header holds Excel day numbers. Use the rate based on **all civilian labour force** everywhere; this is the one the interface returns. `x`, `.` and `...` mean "no value" and are skipped.
 - Column letters, not positions, map values to headings, because empty cells are left out of the XLSX.
@@ -178,6 +187,7 @@ parseEurostatRegions(body: unknown, select: Record<string, string>): RegionPoint
 ### Task 3: Regional import
 
 **Files:**
+
 - Create: `web/src/import/run-regional-import.ts`
 - Modify: `web/src/import/run-import.ts`, `web/src/import/cli.ts`, `web/src/db/series-store.ts`
 - Test: `run-regional-import.test.ts`, `series-store.test.ts`
@@ -185,12 +195,14 @@ parseEurostatRegions(body: unknown, select: Record<string, string>): RegionPoint
 **Interfaces – consumes:** `REGIONAL_CATALOGUE`, `parseCurrentRate`, `currentRateUrl`, `download`.
 
 **Interfaces – produces:**
+
 ```ts
 writeRegionalPoints(client: PoolClient, ref: { indicator: IndicatorKey; source: SourceKey | "groundy"; frequency: Frequency; formulaVersion?: number }, series: RegionPoints[], importRunId: string, recordedAt: Date): Promise<number>
 importRegional(client: PoolClient, deps: ImportDependencies, definition: RegionalDefinition, runId: string): Promise<{ rowsWritten: number; skipped: string[] }>
 ```
 
 **Decisions:**
+
 - `runImport` treats a source's regional definitions like its other ones: same run, same status, same alert. `--source` accepts the new keys.
 - `writeRegionalPoints` creates series and writes changed values with set-based SQL. Around 90,000 population values must not mean 90,000 queries.
 - Unknown region codes are skipped and logged. If more than 2 % of the delivered regions are unknown, the definition fails.
@@ -213,11 +225,13 @@ importRegional(client: PoolClient, deps: ImportDependencies, definition: Regiona
 ### Task 4: Reading places
 
 **Files:**
+
 - Create: `web/src/read/region.ts`
 - Modify: `web/src/read/market-reader.ts`, `fixture-reader.ts`, `series-view.ts`, `web/src/db/postgres-reader.ts`, `web/src/app/load-series.ts`
 - Test: `web/src/read/market-reader.test.ts`
 
 **Interfaces – produces:**
+
 ```ts
 type RegionLevel = "country" | "state" | "district" | "municipality"
 type RegionView = { key: string; name: string; level: RegionLevel }
@@ -232,6 +246,7 @@ loadSeries(indicator: IndicatorKey, regionKey?: string): Promise<SeriesView | nu
 ```
 
 **Decisions:**
+
 - Five digits search postcodes. Otherwise every word of the normalised query must start a word in `search_name`. Order: exact name, then inhabitants descending. At most 20 hits, `more` says whether there are others.
 - A state name (`Bayern`) finds the state's municipalities, largest first.
 - Queries under 2 characters after normalising return no hits. Longer input is cut to 80 characters first. `%` and `_` cannot reach SQL, because `normalise` removes them.
@@ -246,6 +261,7 @@ loadSeries(indicator: IndicatorKey, regionKey?: string): Promise<SeriesView | nu
 ### Task 5: Place search
 
 **Files:**
+
 - Create: `web/src/components/place-search.tsx`, `web/src/app/search/page.tsx`
 - Modify: `web/src/app/page.tsx`, `web/messages/de.json`, `web/src/app/globals.css`
 - Test: `web/e2e/search.spec.ts`
@@ -253,6 +269,7 @@ loadSeries(indicator: IndicatorKey, regionKey?: string): Promise<SeriesView | nu
 **Interfaces – consumes:** `getMarketReader().searchPlaces`. **Produces:** `<PlaceSearch query?: string />`, address `/search?q=…`.
 
 **Decisions:**
+
 - A plain GET form, so it works without JavaScript and results can be linked. No suggestions while typing.
 - Exactly one hit redirects to `/places/<key>`. Several hits form a list: name, district, state.
 - Texts: label `Ort oder Postleitzahl`, button `Suchen`, none `Kein Ort gefunden. Bitte Schreibweise oder Postleitzahl prüfen.`, more `Es gibt weitere Treffer. Bitte genauer suchen.`
@@ -268,17 +285,20 @@ loadSeries(indicator: IndicatorKey, regionKey?: string): Promise<SeriesView | nu
 ### Task 6: Place page and new tiles
 
 **Files:**
+
 - Create: `web/src/app/places/[key]/page.tsx`, `web/src/components/place-table.tsx`, `web/src/components/place-levels.ts`
 - Modify: `web/src/components/tile-layout.ts`, `web/src/app/page.tsx`, `web/src/app/indicators/slugs.ts`, `web/src/components/format.ts`, `web/messages/de.json`
 - Test: `place-levels.test.ts`, `tile-layout.test.ts`, `web/e2e/place.spec.ts`, `web/e2e/tiles.spec.ts`
 
 **Interfaces – consumes:** `getPlace`, `loadSeries`. **Produces:**
+
 ```ts
 placeColumns(place: Place): RegionView[]                          // most local first
 mostLocal(columns: RegionView[], series: Map<string, SeriesView | null>): SeriesView | null
 ```
 
 **Decisions:**
+
 - One section per indicator: `unemployment_rate`, `inhabitants`, `median_age`, `gdp_per_capita`, `company_insolvencies`. Each has a table with one column per level, showing value and period, and the chart of the most local level that has data. Sections load independently.
 - A level without a value shows `–`. If the town has none, the section says `Für <Ort> nicht verfügbar. Das Diagramm zeigt <Region> (<Ebene>).`
 - `placeColumns` drops the district if its key plus `000` is the municipality's key. The city column then uses the district's values where the municipality has none.

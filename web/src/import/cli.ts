@@ -5,8 +5,10 @@ import { migrate } from "@/db/migrate";
 import { CATALOGUE } from "@/sources/catalogue";
 import { logNotifier } from "./notifier";
 import { runImport } from "./run-import";
+import { runRegions } from "./run-regions";
 
-const USAGE = "Usage: cli.ts migrate | cli.ts import [--source <key>]";
+const USAGE =
+  "Usage: cli.ts migrate | cli.ts regions | cli.ts import [--source <key>]";
 
 async function main(): Promise<number> {
   const { values, positionals } = parseArgs({
@@ -28,9 +30,14 @@ async function main(): Promise<number> {
   const pool = new Pool({ connectionString });
   try {
     if (command === "migrate") {
-      // Both commands run in web/, next to the folder db/.
+      // All commands run in web/, next to the folder db/.
       const versions = await migrate(pool, resolve("../db/migrations"));
       console.log(`applied migrations: ${versions.join(", ") || "none"}`);
+      return 0;
+    }
+    if (command === "regions") {
+      const { added, closed } = await runRegions({ pool, fetch });
+      console.log(`places added: ${added}, closed: ${closed}`);
       return 0;
     }
     if (command === "import") {

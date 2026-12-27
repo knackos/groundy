@@ -8,12 +8,11 @@ import {
   type SourcedIndicator,
   type SourceKey,
 } from "@/sources/catalogue";
+import { download } from "./download";
+import { withImportLock } from "./lock";
 import type { Notifier } from "./notifier";
 
 const REGION = "DE";
-const LOCK_KEY = 4_716_002;
-const TIMEOUT_MS = 30_000;
-const MAX_ATTEMPTS = 3;
 const ALERT_AFTER_FAILURES = 3;
 
 export type ImportDependencies = {
@@ -39,14 +38,7 @@ export async function runImport(
   const catalogue = (deps.catalogue ?? CATALOGUE).filter(
     (definition) => !deps.only || definition.source === deps.only,
   );
-  const client = await deps.pool.connect();
-  try {
-    const lock = await client.query<{ locked: boolean }>(
-      "select pg_try_advisory_lock($1) as locked",
-      [LOCK_KEY],
-    );
-    if (!lock.rows[0]?.locked) throw new Error("an import is already running");
-
+  return withImportLock(deps.pool, async (client) => {
     // Nothing else can be running now, so these runs were killed.
     await client.query(
       `update market.import_run set status = 'failed', finished_at = $1, error = 'aborted'
@@ -61,9 +53,7 @@ export async function runImport(
     }
     await updateDerived(client, deps);
     return results;
-  } finally {
-    client.release(true); // closing the connection frees the lock
-  }
+  });
 }
 
 async function importSource(
@@ -77,7 +67,9 @@ async function importSource(
   let rowsWritten = 0;
   for (const definition of definitions) {
     try {
-      const body = await download(definition.url, deps);
+      const body = new TextDecoder().decode(
+        await download(definition.url, deps),
+      );
       const points = definition.parse(body);
       checkPlausible(points, definition, deps.now());
       rowsWritten += await inTransaction(client, async () => {
@@ -173,38 +165,6 @@ function checkComplete(points: Point[], stored: Point[]) {
   const missing = stored.find((point) => !delivered.has(point.period));
   if (missing) {
     throw new Error(`stored period ${missing.period} is no longer delivered`);
-  }
-}
-
-async function download(
-  url: string,
-  { fetch, retryDelayMs = 1000 }: ImportDependencies,
-): Promise<string> {
-  for (let attempt = 1; ; attempt++) {
-    const problem = await attemptDownload(url, fetch);
-    if ("body" in problem) return problem.body;
-    if (!problem.retry || attempt === MAX_ATTEMPTS) throw problem.error;
-    const delay = retryDelayMs * 2 ** (attempt - 1);
-    await new Promise((resolve) => setTimeout(resolve, delay));
-  }
-}
-
-async function attemptDownload(
-  url: string,
-  fetch: ImportDependencies["fetch"],
-): Promise<{ body: string } | { error: Error; retry: boolean }> {
-  try {
-    const response = await fetch(url, {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (response.ok) return { body: await response.text() };
-    return {
-      error: new Error(`HTTP status ${response.status}`),
-      retry: response.status === 429 || response.status >= 500,
-    };
-  } catch (error) {
-    // Unreachable, timed out or cut off while reading.
-    return { error: new Error(messageOf(error)), retry: true };
   }
 }
 
