@@ -33,9 +33,14 @@
   },
   "search": {
     "title": "Ortssuche",
-    "label": "Ort oder Postleitzahl",
+    "label": "Ort, Postleitzahl oder Adresse",
     "submit": "Suchen",
-    "none": "Kein Ort gefunden. Bitte Schreibweise oder Postleitzahl prüfen.",
+    "places": "Orte",
+    "addresses": "Adressen",
+    "similar": "Ähnliche Adressen",
+    "none": "Nichts gefunden. Bitte Schreibweise prüfen.",
+    "addressesUnavailable": "Adressen können derzeit nicht gesucht werden.",
+    "addressSource": "Adressen:",
     "more": "Es gibt weitere Treffer. Bitte genauer suchen.",
     "source": "Postleitzahlen:",
     "licence": "© OpenStreetMap-Mitwirkende (ODbL)"

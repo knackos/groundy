@@ -41,7 +41,7 @@ const STATES = [
   "Thüringen",
 ];
 
-/** Whether the input is only a place, and not an address that also names one. */
+/** Whether the input is only a place or its region, and not an address that also names one. */
 export function isWholePlace(
   input: string,
   hits: { name: string; district: string; state: string }[],
@@ -55,6 +55,7 @@ export function isWholePlace(
     const district = normalise(hit.district);
     const state = normalise(hit.state);
     const regions = [district, state, `${district} ${state}`];
+    if (regions.includes(text)) return true;
     return query.words.some((_, index) => {
       const start = query.words.slice(0, index + 1).join(" ");
       const rest = query.words.slice(index + 1).join(" ");

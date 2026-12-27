@@ -201,7 +201,7 @@ input {
 }
 
 .place-search label {
-  flex: 0 1 20rem;
+  flex: 0 1 24rem;
 }
 
 .place-search input {
@@ -217,6 +217,11 @@ input {
 
 .place-search button {
   margin: 0;
+}
+
+.hit-group {
+  margin: 1.5rem 0 0;
+  font-size: 1.125rem;
 }
 
 .place-hits {

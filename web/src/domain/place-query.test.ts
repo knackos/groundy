@@ -45,6 +45,7 @@ test.each([
   ["Neuenkirchen Diepholz", true],
   ["Neuenkirchen, Diepholz, Niedersachsen", true],
   ["Neuenkirchen Bayern", false],
+  ["Niedersachsen", true],
   ["%", false],
 ])("%s is only a place: %s", (input, expected) => {
   expect(isWholePlace(input, [KIEL, NEUENKIRCHEN])).toBe(expected);

@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { getMarketReader, type Place } from "@/read";
+import { logFailure } from "./log-failure";
 
 /** `null` if there is no such place, `undefined` if places cannot be read at the moment. */
 export const loadPlace = cache(async function loadPlace(
@@ -9,7 +10,7 @@ export const loadPlace = cache(async function loadPlace(
   try {
     return await getMarketReader().getPlace(key);
   } catch (error) {
-    console.error(`could not read place ${key}:`, error);
+    logFailure(`could not read place ${key}`, error);
     return undefined;
   }
 });
