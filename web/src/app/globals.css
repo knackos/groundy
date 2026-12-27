@@ -453,3 +453,80 @@ thead th {
   stroke-width: 2;
   stroke-linejoin: round;
 }
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 60rem) {
+  .overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.overview-group {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.overview-group h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.indications {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Name and mark share a line, the value and the reason stand below. */
+.indication {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.indication-name {
+  grid-area: 1 / 1;
+  hyphens: auto;
+}
+
+.indication-mark {
+  grid-area: 1 / 2;
+  white-space: nowrap;
+}
+
+.indication-value,
+.indication-reason {
+  grid-column: 1 / -1;
+}
+
+.indication-reason {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.indication-sign {
+  display: inline-block;
+  width: 1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.indication-sign.favourable {
+  color: light-dark(#0a6b52, #4fd1a5);
+}
+
+.indication-sign.unfavourable {
+  color: light-dark(#a13a12, #f2a07b);
+}

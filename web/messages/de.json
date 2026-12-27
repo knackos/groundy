@@ -152,8 +152,26 @@
   "overview": {
     "title": "Überblick",
     "back": "Zum Überblick",
+    "disclaimer": "Die Einschätzungen gelten aus Sicht eines Käufers, jede für sich. Sie sind keine Empfehlung.",
+    "groups": {
+      "buy": "Kaufzeitpunkt in Deutschland",
+      "economy": "Wirtschaft in Deutschland",
+      "town": "Ort",
+      "townNamed": "Ort: {town}",
+      "location": "Lage und Umwelt"
+    },
+    "empty": {
+      "town": "Bitte oben einen Ort oder eine Postleitzahl eingeben.",
+      "location": "Bitte oben eine Adresse eingeben."
+    },
+    "marks": {
+      "favourable": "eher günstig",
+      "unfavourable": "eher ungünstig",
+      "neutral": "neutral"
+    },
     "details": {
-      "market": "Details zum Markt",
+      "buy": "Details zum Kaufzeitpunkt",
+      "economy": "Details zur Wirtschaft",
       "town": "Details zum Ort",
       "location": "Details zu Lage und Umwelt"
     },

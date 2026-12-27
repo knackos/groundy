@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PlaceSearch } from "@/components/place-search";
 import { Unavailable } from "@/components/section";
 import { loadPlace } from "../../load-place";
-import { placeFiguresHref } from "../href";
+import { EmptyGroup, MarketGroups, Overview, TownGroup } from "../../overview";
 
 type Props = PageProps<"/places/[key]">;
 
@@ -22,18 +21,17 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function PlacePage(props: Props) {
   const place = await placeOf(props);
-  const t = await getTranslations("overview");
   return (
     <main>
       <PlaceSearch />
       {place ? (
         <>
           <h1>{place.municipality.name}</h1>
-          <p>
-            <Link href={placeFiguresHref(place.municipality.key)}>
-              {t("details.town")}
-            </Link>
-          </p>
+          <Overview>
+            <MarketGroups />
+            <TownGroup place={place} />
+            <EmptyGroup kind="location" />
+          </Overview>
         </>
       ) : (
         <Unavailable />

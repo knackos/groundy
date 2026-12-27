@@ -39,6 +39,8 @@ test("answers carry the security headers", async ({ request }) => {
 });
 
 for (const path of [
+  "/",
+  "/places/01002000",
   "/market",
   "/indicators/mortgage-rate",
   "/places/01002000/figures",
@@ -63,7 +65,10 @@ for (const path of [
       }
     });
     await page.goto(path);
-    if (/market|mortgage-rate|places/.test(path)) {
+    if (path === "/" || path === "/places/01002000") {
+      await expect(page.locator(".indication")).not.toHaveCount(0);
+      await expect(page.getByText("Daten werden geladen")).toHaveCount(0);
+    } else if (/market|mortgage-rate|places/.test(path)) {
       const chart = page.locator(".chart-canvas").first();
       await expect(chart.locator("svg")).toBeVisible();
       // The tooltip uses inline styles. A chart that is still being set up misses the mouse.

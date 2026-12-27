@@ -8,7 +8,6 @@ import { connectedParts } from "@/components/chart-options";
 import { IndicatorNote } from "@/components/indicator-note";
 import {
   placeLevels,
-  placeRows,
   type PlaceLevel,
   type PlaceRow,
 } from "@/components/place-levels";
@@ -21,18 +20,10 @@ import { SourceNote } from "@/components/source-note";
 import type { SeriesView } from "@/read";
 import type { RegionalIndicator } from "@/sources/catalogue";
 import { loadPlace } from "../../../load-place";
-import { loadSeries } from "../../../load-series";
+import { loadPlaceRows, PLACE_INDICATORS } from "../../../load-place-rows";
 import { placeHref } from "../../href";
 
 type Props = PageProps<"/places/[key]/figures">;
-
-const INDICATORS: RegionalIndicator[] = [
-  "unemployment_rate",
-  "inhabitants",
-  "median_age",
-  "gdp_per_capita",
-  "company_insolvencies",
-];
 
 async function placeOf({ params }: Props) {
   const place = await loadPlace((await params).key);
@@ -67,7 +58,7 @@ export default async function PlaceFiguresPage(props: Props) {
       </p>
       <h1>{place.municipality.name}</h1>
       <RangeControl />
-      {INDICATORS.map((indicator) => (
+      {PLACE_INDICATORS.map((indicator) => (
         <Section key={indicator} title={t(`indicators.${indicator}`)}>
           <Figures indicator={indicator} levels={levels} />
         </Section>
@@ -83,15 +74,8 @@ async function Figures({
   indicator: RegionalIndicator;
   levels: PlaceLevel[];
 }) {
-  const keys = levels.flatMap((level) => level.keys);
-  const series = new Map(
-    await Promise.all(
-      keys.map(async (key) => [key, await loadSeries(indicator, key)] as const),
-    ),
-  );
-  return (
-    <FigureDetails indicator={indicator} rows={placeRows(levels, series)} />
-  );
+  const rows = await loadPlaceRows(indicator, levels);
+  return <FigureDetails indicator={indicator} rows={rows} />;
 }
 
 function FigureDetails({
