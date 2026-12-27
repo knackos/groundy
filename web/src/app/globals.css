@@ -281,6 +281,21 @@ input {
   text-align: center;
 }
 
+/* The list and the environment side by side, as soon as both have room. */
+@media (min-width: 60rem) {
+  .location-parts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    align-items: start;
+  }
+
+  /* Two tiles in a row fit into half of the page. */
+  .location-parts .tile-grid {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  }
+}
+
 .facilities {
   padding: 0;
   list-style: none;

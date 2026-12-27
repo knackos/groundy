@@ -42,7 +42,11 @@ test("names the source of the map and who sees the visitor", async ({
     "href",
     "https://www.bkg.bund.de",
   );
-  await expect(page.getByRole("link", { name: "CC BY 4.0" })).toHaveAttribute(
+  // The climate data further down has the same licence.
+  const map = page.locator("section", {
+    has: page.getByRole("link", { name: "BKG" }),
+  });
+  await expect(map.getByRole("link", { name: "CC BY 4.0" })).toHaveAttribute(
     "href",
     "https://creativecommons.org/licenses/by/4.0/",
   );

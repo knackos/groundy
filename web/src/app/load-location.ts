@@ -113,14 +113,28 @@ export async function loadNoise(
       logFailure("could not read the noise at a point", error);
       return none;
     });
-  if (withinMs === undefined) return noise;
+  return withinMs === undefined ? noise : within(withinMs, noise, none);
+}
+
+/** Does not wait long: without an answer the point counts as one in Germany. */
+export const isAbroad = cache(async function isAbroad(
+  at: LatLon,
+): Promise<boolean> {
+  const townKey = await within(3000, loadTownKey(at), undefined);
+  return townKey === null;
+});
+
+/** The result, or `late` if it takes longer than `ms`. */
+async function within<T>(ms: number, result: Promise<T>, late: T): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
-  const limit = new Promise<Noise>((resolve) => {
+  const limit = new Promise<T>((resolve) => {
     timer = setTimeout(() => {
-      resolve(none);
-    }, withinMs);
+      resolve(late);
+    }, ms);
   });
-  return Promise.race([noise, limit]).finally(() => {
+  try {
+    return await Promise.race([result, limit]);
+  } finally {
     clearTimeout(timer);
-  });
+  }
 }

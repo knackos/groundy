@@ -57,6 +57,7 @@
     "missingNumber": "Hausnummer {number} nicht gefunden.",
     "town": "Zahlen zum Ort: {town}",
     "abroad": "Dieser Punkt liegt außerhalb Deutschlands.",
+    "environment": "Umwelt",
     "around": "Im Umkreis von {metres}\u00a0m",
     "kinds": {
       "railway": "Bahnstrecke",
@@ -78,6 +79,48 @@
     "source": "Quelle:",
     "licence": "© OpenStreetMap-Mitwirkende (ODbL)",
     "incomplete": "Einträge können fehlen, besonders die Zahl der Etagen von Gebäuden."
+  },
+  "environment": {
+    "names": {
+      "sun": "Sonne",
+      "precipitation": "Niederschlag",
+      "wind": "Wind",
+      "rail": "Lärm Schiene",
+      "road": "Lärm Straße"
+    },
+    "values": {
+      "sun": "<strong>{value}\u00a0kWh/m²</strong> im Jahr",
+      "precipitation": "<strong>{value}\u00a0mm</strong> im Jahr",
+      "wind": "<strong>{value}\u00a0m/s</strong> im Mittel, 10\u00a0m über dem Boden"
+    },
+    "averages": {
+      "sun": "Durchschnitt in Deutschland: {value}\u00a0kWh/m²",
+      "precipitation": "Durchschnitt in Deutschland: {value}\u00a0mm",
+      "wind": "Durchschnitt in Deutschland: {value}\u00a0m/s"
+    },
+    "mean": "Mittel der Jahre {from}–{to} für ein Feld von 1\u00a0km ×\u00a01\u00a0km, nicht für das einzelne Haus.",
+    "windResolution": "Örtliche Unterschiede unter etwa 3\u00a0km sind nicht erfasst.",
+    "neighbour": "Wert des nächsten Feldes, etwa {metres}\u00a0m entfernt.",
+    "noValue": "Für diesen Punkt liegt kein Wert vor.",
+    "sources": {
+      "sun": "Quelle: <dwd>Deutscher Wetterdienst</dwd> (<licence>CC BY 4.0</licence>). Mittelwerte: eigene Berechnung.",
+      "precipitation": "Quelle: <dwd>Deutscher Wetterdienst</dwd> (<licence>CC BY 4.0</licence>). Mittelwerte: eigene Berechnung.",
+      "wind": "Quelle: <dwd>Deutscher Wetterdienst</dwd> (<licence>GeoNutzV</licence>). Mittelwerte: eigene Berechnung."
+    },
+    "day": "Ganzer Tag (LDEN):",
+    "night": "Nacht (LNight):",
+    "levels": {
+      "band": "{from}–{to}\u00a0dB",
+      "open": "ab {from}\u00a0dB",
+      "unmapped": "nicht kartiert",
+      "unavailable": "nicht verfügbar"
+    },
+    "unmappedNote": {
+      "rail": "Nicht kartiert heißt nicht leise: Die amtlichen Karten beginnen bei 55\u00a0dB, nachts bei 50\u00a0dB, und erfassen nur Hauptstrecken und Ballungsräume.",
+      "road": "Nicht kartiert heißt nicht leise: Die amtlichen Karten beginnen bei 55\u00a0dB, nachts bei 50\u00a0dB, und erfassen nur Hauptverkehrsstraßen und Ballungsräume."
+    },
+    "noiseDate": "Die amtlichen Karten werden alle fünf Jahre erneuert, zuletzt 2022. Datenstand: November 2026.",
+    "noiseSource": "Quelle: <uba>Umweltbundesamt</uba>, Lärmkartierung nach EU-Umgebungslärmrichtlinie"
   },
   "map": {
     "label": "Karte. Die Liste darunter enthält dieselben Angaben als Text.",
