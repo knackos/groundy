@@ -9,6 +9,8 @@ export type SeriesView = {
   frequency: Frequency;
   unit: string;
   decimals: number;
+  /** A change below this counts as none. */
+  flatThreshold: number;
   points: Point[];
   source: { name: string; url: string; attribution: string };
   /** When the values were last confirmed by the source, as ISO 8601 in UTC. */

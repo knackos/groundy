@@ -530,3 +530,27 @@ thead th {
 .indication-sign.unfavourable {
   color: light-dark(#a13a12, #f2a07b);
 }
+
+.overall {
+  margin: 1rem 0;
+}
+
+.overall-result {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.overall-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overall .source-note,
+.verdict p {
+  margin: 0.25rem 0 0;
+}

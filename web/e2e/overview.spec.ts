@@ -27,6 +27,7 @@ test("the first page shows four groups and no chart", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Überblick");
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    "Gesamteindruck",
     BUY,
     ECONOMY,
     "Ort",
@@ -51,7 +52,7 @@ test("a line has value, period, trend, mark and reason", async ({ page }) => {
   await expect(rate).toContainText("4,26 %");
   await expect(rate).toContainText("Oktober 2026 (vorläufig)");
   await expect(rate).toContainText(
-    "Höher als in 100 % der letzten 10 Jahre, Trend steigend",
+    "Seit Oktober 2016: höher als in 100 % der Werte, Trend steigend",
   );
   await expect(rate).toContainText("− eher ungünstig");
   await expect(rate).toContainText("Steigende Zinsen machen Kredite teurer.");
@@ -64,21 +65,79 @@ test("every figure is judged by its rule", async ({ page }) => {
   for (const [name, figure, mark] of [
     [BUY, "Belastung", "eher ungünstig"],
     [BUY, "Pfandbriefrendite", "eher ungünstig"],
-    [BUY, "Preisindex", "neutral"],
+    [BUY, "Leitzins", "neutral"],
+    [BUY, "Preisindex", "eher ungünstig"],
     [BUY, "Inflation", "neutral"],
     [ECONOMY, "Wirtschaftswachstum (BIP)", "eher günstig"],
-    [ECONOMY, "Arbeitslosenquote", "neutral"],
-    [ECONOMY, "Firmeninsolvenzen", "eher ungünstig"],
+    [ECONOMY, "Arbeitslosenquote", "eher ungünstig"],
+    [ECONOMY, "Firmeninsolvenzen", "neutral"],
     [ECONOMY, "Einwohner", "neutral"],
     [ECONOMY, "Mittleres Alter", "neutral"],
   ] as const) {
     await expect(line(page, name, figure), figure).toContainText(mark);
   }
-  // The recorded answer for this series covers only three years.
-  await expect(line(page, BUY, "Leitzins")).toContainText(
-    "Keine Einordnung möglich: zu wenige Daten.",
+  // Fell for years, then rose to its highest value.
+  await expect(line(page, ECONOMY, "Firmeninsolvenzen")).toContainText(
+    "Kein klares Bild: Der aktuelle Wert widerspricht dem Trend.",
   );
-  await expect(line(page, BUY, "Leitzins")).not.toContainText(MARKS);
+});
+
+const overall = (page: Page) =>
+  page.getByRole("region", { name: "Gesamteindruck" });
+const verdict = (page: Page, name: string | RegExp) =>
+  group(page, name).locator(".verdict");
+const range = (page: Page) => page.getByRole("group", { name: "Zeitraum" });
+
+test("the overall indication follows from the results of the groups", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(verdict(page, BUY)).toContainText("eher ungünstig");
+  await expect(verdict(page, ECONOMY)).toContainText("gemischt");
+  await expect(overall(page).locator(".overall-result")).toContainText(
+    "eher ungünstig",
+  );
+  await expect(overall(page).getByRole("listitem")).toHaveText([
+    /Kaufzeitpunkt in Deutschland.*eher ungünstig/,
+    /Wirtschaft in Deutschland.*gemischt/,
+    /Ort.*noch keine Eingabe/,
+    /Lage und Umwelt.*noch keine Eingabe/,
+  ]);
+  await expect(overall(page)).toContainText("Sie sind keine Empfehlung.");
+});
+
+test("the time frame changes figures, groups and the overall indication", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(range(page).getByLabel("10 Jahre")).toBeChecked();
+  const prices = line(page, BUY, "Preisindex");
+  await expect(prices).toContainText("eher ungünstig");
+
+  await range(page).getByLabel("5 Jahre").check();
+  await expect(prices).toContainText("eher günstig");
+  await expect(prices).toContainText("Seit 2. Quartal 2021:");
+  await expect(verdict(page, BUY)).toContainText("gemischt");
+  await expect(verdict(page, ECONOMY)).toContainText("eher ungünstig");
+
+  await range(page).getByLabel("Alles").check();
+  await expect(verdict(page, BUY)).toContainText("eher ungünstig");
+  await expect(verdict(page, ECONOMY)).toContainText("eher günstig");
+  await expect(overall(page).locator(".overall-result")).toContainText(
+    "gemischt",
+  );
+
+  // One choice for the overview and the details.
+  await group(page, BUY)
+    .getByRole("link", { name: "Details zum Kaufzeitpunkt" })
+    .click();
+  await expect(
+    page
+      .getByRole("group", { name: "Zeitraum für alle Diagramme" })
+      .getByLabel("Alles"),
+  ).toBeChecked();
+  await page.goto("/");
+  await expect(range(page).getByLabel("Alles")).toBeChecked();
 });
 
 test("the groups lead to the curves and tiles", async ({ page }) => {
@@ -110,6 +169,10 @@ test("a town fills its group and names the level of other values", async ({
   // Next to the number, so that nobody takes it for the one of Kiel.
   await expect(insolvencies.locator(".indication-value")).toContainText(
     "Schleswig-Holstein (Bundesland)",
+  );
+  await expect(verdict(page, town)).toContainText("eher günstig");
+  await expect(overall(page).locator(".overall-result")).toContainText(
+    "gemischt",
   );
   await expect(line(page, BUY, "Bauzins")).toContainText("4,26 %");
   await expect(group(page, LOCATION)).toContainText(
@@ -167,6 +230,12 @@ const expectHouse = async (page: Page) => {
     await expect(line(page, LOCATION, figure)).toContainText(value);
     await expect(line(page, LOCATION, figure)).toContainText(mark);
   }
+  for (const name of [BUY, /^Ort: München/, LOCATION]) {
+    await expect(verdict(page, name)).toContainText("eher ungünstig");
+  }
+  await expect(overall(page).locator(".overall-result")).toContainText(
+    "eher ungünstig",
+  );
 };
 
 test("an address fills all four groups", async ({ page }) => {
@@ -209,6 +278,9 @@ test("what is not known about noise is told apart and never marked", async ({
   await expect(rail).toContainText("Nicht kartiert heißt nicht leise.");
   await expect(rail).not.toContainText(MARKS);
   await expect(line(page, LOCATION, "Sonne")).toContainText("neutral");
+  await expect(verdict(page, LOCATION)).toContainText(
+    "Nicht berücksichtigt: Lärm Schiene",
+  );
 });
 
 test("a slow source holds up only its own lines", async ({ page }) => {
@@ -223,6 +295,25 @@ test("a slow source holds up only its own lines", async ({ page }) => {
   await expect(
     lines(page, LOCATION).filter({ hasText: "Bahnstrecke" }),
   ).not.toHaveCount(0);
+});
+
+test("results do not wait for slow noise maps and add them later", async ({
+  page,
+}) => {
+  // The recorded noise of this point comes late.
+  await page.goto("/location?lat=53.56081&lon=9.95616", {
+    waitUntil: "commit",
+  });
+  const note = "Die Lärmkarten werden noch geladen.";
+  await expect(verdict(page, LOCATION)).toContainText("keine Aussage");
+  await expect(verdict(page, LOCATION)).toContainText(note);
+  await expect(overall(page)).toContainText(note);
+  await expect(line(page, LOCATION, "Lärm Straße")).toContainText(
+    "Daten werden geladen",
+  );
+  await expect(line(page, LOCATION, "Lärm Straße")).toContainText("65–69 dB");
+  await expect(verdict(page, LOCATION)).toContainText("eher ungünstig");
+  await expect(page.getByText(note)).toHaveCount(0);
 });
 
 test("on the coast a missing value says so, a neighbour's is labelled", async ({
@@ -242,6 +333,7 @@ test("sources that failed never read like good news", async ({ page }) => {
   await expect(group(page, "Ort")).toContainText(
     "Daten derzeit nicht verfügbar",
   );
+  await expect(verdict(page, LOCATION)).toContainText("keine Aussage");
   const failed = lines(page, LOCATION);
   await expect(failed).toHaveCount(6); // surroundings, three of climate, two of noise
   for (const one of await failed.all()) {
@@ -258,6 +350,9 @@ test("a point outside Germany says so and lists nothing", async ({ page }) => {
     );
     await expect(lines(page, name)).toHaveCount(0);
   }
+  await expect(overall(page).getByRole("listitem").nth(3)).toContainText(
+    "keine Aussage",
+  );
 });
 
 test("the way back from any details keeps the address", async ({ page }) => {

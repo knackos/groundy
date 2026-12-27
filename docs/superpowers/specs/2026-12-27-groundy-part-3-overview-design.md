@@ -107,3 +107,23 @@ The marks take the view of somebody who wants to buy and live there. All thresho
 - **Climate does not wait** for the check whether a point is in Germany, so that a slow map service does not hold it up. Up to 1.5 km beyond the border, climate can therefore appear next to "außerhalb Deutschlands".
 - **Own building:** if the address lies in a large building, the overview says so in a line without a mark, as the detail view does.
 - **The way back** leads to the overview the visitor came from, so an address is not lost on the way through the market or the town. The browser tab remembers it in `sessionStorage` until it is closed; the server does not learn of it.
+
+## 8. Time frame and overall indication (2026-12-27)
+
+Requested and confirmed by the owner after trying the first version **[Decided]**. This replaces "an overall grade" and "a count" as failures in section 1. "Keine Empfehlung" stays next to the overall indication.
+
+### Time frame
+- Every overview has the time frame of the detail views. It is one choice for everything, with 10 years as the default.
+- Trend, comparison and mark of each figure refer to that period, instead of the fixed 12 months, 5 years or 10 years in section 3. The line says since when.
+- Belastung is compared with its average in the period, BIP growth is the average of the period. All thresholds stay.
+- At least the last two values count, as in the charts. With fewer there is no mark.
+- Climate, noise and facilities do not depend on it, and the page says so.
+- If trend and latest value contradict each other, the figure is neutral with "Kein klares Bild" **[Call]**. Without this, insolvencies at their highest level would be "eher günstig" over 10 years, because they fell for years before they rose steeply.
+
+### Overall indication
+- Each group has a result: more favourable than unfavourable figures give "eher günstig", the reverse "eher ungünstig", as many of both "gemischt", only neutral ones "neutral" **[Call]**.
+- Bauzins, Leitzins and Pfandbriefrendite count as one figure.
+- The overall indication follows from the results of the groups in the same way. Each group counts the same.
+- Figures without a mark do not count and are named, for example "Nicht berücksichtigt: Lärm Schiene". Facilities that were not found are not named, as they are no gap **[Call]**.
+- A group without an input does not count. Slow noise maps are added when they arrive; until then the result says that they are still loading.
+- Without JavaScript the address page shows everything for 10 years, without the choice.

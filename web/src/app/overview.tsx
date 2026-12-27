@@ -2,11 +2,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Fragment, type ReactNode } from "react";
 import type { ClimateKind } from "@/components/environment-tiles";
-import {
-  IndicationLine,
-  LoadingLine,
-  SeriesLine,
-} from "@/components/indication-line";
+import { IndicationLine, LoadingLine } from "@/components/indication-line";
 import type { Overviewed } from "@/components/indications";
 import {
   ClimateLine,
@@ -16,7 +12,15 @@ import {
 } from "@/components/location-lines";
 import { OverviewGroup } from "@/components/overview-group";
 import { placeLevels, type PlaceLevel } from "@/components/place-levels";
+import { RangeControl } from "@/components/range-control";
+import type { Figure } from "@/components/results";
 import { Loading, Part, Unavailable } from "@/components/section";
+import { SeriesLine, type LineSeries } from "@/components/series-line";
+import {
+  GroupVerdict,
+  OverallSection,
+  OverallVerdict,
+} from "@/components/verdicts";
 import { RADIUS_METRES } from "@/domain/facilities";
 import type { LatLon } from "@/domain/geo";
 import type { NoiseKind } from "@/domain/noise";
@@ -26,14 +30,20 @@ import {
   isAbroad,
   loadClimate,
   loadFacilities,
-  loadNoise,
   loadTownKey,
-  PATIENCE_MS,
 } from "./load-location";
-import { loadPlaceRows, PLACE_INDICATORS } from "./load-place-rows";
+import { PLACE_INDICATORS } from "./load-place-rows";
 import { loadSeries } from "./load-series";
 import { loadTown } from "./load-town";
 import { locationDetailsHref } from "./location/href";
+import {
+  CLIMATE,
+  closest,
+  marketFigures,
+  NOISE,
+  noiseAt,
+  townFigures,
+} from "./overview-figures";
 import { placeFiguresHref } from "./places/href";
 
 const MARKET = {
@@ -60,15 +70,89 @@ const MARKET = {
   },
 } satisfies Record<string, { href: string; indicators: Overviewed[] }>;
 
-/** The groups of an overview side by side, and what their marks are worth. */
-export function Overview({ children }: { children: ReactNode }) {
+/** The choice of the time frame, the overall indication and the groups side by side. */
+export function Overview({
+  town = null,
+  location = null,
+  complete = false,
+  children,
+}: {
+  /** Figures of the groups that need an input; `null` without one. */
+  town?: Promise<Figure[]> | null;
+  location?: { figures: Promise<Figure[]>; noise: Promise<Figure[]> } | null;
+  complete?: boolean;
+  children: ReactNode;
+}) {
   const t = useTranslations("overview");
   return (
     <>
+      {/* Without JavaScript nothing could be chosen. */}
+      {!complete && <RangeControl legend={t("range")} note={t("rangeNote")} />}
+      <OverallSection>
+        <Part complete={complete}>
+          <Overall town={town} location={location} complete={complete} />
+        </Part>
+      </OverallSection>
       <div className="overview">{children}</div>
-      <p className="source-note">{t("disclaimer")}</p>
     </>
   );
+}
+
+async function Overall({
+  town,
+  location,
+  complete,
+}: {
+  town: Promise<Figure[]> | null;
+  location: { figures: Promise<Figure[]>; noise: Promise<Figure[]> } | null;
+  complete: boolean;
+}) {
+  const t = await getTranslations("overview.groups");
+  const [buy, economy, ofTown, ofLocation, noise] = await Promise.all([
+    marketFigures(MARKET.buy.indicators),
+    marketFigures(MARKET.economy.indicators),
+    town,
+    location?.figures ?? null,
+    complete ? location?.noise : undefined,
+  ]);
+  return (
+    <OverallVerdict
+      groups={[
+        { title: t("buy"), figures: buy },
+        { title: t("economy"), figures: economy },
+        { title: t("town"), figures: ofTown },
+        {
+          title: t("location"),
+          figures: ofLocation && [...ofLocation, ...(noise ?? [])],
+        },
+      ]}
+      later={complete ? undefined : location?.noise}
+    />
+  );
+}
+
+async function Verdict({
+  figures,
+  noise,
+  complete,
+}: {
+  figures: Promise<Figure[]>;
+  noise?: Promise<Figure[]>;
+  complete: boolean;
+}) {
+  const known = await figures;
+  if (!noise) return <GroupVerdict figures={known} />;
+  return complete ? (
+    <GroupVerdict figures={[...known, ...(await noise)]} />
+  ) : (
+    <GroupVerdict figures={known} later={noise} />
+  );
+}
+
+/** What is known about the town of a point. Empty if there is none or it cannot be read. */
+export async function figuresOfTownAt(at: LatLon): Promise<Figure[]> {
+  const town = await loadTown(at);
+  return town ? townFigures(placeLevels(town.place)) : [];
 }
 
 /** When to buy and how the economy is doing, for Germany. */
@@ -80,6 +164,11 @@ export function MarketGroups({ complete = false }: { complete?: boolean }) {
       <OverviewGroup
         key={group}
         title={t(`overview.groups.${group}`)}
+        verdict={
+          <Part complete={complete}>
+            <Verdict figures={marketFigures(indicators)} complete={complete} />
+          </Part>
+        }
         details={{ href, label: t(`overview.details.${group}`) }}
         sources={
           <Part complete={complete} fallback={null}>
@@ -106,8 +195,27 @@ export function MarketGroups({ complete = false }: { complete?: boolean }) {
 async function MarketLine({ indicator }: { indicator: Overviewed }) {
   const t = await getTranslations("indicators");
   return (
-    <SeriesLine name={t(indicator)} series={await loadSeries(indicator)} />
+    <SeriesLine
+      name={t(indicator)}
+      series={lineSeries(await loadSeries(indicator))}
+    />
   );
+}
+
+/** The part of a series that is sent to the browser. */
+function lineSeries(series: SeriesView | null): LineSeries | null {
+  if (!series) return null;
+  const { indicator, points, frequency, unit, decimals } = series;
+  const { flatThreshold, stale } = series;
+  return {
+    indicator,
+    points,
+    frequency,
+    unit,
+    decimals,
+    flatThreshold,
+    stale,
+  };
 }
 
 /** How a town is doing. */
@@ -124,6 +232,11 @@ export function TownGroup({
   return (
     <OverviewGroup
       title={t("overview.groups.townNamed", { town: name })}
+      verdict={
+        <Part complete={complete}>
+          <Verdict figures={townFigures(levels)} complete={complete} />
+        </Part>
+      }
       details={{
         href: placeFiguresHref(key),
         label: t("overview.details.town"),
@@ -166,16 +279,10 @@ async function TownLine({
   return (
     <SeriesLine
       name={t(indicator)}
-      series={row?.series ?? null}
+      series={lineSeries(row?.series ?? null)}
       level={row?.level === levels[0] ? undefined : row?.level}
     />
   );
-}
-
-/** The most local level that has a value. */
-async function closest(indicator: RegionalIndicator, levels: PlaceLevel[]) {
-  const rows = await loadPlaceRows(indicator, levels);
-  return rows.find((row) => row.series);
 }
 
 /** A group that needs an input first. */
@@ -226,11 +333,14 @@ async function FoundTown({ at, complete }: Omit<Spot, "address">) {
   );
 }
 
-const CLIMATE = ["sun", "precipitation", "wind"] as const;
-const NOISE = ["rail", "road"] as const;
-
 /** What is around a point. Its lines load independently, because each source can be slow or fail. */
-export function LocationGroup({ at, address, complete }: Spot) {
+export function LocationGroup({
+  at,
+  address,
+  complete,
+  figures,
+  noise,
+}: Spot & { figures: Promise<Figure[]>; noise: Promise<Figure[]> }) {
   const t = useTranslations();
   const loading = (kind: ClimateKind | NoiseKind) => (
     <LoadingLine key={kind} name={t(`environment.names.${kind}`)} />
@@ -238,6 +348,11 @@ export function LocationGroup({ at, address, complete }: Spot) {
   return (
     <OverviewGroup
       title={t("overview.groups.location")}
+      verdict={
+        <Part complete={complete}>
+          <Verdict figures={figures} noise={noise} complete={complete} />
+        </Part>
+      }
       details={{
         href: locationDetailsHref(at, address),
         label: t("overview.details.location"),
@@ -306,9 +421,8 @@ async function NoiseAt({
   kind: NoiseKind;
   complete: boolean;
 }) {
-  if (await isAbroad(at)) return null;
-  const noise = await loadNoise(at, kind, complete ? PATIENCE_MS : undefined);
-  return <NoiseLine kind={kind} noise={noise} />;
+  const noise = await noiseAt(at, kind, complete);
+  return noise && <NoiseLine kind={kind} noise={noise} />;
 }
 
 /** Each source of a group once. */

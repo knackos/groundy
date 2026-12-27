@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { RememberOverview } from "@/components/overview-link";
+import { placeLevels } from "@/components/place-levels";
 import { PlaceSearch } from "@/components/place-search";
 import { Unavailable } from "@/components/section";
 import { loadPlace } from "../../load-place";
 import { EmptyGroup, MarketGroups, Overview, TownGroup } from "../../overview";
+import { townFigures } from "../../overview-figures";
 import { placeHref } from "../href";
 
 type Props = PageProps<"/places/[key]">;
@@ -30,7 +32,7 @@ export default async function PlacePage(props: Props) {
         <>
           <h1>{place.municipality.name}</h1>
           <RememberOverview href={placeHref(place.municipality.key)} />
-          <Overview>
+          <Overview town={townFigures(placeLevels(place))}>
             <MarketGroups />
             <TownGroup place={place} />
             <EmptyGroup kind="location" />

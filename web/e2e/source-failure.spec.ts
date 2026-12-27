@@ -32,4 +32,9 @@ test("one failing indicator takes only its own line of the overview", async ({
   await expect(failed).toHaveCount(1);
   await expect(failed).toContainText("Wirtschaftswachstum");
   await expect(failed).not.toContainText(/günstig|neutral/);
+  await expect(
+    page
+      .getByRole("region", { name: "Wirtschaft in Deutschland" })
+      .locator(".verdict"),
+  ).toContainText("Nicht berücksichtigt: Wirtschaftswachstum (BIP)");
 });

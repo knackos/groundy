@@ -5,11 +5,13 @@ import { RememberOverview } from "@/components/overview-link";
 import { PlaceSearch } from "@/components/place-search";
 import { Part } from "@/components/section";
 import {
+  figuresOfTownAt,
   LocationGroup,
   MarketGroups,
   Overview,
   TownOfPoint,
 } from "../overview";
+import { noiseFigures, surroundingFigures } from "../overview-figures";
 import { LocationHeading, ReloadWithoutScript } from "./heading";
 import { locationHref, parseLocation } from "./href";
 
@@ -33,6 +35,9 @@ export default async function LocationPage({ searchParams }: Props) {
   if (!spot) notFound();
   const { at, address } = spot;
   const complete = params.complete !== undefined;
+  // Asked once for the lines, the group and the overall indication.
+  const figures = surroundingFigures(at, address);
+  const noise = noiseFigures(at, complete);
   return (
     <main>
       {!complete && <ReloadWithoutScript href={locationHref(at, address)} />}
@@ -41,10 +46,20 @@ export default async function LocationPage({ searchParams }: Props) {
         <LocationHeading at={at} address={address} />
       </Part>
       <RememberOverview href={locationHref(at, address)} />
-      <Overview>
+      <Overview
+        town={figuresOfTownAt(at)}
+        location={{ figures, noise }}
+        complete={complete}
+      >
         <MarketGroups complete={complete} />
         <TownOfPoint at={at} complete={complete} />
-        <LocationGroup at={at} address={address} complete={complete} />
+        <LocationGroup
+          at={at}
+          address={address}
+          complete={complete}
+          figures={figures}
+          noise={noise}
+        />
       </Overview>
     </main>
   );

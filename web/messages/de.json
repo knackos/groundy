@@ -152,7 +152,18 @@
   "overview": {
     "title": "Überblick",
     "back": "Zum Überblick",
-    "disclaimer": "Die Einschätzungen gelten aus Sicht eines Käufers, jede für sich. Sie sind keine Empfehlung.",
+    "disclaimer": "Die Einschätzungen gelten aus Sicht eines Käufers. Sie sind keine Empfehlung.",
+    "overall": "Gesamteindruck",
+    "method": "Jede Gruppe zählt gleich viel. In einer Gruppe entscheidet, ob mehr Kennzahlen eher günstig oder eher ungünstig sind. Die drei Zinssätze zählen als eine Kennzahl, neutrale geben keinen Ausschlag.",
+    "result": "Ergebnis:",
+    "noResult": "keine Aussage",
+    "noInput": "noch keine Eingabe",
+    "notCounted": "Nicht berücksichtigt: {names}",
+    "incomplete": "In einzelnen Gruppen fehlen Daten. Sie sind nicht berücksichtigt.",
+    "noiseLoading": "Die Lärmkarten werden noch geladen.",
+    "range": "Zeitraum",
+    "rangeNote": "Gilt für Kaufzeitpunkt, Wirtschaft und Ort. Lage und Umwelt hängen nicht davon ab.",
+    "reading": "Seit {period}: höher als in {percent} % der Werte, Trend {trend}",
     "notFound": "Nicht gefunden: {kinds} (im Umkreis von {metres}\u00a0m).",
     "neighbour": "Wert des nächsten Feldes, etwa {metres}\u00a0m entfernt",
     "years": "Mittel {from}–{to}",
@@ -172,7 +183,8 @@
     "marks": {
       "favourable": "eher günstig",
       "unfavourable": "eher ungünstig",
-      "neutral": "neutral"
+      "neutral": "neutral",
+      "mixed": "gemischt"
     },
     "details": {
       "buy": "Details zum Kaufzeitpunkt",
@@ -182,9 +194,9 @@
     },
     "reasons": {
       "burden": {
-        "favourable": "Die Rate belastet das Einkommen weniger als im Durchschnitt seit 2005.",
-        "unfavourable": "Die Rate belastet das Einkommen stärker als im Durchschnitt seit 2005.",
-        "neutral": "Die Rate belastet das Einkommen etwa so stark wie im Durchschnitt seit 2005."
+        "favourable": "Die Rate belastet das Einkommen weniger als im Durchschnitt des Zeitraums.",
+        "unfavourable": "Die Rate belastet das Einkommen stärker als im Durchschnitt des Zeitraums.",
+        "neutral": "Die Rate belastet das Einkommen etwa so stark wie im Durchschnitt des Zeitraums."
       },
       "rates": {
         "favourable": "Sinkende Zinsen machen Kredite günstiger.",
@@ -197,9 +209,9 @@
         "neutral": "Die Preise bewegen sich kaum."
       },
       "growth": {
-        "favourable": "Die Wirtschaft wächst.",
-        "unfavourable": "Die Wirtschaft schrumpft.",
-        "neutral": "Die Wirtschaft stagniert."
+        "favourable": "Die Wirtschaft ist im Durchschnitt des Zeitraums gewachsen.",
+        "unfavourable": "Die Wirtschaft ist im Durchschnitt des Zeitraums geschrumpft.",
+        "neutral": "Die Wirtschaft ist im Durchschnitt des Zeitraums kaum gewachsen."
       },
       "unemployment": {
         "favourable": "Die Arbeitslosigkeit sinkt.",
@@ -233,6 +245,7 @@
       "noise": "Hier ist Verkehrslärm amtlich kartiert.",
       "facility": "Kann Lärm, Verkehr oder Schatten bringen.",
       "noTrend": "Keine Einordnung möglich: zu wenige Daten.",
+      "unclear": "Kein klares Bild: Der aktuelle Wert widerspricht dem Trend.",
       "unmapped": "Nicht kartiert heißt nicht leise.",
       "noValue": "Für diesen Punkt liegt kein Wert vor.",
       "unavailable": "Daten derzeit nicht verfügbar"

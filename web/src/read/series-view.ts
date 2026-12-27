@@ -21,7 +21,7 @@ export type SeriesRecord = {
 };
 
 export function toSeriesView(record: SeriesRecord, now: Date): SeriesView {
-  const { flatThreshold, source, ...rest } = record;
+  const { source, ...rest } = record;
   const regional = regionalDefinition(record.indicator, record.region.level);
   const definition =
     regional ??
@@ -42,7 +42,7 @@ export function toSeriesView(record: SeriesRecord, now: Date): SeriesView {
     stale: ageInDays > definition.staleAfterDays,
     classification: regional?.unclassified
       ? null
-      : classify(record.points, record.frequency, flatThreshold),
+      : classify(record.points, record.frequency, record.flatThreshold),
   };
 }
 

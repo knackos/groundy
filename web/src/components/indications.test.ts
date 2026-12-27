@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { Classification } from "@/domain/classify";
 import type { NoiseLevel } from "@/domain/noise";
-import type { SeriesView } from "@/read";
+import { addMonths } from "@/domain/period";
 import type { IndicatorKey } from "@/sources/catalogue";
 import {
   indicateClimate,
@@ -10,39 +9,42 @@ import {
   type Mark,
 } from "./indications";
 
+/** One value per month, the last one in November 2026. */
 function series(
   indicator: IndicatorKey,
-  value: number | null,
-  trend: Classification["trend"] | null,
-): SeriesView {
+  values: number[],
+  flatThreshold = 0.1,
+) {
   return {
     indicator,
-    region: { key: "DE", name: "Deutschland", level: "country" },
-    frequency: "month",
-    unit: "percent",
-    decimals: 1,
-    points:
-      value === null
-        ? []
-        : [{ period: "2026-11-01", value, provisional: false }],
-    source: { name: "", url: "", attribution: "" },
-    retrievedAt: "2026-12-27T12:00:00.000Z",
-    stale: false,
-    classification: trend && { shareLower: 0.5, trend },
+    flatThreshold,
+    points: values.map((value, i) => ({
+      period: addMonths("2026-11-01", i + 1 - values.length),
+      value,
+      provisional: false,
+    })),
   };
 }
 
 test.each<[number, Mark]>([
-  [95, "favourable"],
-  [95.1, "neutral"],
-  [104.9, "neutral"],
-  [105, "unfavourable"],
-])("a burden of %d is %s, whatever its trend", (value, mark) => {
-  for (const trend of ["up", "down", "flat", null] as const) {
-    expect(indicateSeries(series("affordability_index", value, trend))).toEqual(
-      { mark, reason: `burden.${mark}` },
-    );
-  }
+  [90, "favourable"],
+  [96, "neutral"],
+  [104, "neutral"],
+  [111, "unfavourable"],
+])("a burden of %d after 100 is %s", (value, mark) => {
+  expect(
+    indicateSeries(series("affordability_index", [100, value]), "all"),
+  ).toEqual({ mark, reason: `burden.${mark}` });
+});
+
+test("a burden is compared with the average of the period only", () => {
+  const burden = series("affordability_index", [
+    ...Array<number>(24).fill(200),
+    ...Array<number>(12).fill(100),
+    100,
+  ]);
+  expect(indicateSeries(burden, "all").mark).toBe("favourable");
+  expect(indicateSeries(burden, "1y").mark).toBe("neutral");
 });
 
 describe.each([
@@ -54,36 +56,62 @@ describe.each([
   ["company_insolvencies", "insolvencies"],
 ] as const)("%s", (indicator, reason) => {
   test.each([
-    ["down", "favourable"],
-    ["up", "unfavourable"],
-    ["flat", "neutral"],
-  ] as const)("%s is %s", (trend, mark) => {
-    expect(indicateSeries(series(indicator, 5, trend))).toEqual({
+    [[5, 4], "favourable"],
+    [[4, 5], "unfavourable"],
+    [[5, 5.05], "neutral"],
+  ] as const)("%j is %s", (values, mark) => {
+    expect(indicateSeries(series(indicator, [...values]), "10y")).toEqual({
       mark,
       reason: `${reason}.${mark}`,
     });
   });
 
-  test("has no mark without a trend", () => {
-    expect(indicateSeries(series(indicator, 5, null))).toEqual({
+  test("has no mark with a single value", () => {
+    expect(indicateSeries(series(indicator, [5]), "10y")).toEqual({
       mark: null,
       reason: "noTrend",
     });
   });
 });
 
-test.each<[number, Mark]>([
-  [0.3, "favourable"],
-  [0.2, "neutral"],
-  [-0.2, "neutral"],
-  [-0.3, "unfavourable"],
-])("growth of %d %% is %s, whatever its trend", (value, mark) => {
-  for (const trend of ["down", null] as const) {
-    expect(indicateSeries(series("gdp_growth", value, trend))).toEqual({
-      mark,
-      reason: `growth.${mark}`,
+test("the mark follows the period", () => {
+  // Falls for two years, then rises for one.
+  const rate = series("mortgage_rate", [
+    ...Array.from({ length: 24 }, (_, i) => 9 - i * 0.25),
+    ...Array.from({ length: 13 }, (_, i) => 3 + i * 0.1),
+  ]);
+  expect(indicateSeries(rate, "1y").mark).toBe("unfavourable");
+  expect(indicateSeries(rate, "5y").mark).toBe("favourable");
+});
+
+test("a trend that the latest value contradicts tips nothing", () => {
+  // Fell for years and is now higher than ever, or the other way round.
+  const high = series("company_insolvencies", [9, 8, 7, 6, 5, 4, 3, 2, 10], 0);
+  const low = series("mortgage_rate", [1, 2, 3, 4, 5, 6, 7, 8, 1]);
+  for (const contradicting of [high, low]) {
+    expect(indicateSeries(contradicting, "all")).toEqual({
+      mark: "neutral",
+      reason: "unclear",
     });
   }
+});
+
+test("a value that never changes is neutral, even without a threshold", () => {
+  expect(
+    indicateSeries(series("company_insolvencies", [7, 7, 7], 0), "all").mark,
+  ).toBe("neutral");
+});
+
+test.each<[number[], Mark]>([
+  [[0.1, 0.5], "favourable"],
+  [[0.1, 0.4], "neutral"],
+  [[-0.1, -0.4], "neutral"],
+  [[-0.1, -0.5], "unfavourable"],
+])("growth of %j is %s on average", (values, mark) => {
+  expect(indicateSeries(series("gdp_growth", values), "10y")).toEqual({
+    mark,
+    reason: `growth.${mark}`,
+  });
 });
 
 test.each([
@@ -92,8 +120,8 @@ test.each([
   ["median_age", "age"],
   ["gdp_per_capita", "gdpPerCapita"],
 ] as const)("%s is always neutral", (indicator, reason) => {
-  for (const trend of ["up", "down", null] as const) {
-    expect(indicateSeries(series(indicator, 5, trend))).toEqual({
+  for (const values of [[1, 5], [5, 1], [5]]) {
+    expect(indicateSeries(series(indicator, values), "10y")).toEqual({
       mark: "neutral",
       reason,
     });
@@ -101,14 +129,14 @@ test.each([
 });
 
 test("a series without values is not available", () => {
-  expect(indicateSeries(series("inflation", null, null))).toEqual({
+  expect(indicateSeries(series("inflation", []), "10y")).toEqual({
     mark: null,
     reason: "unavailable",
   });
 });
 
 test("an indicator without a rule is an error, never a guess", () => {
-  expect(() => indicateSeries(series("cpi", 100, "up"))).toThrow("cpi");
+  expect(() => indicateSeries(series("cpi", [100, 101]), "10y")).toThrow("cpi");
 });
 
 test.each<["sun" | "precipitation" | "wind", number, Mark]>([

@@ -48,6 +48,8 @@ const ENVIRONMENT: [LatLon, string][] = [
 ];
 /** The answer for Berlin comes late, so that tests can do something in the meantime. */
 const LATE = { name: "overpass-berlin", ms: 1500 };
+/** So does the noise in Hamburg. */
+const LATE_NOISE = { name: "hamburg", ms: 1500 };
 /** A recording also serves for the points around it. */
 const REACH_METRES = 500;
 
@@ -86,6 +88,9 @@ export class RecordedLocationReader implements LocationReader {
   async getNoise(point: LatLon, kind: NoiseKind): Promise<Noise> {
     const name = nameOf(point, ENVIRONMENT);
     if (!name) throw new Error("uba: nothing recorded for this point");
+    if (name === LATE_NOISE.name) {
+      await new Promise((resolve) => setTimeout(resolve, LATE_NOISE.ms));
+    }
     const layers = JSON.parse(await recorded(`noise-${name}`)) as Record<
       string,
       unknown

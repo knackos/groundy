@@ -78,7 +78,7 @@ The passwords take effect when the database starts for the first time. If you ch
 
 ## Overview and details
 
-The first page, the page of a town and the page of an address show the same overview: grouped figures, each marked as rather favourable, rather unfavourable or neutral for a buyer, with the reason. There is no overall grade. The curves, tables, tiles and the map are one step further.
+The first page, the page of a town and the page of an address show the same overview: grouped figures, each marked as rather favourable, rather unfavourable or neutral for a buyer, with the reason. Each group has a result, and the overall indication follows from the groups, each counting the same. The marks refer to the time frame that the visitor chooses for overviews and charts alike. The curves, tables, tiles and the map are one step further.
 
 | Overview | Details |
 |---|---|
@@ -86,7 +86,7 @@ The first page, the page of a town and the page of an address show the same over
 | `/places/<key>` | `/places/<key>/figures` |
 | `/location?…` | `/location/details?…` |
 
-The rules for the marks are in `web/src/components/indications.ts`, their reasons in `web/messages/de.json`. Data that is missing or not mapped never gets a mark.
+The rules for the marks are in `web/src/components/indications.ts`, those for the results in `web/src/components/results.ts`, their reasons in `web/messages/de.json`. Data that is missing or not mapped never gets a mark.
 
 ## Addresses and surroundings
 
