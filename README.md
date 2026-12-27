@@ -1,6 +1,6 @@
 # Groundy
 
-Groundy brings together data for people who want to buy property in Germany. The first release shows how hard a typical mortgage instalment is to bear compared with the past, along with mortgage rates, house prices, inflation and other indicators over time. Any German municipality can be found by name or postcode and shows its figures next to those of its district, federal state and Germany.
+Groundy brings together data for people who want to buy property in Germany. The first release shows how hard a typical mortgage instalment is to bear compared with the past, along with mortgage rates, house prices, inflation and other indicators over time. Any German municipality can be found by name or postcode and shows its figures next to those of its district, federal state and Germany. An address leads to a map with everything disruptive within 1 km, such as railways, main roads and petrol stations, and its distance.
 
 Groundy is not investment or purchase advice.
 
@@ -65,6 +65,20 @@ The passwords take effect when the database starts for the first time. If you ch
 - The numbers of inhabitants come as one file per year. When Destatis publishes a new edition, add its year to `EDITIONS` in `web/src/sources/regional-catalogue.ts`.
 - Regions that a source knows but the register does not are left out and named in the log.
 
+## Addresses and surroundings
+
+Addresses, facilities and the map are fetched when a visitor asks for them. Nothing about an address is stored: results stay in memory for ten minutes, and the log names only the source and the reason of a failure.
+
+| Data | Service | Setting in `.env` |
+|---|---|---|
+| Address search | [Photon](https://photon.komoot.io/) | `ADDRESS_SEARCH_URL` |
+| Facilities and the town of a point | [Overpass API](https://overpass-api.de/) | `OVERPASS_URL` |
+| Map | [basemap.de](https://basemap.de/), loaded by the browser | – |
+
+- Photon and Overpass are public servers that many projects share, without any guarantee. The app keeps to one request per second for each and to 5,000 (Photon) and 2,000 (Overpass) per day. **Replace both with a paid or own server before opening the app to a larger audience.** If the app runs in several instances, each one counts for itself.
+- Another kind of address service needs its own adapter in place of `web/src/sources/photon.ts`.
+- The map is the only thing a browser loads from elsewhere. Its server, `sgx.geodatenzentrum.de`, sees the visitor's IP address and the area shown. The page says so, and a privacy policy has to as well.
+
 ## Tests
 
 ```bash
@@ -84,7 +98,8 @@ Once before the first browser test: `cd web && pnpm exec playwright install chro
 | `web/src/sources` | One adapter per source and the catalogue of all series |
 | `web/src/import` | Fetching, checking and storing, command line |
 | `web/src/db` | Access to PostgreSQL |
-| `web/src/read` | `MarketReader`, the interface the user interface reads from |
+| `web/src/location` | Requests to the address and facility services, with their limits |
+| `web/src/read` | `MarketReader` and `LocationReader`, the interfaces the user interface reads from |
 | `web/src/app`, `web/src/components` | Pages and components |
 | `web/messages/de.json` | All texts of the user interface |
 | `docs` | Brief, design and implementation plan |
@@ -100,3 +115,5 @@ Pages and components only know the `MarketReader` interface. Calculations, sourc
 European Central Bank, Deutsche Bundesbank, the Federal Statistical Office (Destatis, directly and through the Bundesbank), Eurostat and the statistics of the Federal Employment Agency (Bundesagentur für Arbeit). Their terms require naming the source, which is shown next to every value. Our own calculations are marked as such.
 
 Postcodes come from [OpenPLZ](https://www.openplzapi.org/), which takes them from OpenStreetMap: © OpenStreetMap contributors, available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). Anyone who passes on the postcode table must keep this licence.
+
+Addresses and facilities come from OpenStreetMap as well, under the same licence. The map is basemap.de: © GeoBasis-DE / [BKG](https://www.bkg.bund.de), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -90,6 +90,14 @@ test("one house with several entries is one hit", () => {
   );
 });
 
+test("two spellings of a street are one address", () => {
+  const hits = judgeAddresses("Schloßplatz 6 Wiesbaden", [
+    address({ street: "Schlossplatz", houseNumber: "6", town: "Wiesbaden" }),
+    address({ street: "Schloßplatz", houseNumber: "6", town: "Wiesbaden" }),
+  ]);
+  expect(hits).toHaveLength(1);
+});
+
 test("takes the entry closest to a known point", () => {
   const near = { lat: 48.1579472, lon: 11.5851421 };
   const [hit] = judgeAddresses(

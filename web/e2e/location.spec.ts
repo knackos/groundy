@@ -62,6 +62,16 @@ test("an unknown house number is named and does not look exact", async ({
   ).toBeVisible();
 });
 
+test("another stretch of the same street is still that street", async ({
+  page,
+}) => {
+  await open(
+    page,
+    "?lat=48.15980&lon=11.58490&address=Leopoldstraße 5000, 80802 München",
+  );
+  await expect(page.getByText(/Lage: nur auf die Straße genau/)).toBeVisible();
+});
+
 test("a point from the map gets the name of its town", async ({ page }) => {
   await open(page, "?lat=48.14100&lon=11.56100");
   await expect(heading(page)).toHaveText("Gewählter Punkt in München");

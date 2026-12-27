@@ -102,7 +102,7 @@ function toMapObjects(element: MapElement): MapObject[] {
       kind === "railway"
         ? undefined
         : isLine
-          ? (tags.ref ?? tags.name)
+          ? (tags.ref?.replaceAll(/; */g, " / ") ?? tags.name)
           : tags.name;
     const floors = kind === "large_building" ? floorsOf(tags) : undefined;
     return [
@@ -121,7 +121,10 @@ function kindsOf(tags: Tags): FacilityKind[] {
   const kinds: FacilityKind[] = [];
   const { railway = "", highway, tunnel = "no" } = tags;
   if (tunnel === "no" || tunnel === "building_passage") {
-    if (/^(rail|light_rail|subway)$/.test(railway) && !tags.service) {
+    // Like sidings, tracks to a factory or a barracks see next to no trains.
+    const isSiding =
+      tags.service || /^(industrial|military)$/.test(tags.usage ?? "");
+    if (/^(rail|light_rail|subway)$/.test(railway) && !isSiding) {
       kinds.push("railway");
     }
     if (

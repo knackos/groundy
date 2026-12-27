@@ -14,8 +14,11 @@ export type Located = {
   missingNumber?: string;
 };
 
-/** Farther away, the point of a link does not belong to its address. */
-const SAME_PLACE_METRES = 50;
+/**
+ * Farther away, the point of a link does not belong to its address. A long street has many entries,
+ * and which of them is found depends on how it was searched for.
+ */
+const REACH_METRES = { house: 50, street: 500 };
 
 /**
  * Looks the address of a link up again. Anyone can edit a link, so it cannot vouch for itself that
@@ -32,7 +35,7 @@ export const locate = cache(async function locate(
       (candidate) =>
         candidate.matches &&
         nearestPoint(at, { type: "point", at: candidate.at }).metres <=
-          SAME_PLACE_METRES,
+          REACH_METRES[candidate.precision],
     );
     if (hit) {
       const { precision, missingNumber } = hit;

@@ -71,3 +71,18 @@ test("names the source of an unusable answer, and nothing else", async () => {
     /^overpass: the answer is not JSON$/,
   );
 });
+
+test("gives a busy map server two seconds before asking again", async () => {
+  vi.useFakeTimers();
+  try {
+    const { fetch, reader } = setup(recorded("overpass-munich"));
+    fetch.mockResolvedValueOnce(new Response("", { status: 429 }));
+    const townKey = reader.getTownKey(MUNICH);
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await townKey).toBe("09162000");
+  } finally {
+    vi.useRealTimers();
+  }
+});

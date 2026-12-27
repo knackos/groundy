@@ -84,6 +84,9 @@ test.each([
   [{ railway: "rail", tunnel: "no" }, ["railway"]],
   [{ railway: "subway", tunnel: "building_passage" }, ["railway"]],
   [{ railway: "rail", service: "siding" }, []],
+  [{ railway: "rail", usage: "industrial" }, []],
+  [{ railway: "rail", usage: "military" }, []],
+  [{ railway: "rail", usage: "branch" }, ["railway"]],
   [{ railway: "tram" }, []],
   [{ highway: "motorway" }, ["motorway"]],
   [{ highway: "trunk", motorroad: "yes" }, ["motorway"]],
@@ -116,6 +119,12 @@ test("roads go by their number, railways have no name", () => {
   );
   expect(objects(way({ railway: "rail", name: "5503" }))[0]).not.toHaveProperty(
     "name",
+  );
+});
+
+test("a road with several numbers shows them all", () => {
+  expect(objects(way({ highway: "primary", ref: "B 2;B 5" }))[0]?.name).toBe(
+    "B 2 / B 5",
   );
 });
 

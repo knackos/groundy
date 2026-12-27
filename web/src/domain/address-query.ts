@@ -82,7 +82,12 @@ export function judgeAddresses(
   const hits = new Map<string, AddressHit>();
   for (const address of near ? byDistance(found, near) : found) {
     const { street, houseNumber, postalCode, town } = address;
-    const key = JSON.stringify([street, houseNumber, postalCode, town]);
+    const key = JSON.stringify([
+      streetText(street),
+      houseNumber,
+      postalCode,
+      town,
+    ]);
     if (!hits.has(key)) hits.set(key, judge(address, query));
   }
   const all = [...hits.values()];

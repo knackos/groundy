@@ -47,6 +47,7 @@ export class LiveLocationReader implements LocationReader {
       source: "overpass",
       fetch,
       timeoutMs: 10_000,
+      retryDelayMs: 2000, // it hands out a few slots per client, which take a moment to free up
       perSecond: 1,
       perDay: 2000,
       maxWaiting: 5,

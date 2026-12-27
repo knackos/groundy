@@ -209,3 +209,17 @@ Map library, map style details within Groundy's light and dark colours, storage 
 ## 11. Open
 
 - To be checked at the start of the plans: licence of the UBA noise service (2b), reference period of the wind grid (2b).
+
+## 12. Addendum after 2a (2026-12-27)
+
+What turned out differently while building address search, map and facilities:
+
+- **Overpass and relations.** With `out tags geom` the outlines of relations are missing, so every building with a courtyard would have been left out without notice. Relations are fetched with `out geom`.
+- **Heights.** The query leaves out buildings below 25 m itself. For the centre of Berlin the answer shrank from 2.5 MB to 0.5 MB.
+- **Factory and military tracks** (`usage=industrial`, `usage=military`) do not count as Bahnstrecke, for the same reason as sidings.
+- **Several entries for one address.** Photon has a building and the shops in it as separate entries some metres apart. When a shared link is opened, the entry closest to its point counts. Without this, some links would lose their precision.
+- **Own building.** If the address lies in a large building or shopping centre and there is no further one, the kind still appears as "nicht gefunden" below the sentence about the own building.
+- **Without JavaScript** the address page is sent in one piece, without a map. The other pages of the app still need JavaScript for their sections, as before.
+- **Overpass refuses requests at times** (status 429), once in 14 requests during the check of all 16 states. The page then says "Daten derzeit nicht verfügbar"; the app asks once more after two seconds.
+- **Streets that are squares.** Photon knows some squares only through their houses. Without a house number, these are listed as similar addresses.
+- **Long streets.** Which stretch of a street Photon returns depends on the wording. A link to a street therefore counts as confirmed if the street is found within 500 m of the point; for a house number it is 50 m.
