@@ -1,0 +1,6 @@
+[submodule "nextjs-guardrails"]
+	path = nextjs-guardrails
+	url = https://github.com/knackos/nextjs-guardrails.git
+[submodule ".agent-skills"]
+	path = .agent-skills
+	url = git@github.com:knackos/agent-skills.git
