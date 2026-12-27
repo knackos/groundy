@@ -100,3 +100,9 @@ The marks take the view of somebody who wants to buy and live there. All thresho
 - everything the old pages showed is still reachable,
 - one failing source affects only its own lines,
 - `./nextjs-guardrails/bin/verify full` passes.
+
+## 7. Addendum after building it (2026-12-27)
+
+- **A point without a climate value** says "Für diesen Punkt liegt kein Wert vor." instead of "nicht verfügbar", because nothing failed.
+- **Climate does not wait** for the check whether a point is in Germany, so that a slow map service does not hold it up. Up to 1.5 km beyond the border, climate can therefore appear next to "außerhalb Deutschlands".
+- **Own building:** if the address lies in a large building, the overview says so in a line without a mark, as the detail view does.

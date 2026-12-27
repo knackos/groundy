@@ -76,6 +76,18 @@ The passwords take effect when the database starts for the first time. If you ch
 - The new mean appears only when all ten years are there for all three. Until then the old one stays visible.
 - The wind grid ends just before the coast in places. The page then uses the closest cell within 1.5 km and says so.
 
+## Overview and details
+
+The first page, the page of a town and the page of an address show the same overview: grouped figures, each marked as rather favourable, rather unfavourable or neutral for a buyer, with the reason. There is no overall grade. The curves, tables, tiles and the map are one step further.
+
+| Overview | Details |
+|---|---|
+| `/` | `/market`, and `/indicators/<slug>` for each indicator |
+| `/places/<key>` | `/places/<key>/figures` |
+| `/location?…` | `/location/details?…` |
+
+The rules for the marks are in `web/src/components/indications.ts`, their reasons in `web/messages/de.json`. Data that is missing or not mapped never gets a mark.
+
 ## Addresses and surroundings
 
 Addresses, facilities, noise and the map are fetched when a visitor asks for them. Nothing about an address is stored: results stay in memory for ten minutes, and the log names only the source and the reason of a failure.
