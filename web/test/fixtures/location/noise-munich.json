@@ -1,0 +1,122 @@
+{
+  "4110": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 20
+      }
+    ],
+    "features": []
+  },
+  "4120": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 20
+      }
+    ],
+    "features": []
+  },
+  "4210": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 50
+      }
+    ],
+    "features": []
+  },
+  "4220": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 50
+      }
+    ],
+    "features": []
+  },
+  "5110": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 20
+      }
+    ],
+    "features": []
+  },
+  "5120": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 20
+      }
+    ],
+    "features": []
+  },
+  "5210": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 20
+      }
+    ],
+    "features": []
+  },
+  "5220": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 20
+      }
+    ],
+    "features": []
+  }
+}
