@@ -29,7 +29,7 @@ test("town and facilities of a point come from one request", async () => {
   ]);
   expect(townKey).toBe("09162000");
   expect(facilities.found.map(({ kind }) => kind)).toContain("railway");
-  expect(facilities.missing).toEqual(["motorway", "main_road"]);
+  expect(facilities.missing).toEqual(["motorway", "main_road", "fuel"]);
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 

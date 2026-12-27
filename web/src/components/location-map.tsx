@@ -30,7 +30,7 @@ const CIRCLE = "circle";
 const OTHERS = "others";
 
 /**
- * The property with a circle of 1 km, and the facilities as soon as they are known. The list below
+ * The property with a circle of `RADIUS_METRES`, and the facilities as soon as they are known. The list below
  * says the same as text. Give it a `key`, so that another point starts with a new map.
  */
 export function LocationMap({

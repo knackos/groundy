@@ -1,6 +1,6 @@
 import { contains, nearestPoint, type LatLon, type Shape } from "./geo";
 
-export const RADIUS_METRES = 1000;
+export const RADIUS_METRES = 500;
 
 export const FACILITY_KINDS = [
   "railway",

@@ -2,13 +2,13 @@ import { expect, test, type Page } from "@playwright/test";
 import { fakeMapHost } from "./map-host";
 
 const ADDRESS = "Leopoldstraße 50, 80802 München";
-const PATH = `/location?lat=48.15780&lon=11.58533&address=${encodeURIComponent(ADDRESS)}`;
+const PATH = `/location?lat=48.14020&lon=11.56000&address=${encodeURIComponent(ADDRESS)}`;
 const map = (page: Page) => page.getByRole("region", { name: "Karte" }).first();
 const canvas = (page: Page) => page.locator(".maplibregl-canvas");
 const numbers = (page: Page) => page.locator(".map-number");
 const rows = (page: Page) =>
   page
-    .getByRole("region", { name: "Im Umkreis von 1 km" })
+    .getByRole("region", { name: "Im Umkreis von 500 m" })
     .getByRole("listitem");
 const failed = (page: Page) =>
   page.getByText("Die Karte kann derzeit nicht angezeigt werden.");

@@ -1,6 +1,6 @@
 # Groundy
 
-Groundy brings together data for people who want to buy property in Germany. The first release shows how hard a typical mortgage instalment is to bear compared with the past, along with mortgage rates, house prices, inflation and other indicators over time. Any German municipality can be found by name or postcode and shows its figures next to those of its district, federal state and Germany. An address leads to a map with everything disruptive within 1 km, such as railways, main roads and petrol stations, and its distance.
+Groundy brings together data for people who want to buy property in Germany. The first release shows how hard a typical mortgage instalment is to bear compared with the past, along with mortgage rates, house prices, inflation and other indicators over time. Any German municipality can be found by name or postcode and shows its figures next to those of its district, federal state and Germany. An address leads to a map with everything disruptive within 500 m, such as railways, main roads and petrol stations, and its distance.
 
 Groundy is not investment or purchase advice.
 

@@ -57,7 +57,7 @@
     "missingNumber": "Hausnummer {number} nicht gefunden.",
     "town": "Zahlen zum Ort: {town}",
     "abroad": "Dieser Punkt liegt außerhalb Deutschlands.",
-    "around": "Im Umkreis von 1 km",
+    "around": "Im Umkreis von {metres}\u00a0m",
     "kinds": {
       "railway": "Bahnstrecke",
       "motorway": "Autobahn",

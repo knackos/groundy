@@ -12,7 +12,7 @@ const open = (page: Page, query: string) =>
     `/location${query.replace(/address=(.*)$/, (_, text: string) => `address=${encodeURIComponent(text)}`)}`,
   );
 const facilities = (page: Page) =>
-  page.getByRole("region", { name: "Im Umkreis von 1 km" });
+  page.getByRole("region", { name: "Im Umkreis von 500 m" });
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 
 test("an address shows how exact it is, its town and what is around", async ({
@@ -28,13 +28,8 @@ test("an address shows how exact it is, its town and what is around", async ({
   const rows = facilities(page).getByRole("listitem");
   await expect(rows).toHaveCount(6);
   const texts = await rows.allTextContents();
-  expect(texts[0]).toMatch(/^1\s*Großes Gebäude \(\d+ Etagen\) · \d+ gefunden/);
-  const metres = texts
-    .slice(0, 3)
-    .map((text) => Number(/(\d+)\sm$/.exec(text)?.[1]));
-  expect(metres).toEqual(metres.toSorted((a, b) => a - b));
-  expect(texts.slice(1, 3).map((text) => text[0])).toEqual(["2", "3"]);
-  for (const text of texts.slice(3))
+  expect(texts[0]).toMatch(/^1\s*Großes Gebäude \(\d+ Etagen\) 150\sm$/);
+  for (const text of texts.slice(1))
     expect(text).toMatch(/^–.*nicht gefunden$/);
   await expect(facilities(page)).toContainText("Einträge können fehlen");
   await expect(
@@ -60,6 +55,20 @@ test("an unknown house number is named and does not look exact", async ({
       "Lage: nur auf die Straße genau. Entfernungen sind ab dem markierten Punkt gemessen.",
     ),
   ).toBeVisible();
+});
+
+test("facilities are numbered by distance", async ({ page }) => {
+  await open(page, "?lat=48.14020&lon=11.56000");
+  const numbered = facilities(page)
+    .getByRole("listitem")
+    .filter({ hasText: /^\d/ });
+  await expect(numbered).toHaveCount(3);
+  const texts = await numbered.allTextContents();
+  expect(texts.map((text) => text[0])).toEqual(["1", "2", "3"]);
+  expect(texts[1]).toContain("· 2 gefunden");
+  const metres = texts.map((text) => Number(/(\d+)\sm$/.exec(text)?.[1]));
+  expect(metres).toEqual(metres.toSorted((a, b) => a - b));
+  expect(metres[2]).toBeLessThanOrEqual(500);
 });
 
 test("another stretch of the same street is still that street", async ({

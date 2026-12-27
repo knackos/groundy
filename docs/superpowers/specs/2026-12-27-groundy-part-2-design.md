@@ -14,7 +14,7 @@ A buyer has found a property and wants to know what its surroundings are like be
 The owner looks at **one property at a time** **[Decided]**.
 
 ### Goals
-- Enter an address, see a map with a 1 km circle, the disruptive facilities in it, and the sun, precipitation, wind and noise there.
+- Enter an address, see a map with a 500 m circle, the disruptive facilities in it, and the sun, precipitation, wind and noise there.
 - Every value names its source. Every gap in the data is visible as a gap.
 
 ### Not included
@@ -51,9 +51,9 @@ Layout A, "map first" **[Decided]**:
 Musterstraße 12, Kiel
 Lage: auf die Hausnummer genau · Zahlen zur Stadt Kiel
 +--------------------------------------------------+
-|            map, 1 km circle, numbers             |
+|            map, 500 m circle, numbers            |
 +--------------------------------------------------+
-Im Umkreis von 1 km          Umwelt
+Im Umkreis von 500 m         Umwelt
 (1) Bahnstrecke      420 m   [Sonne] [Niederschlag]
 (2) Tankstelle       650 m   [Wind]  [Lärm Schiene]
 (3) Hauptstraße B 76 780 m   [Lärm Straße]
@@ -65,7 +65,9 @@ On a phone the parts follow one another: map, list, environment tiles. The map m
 
 "Zahlen zur Stadt Kiel" leads to the town page of part 1.
 
-### Facilities within 1 km
+### Facilities within 500 m
+
+The radius was 1 km at first. After using 2a the owner found that too large **[Decided]**.
 
 | Kind | What counts |
 |---|---|
@@ -189,7 +191,7 @@ Two plans, each usable on its own **[Accepted]**.
 ## 9. Part 2 is finished when
 
 **2a**
-- an address in any federal state leads to a page with map, 1 km circle and all six kinds of facilities, each with a distance or "nicht gefunden",
+- an address in any federal state leads to a page with map, 500 m circle and all six kinds of facilities, each with a distance or "nicht gefunden",
 - the precision of the location is stated in all three cases,
 - the town link leads to the right municipality, including independent cities and city states,
 - the failure of any one service leaves the rest of the page usable,

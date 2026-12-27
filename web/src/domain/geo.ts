@@ -34,7 +34,7 @@ export function contains(shape: Shape, point: LatLon): boolean {
 
 const closer = (a: Nearest, b: Nearest) => (b.metres < a.metres ? b : a);
 
-/** On a flat map around `from`: the error within 1 km is far below a metre. */
+/** On a flat map around `from`: the error within a kilometre is far below a metre. */
 function nearestOnLine(from: LatLon, points: LatLon[]): Nearest {
   const perLon = METRES_PER_DEGREE * Math.cos((from.lat * Math.PI) / 180);
   const flat = points.map(({ lat, lon }) => ({

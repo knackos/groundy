@@ -7,6 +7,7 @@ import { FacilityList } from "@/components/facility-list";
 import { LocationMap } from "@/components/location-map";
 import { PlaceSearch } from "@/components/place-search";
 import { Part, Section, Unavailable } from "@/components/section";
+import { RADIUS_METRES } from "@/domain/facilities";
 import type { LatLon } from "@/domain/geo";
 import {
   loadFacilities,
@@ -56,7 +57,10 @@ export default async function LocationPage({ searchParams }: Props) {
         <TownLink at={spot.at} />
       </Part>
       {complete ? <NoMap /> : <MapSection {...spot} />}
-      <Section title={t("around")} complete={complete}>
+      <Section
+        title={t("around", { metres: RADIUS_METRES })}
+        complete={complete}
+      >
         <Surroundings {...spot} />
       </Section>
     </main>

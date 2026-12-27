@@ -35,29 +35,29 @@ const list = (objects: MapObject[], exact = true) =>
 
 test("sorts by distance and rounds to 10 m", () => {
   const { found } = list([
-    at("fuel", 650),
-    at("railway", 424),
-    at("mall", 777),
+    at("fuel", 444),
+    at("railway", 224),
+    at("mall", 487),
   ]);
   expect(found.map(({ kind, metres }) => [kind, metres])).toEqual([
-    ["railway", 420],
-    ["fuel", 650],
-    ["mall", 780],
+    ["railway", 220],
+    ["fuel", 440],
+    ["mall", 490],
   ]);
 });
 
-test("leaves out what is more than 1 km away", () => {
-  const { found, missing } = list([at("fuel", 1001), at("mall", 999)]);
+test("leaves out what is more than 500 m away", () => {
+  const { found, missing } = list([at("fuel", 501), at("mall", 499)]);
   expect(found.map(({ kind }) => kind)).toEqual(["mall"]);
   expect(missing).toContain("fuel");
 });
 
 test("counts facilities and keeps where the further ones are", () => {
-  const { found } = list([at("fuel", 500, "B"), at("fuel", 200, "A")]);
+  const { found } = list([at("fuel", 400, "B"), at("fuel", 200, "A")]);
   expect(found).toHaveLength(1);
   expect(found[0]).toMatchObject({ metres: 200, name: "A", count: 2 });
   expect(found[0]?.others).toHaveLength(1);
-  expect(found[0]?.others[0]?.lat).toBeCloseTo(north(500).lat, 6);
+  expect(found[0]?.others[0]?.lat).toBeCloseTo(north(400).lat, 6);
 });
 
 test.each(["railway", "motorway", "main_road"] as const)(
@@ -99,7 +99,7 @@ test("a point inside an area of the same kind is the same facility", () => {
   const mall: MapObject = { kind: "mall", shape: around(0.001) };
   expect(list([mall, at("mall", 50)], false).found[0]?.count).toBe(1);
   expect(list([mall, at("mall", 50)], true).found).toEqual([]);
-  expect(list([mall, at("mall", 500)], false).found[0]?.count).toBe(2);
+  expect(list([mall, at("mall", 400)], false).found[0]?.count).toBe(2);
 });
 
 test("names every kind that was not found", () => {
