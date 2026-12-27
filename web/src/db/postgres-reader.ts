@@ -1,6 +1,14 @@
 import type { Pool } from "pg";
 import type { Frequency } from "@/domain/types";
+import { parsePlaceQuery } from "@/domain/place-query";
 import type { MarketReader, SeriesView } from "@/read/market-reader";
+import {
+  MAX_HITS,
+  type Place,
+  type PlaceHit,
+  type PlaceHits,
+  type RegionLevel,
+} from "@/read/region";
 import { toSeriesView } from "@/read/series-view";
 import { DERIVED, type IndicatorKey } from "@/sources/catalogue";
 import {
@@ -13,7 +21,7 @@ type SeriesRow = {
   id: string;
   region_key: string;
   region_name: string;
-  region_level: string;
+  region_level: RegionLevel;
   frequency: Frequency;
   unit: string;
   decimals: number;
@@ -81,6 +89,49 @@ export class PostgresReader implements MarketReader {
       },
       this.now(),
     );
+  }
+
+  async getPlace(key: string): Promise<Place | null> {
+    const { rows } = await this.pool.query<Place>(
+      `select ${["municipality", "district", "state", "country"]
+        .map(
+          (level) =>
+            `json_build_object('key', ${level}.official_key, 'name', ${level}.name, 'level', ${level}.level) as ${level}`,
+        )
+        .join(", ")}
+       from market.region municipality
+       join market.region district on district.id = municipality.parent_id
+       join market.region state on state.id = district.parent_id
+       join market.region country on country.id = state.parent_id
+       where municipality.official_key = $1 and municipality.level = 'municipality'
+         and municipality.valid_to is null`,
+      [key],
+    );
+    return rows[0] ?? null;
+  }
+
+  async searchPlaces(input: string): Promise<PlaceHits> {
+    const query = parsePlaceQuery(input);
+    if (!query) return { hits: [], more: false };
+    const byPostalCode = "postalCode" in query;
+    const text = byPostalCode ? query.postalCode : query.words.join(" ");
+    // The words consist of a-z and 0-9 only, so they cannot contain wildcards.
+    const patterns = byPostalCode
+      ? []
+      : query.words.map((word) => `% ${word}%`);
+    const { rows } = await this.pool.query<PlaceHit>(
+      `select r.official_key as key, r.name, district.name as district, state.name as state
+       from market.region r
+       join market.region district on district.id = r.parent_id
+       join market.region state on state.id = district.parent_id
+       where r.level = 'municipality' and r.valid_to is null and case when $1 then exists (
+         select 1 from market.region_postal_code c where c.region_id = r.id and c.postal_code = $2
+       ) else ' ' || r.search_name like all($3::text[]) or state.search_name = $2 end
+       order by r.search_name = $2 desc, r.inhabitants desc nulls last, r.official_key
+       limit $4`,
+      [byPostalCode, text, patterns, MAX_HITS + 1],
+    );
+    return { hits: rows.slice(0, MAX_HITS), more: rows.length > MAX_HITS };
   }
 
   /**

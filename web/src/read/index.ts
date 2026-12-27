@@ -4,6 +4,7 @@ import { FixtureReader } from "./fixture-reader";
 import type { MarketReader } from "./market-reader";
 
 export type { MarketReader, SeriesView } from "./market-reader";
+export type { Place, PlaceHits, RegionView } from "./region";
 
 let pool: Pool | undefined;
 

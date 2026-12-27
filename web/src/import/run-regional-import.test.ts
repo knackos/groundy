@@ -8,49 +8,22 @@ import {
   test,
   vi,
 } from "vitest";
-import { STATE_NAMES } from "@/sources/register";
 import { startTestDatabase } from "../../test/postgres";
 import {
   editionZip,
+  loadPlaces,
   regionalBody,
-  registerZip,
-  fixtureBytes,
 } from "../../test/regional-fixtures";
 import { runImport } from "./run-import";
-import { REGION_URLS, runRegions } from "./run-regions";
 
 let db: Awaited<ReturnType<typeof startTestDatabase>>;
 let requested: string[];
 let answers: [RegExp, () => Response][];
 let now: string;
 
-const files: Record<string, () => Uint8Array> = {
-  [REGION_URLS.register]: () => registerZip(),
-  [REGION_URLS.districts]: () => fixtureBytes("regional/districts.xlsx"),
-  [REGION_URLS.streets]: () => fixtureBytes("regional/streets.csv"),
-};
-
 beforeAll(async () => {
   db = await startTestDatabase();
-  await runRegions({
-    pool: db.admin,
-    fetch: (input) =>
-      Promise.resolve(new Response(files[input as string]?.().slice() ?? null)),
-  });
-  // The shortened register has only some states, the recorded answers have all.
-  await db.admin.query(
-    `insert into market.region (official_key, level, name, nuts_code, valid_from)
-     select key, 'state', name, 'test' || key, '2025-12-31'
-     from unnest($1::text[], $2::text[]) as t (name, key)
-     where not exists (select 1 from market.region where official_key = key)`,
-    [Object.keys(STATE_NAMES), Object.values(STATE_NAMES)],
-  );
-  await db.admin.query(
-    `update market.region set nuts_code = v.code from (values
-       ('02','DE6'),('04','DE5'),('06','DE7'),('07','DEB'),('08','DE1'),('10','DEC'),
-       ('11','DE3'),('14','DED'),('15','DEE'),('16','DEG')) as v (key, code)
-     where official_key = v.key and nuts_code like 'test%'`,
-  );
+  await loadPlaces(db.admin);
 }, 180_000);
 afterAll(async () => {
   await db?.stop();

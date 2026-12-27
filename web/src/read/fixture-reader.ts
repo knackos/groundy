@@ -8,8 +8,15 @@ import {
   type SourcedIndicator,
   type SourceKey,
 } from "@/sources/catalogue";
+import {
+  findPlace,
+  findRegion,
+  recordedPoints,
+  searchFixturePlaces,
+} from "./fixture-places";
 import type { MarketReader, SeriesView } from "./market-reader";
-import { toSeriesView } from "./series-view";
+import type { Place, PlaceHits } from "./region";
+import { regionalDefinition, toSeriesView } from "./series-view";
 
 /** When the answers in test/fixtures were recorded. */
 export const RECORDED_AT = "2026-12-27T12:00:00.000Z";
@@ -98,7 +105,26 @@ export class FixtureReader implements MarketReader {
     if (process.env.FIXTURE_FAIL === indicator) {
       throw new Error(`${indicator} fails because of FIXTURE_FAIL`);
     }
-    if (regionKey !== "DE") return null;
+    const region = findRegion(regionKey);
+    if (!region) return null;
+    const regional = regionalDefinition(indicator, region.level);
+    if (regional) {
+      const points = recordedPoints(regional, regionKey);
+      if (points.length === 0) return null;
+      return toSeriesView(
+        {
+          indicator,
+          region,
+          frequency: regional.frequency,
+          ...INDICATORS[indicator],
+          points,
+          source: SOURCES[regional.source],
+          retrievedAt: RECORDED_AT,
+        },
+        this.now(),
+      );
+    }
+    if (region.level !== "country") return null;
     const sourced = CATALOGUE.find((d) => d.indicator === indicator);
     const derived = DERIVED.find((d) => d.indicator === indicator);
     const definition = sourced ?? derived;
@@ -107,7 +133,7 @@ export class FixtureReader implements MarketReader {
     return toSeriesView(
       {
         indicator,
-        region: { key: "DE", name: "Deutschland", level: "country" },
+        region,
         frequency: definition.frequency,
         ...INDICATORS[indicator],
         points: derived ? await this.calculate(derived) : await read(indicator),
@@ -116,6 +142,14 @@ export class FixtureReader implements MarketReader {
       },
       this.now(),
     );
+  }
+
+  getPlace(key: string): Promise<Place | null> {
+    return Promise.resolve(findPlace(key));
+  }
+
+  searchPlaces(query: string): Promise<PlaceHits> {
+    return Promise.resolve(searchFixturePlaces(query));
   }
 
   private async calculate({

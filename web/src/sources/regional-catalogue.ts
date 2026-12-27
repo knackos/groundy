@@ -17,6 +17,7 @@ export type RegionalDefinition = {
   indicator: RegionalIndicator;
   source: SourceKey;
   urls: string[];
+  levels: ("country" | "state" | "district" | "municipality")[];
   /** Which code the source uses for regions: the official key or the NUTS code. */
   regionCode: "official" | "nuts";
   frequency: Frequency;
@@ -26,6 +27,8 @@ export type RegionalDefinition = {
   /** Counted from the start of the latest period. */
   staleAfterDays: number;
   attribution: string;
+  /** Set where a break in the series would look like a trend. */
+  unclassified?: true;
   parse: (bodies: Uint8Array[]) => RegionPoints[];
   /** For files that appear late: where to get the latest values of one region by its name. */
   current?: {
@@ -52,7 +55,13 @@ function eurostat(
   select: Record<string, string>,
 ): Pick<
   RegionalDefinition,
-  "source" | "urls" | "regionCode" | "frequency" | "attribution" | "parse"
+  | "source"
+  | "urls"
+  | "levels"
+  | "regionCode"
+  | "frequency"
+  | "attribution"
+  | "parse"
 > {
   const regions =
     level === "districts"
@@ -65,6 +74,7 @@ function eurostat(
     urls: [
       `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/${dataset}?${filter}&${regions}&format=JSON`,
     ],
+    levels: level === "districts" ? ["district"] : ["country", "state"],
     regionCode: "nuts",
     frequency: "year",
     attribution: `Quelle: Eurostat, Datensatz ${dataset}`,
@@ -110,6 +120,8 @@ export const REGIONAL_CATALOGUE: RegionalDefinition[] = [
     staleAfterDays: 1_100,
     attribution:
       "Quelle: Statistisches Bundesamt (Destatis), Gemeindeverzeichnis; Summen: eigene Berechnung",
+    levels: ["country", "state", "district", "municipality"],
+    unclassified: true, // the census of 2022 is the basis from 2024 on
     parse: parseInhabitants,
   },
   {
@@ -118,6 +130,7 @@ export const REGIONAL_CATALOGUE: RegionalDefinition[] = [
     urls: [
       `${LABOUR}/zr-alo-bl/zr-alo-bl-dwolr-0-xlsx.xlsx?__blob=publicationFile`,
     ],
+    levels: ["country", "state"],
     parse: only(parseStateRates),
   },
   {
@@ -126,6 +139,7 @@ export const REGIONAL_CATALOGUE: RegionalDefinition[] = [
     urls: [
       `${LABOUR}/kreise-arbeitslosenquoten/arbeitslosenquoten-k-0-xlsx.xlsx?__blob=publicationFile`,
     ],
+    levels: ["district"],
     parse: only(parseDistrictRates),
     current: { url: currentRateUrl, parse: parseCurrentRate },
   },
@@ -167,6 +181,7 @@ export const REGIONAL_CATALOGUE: RegionalDefinition[] = [
     staleAfterDays: 950,
     attribution:
       "Quelle: Statistisches Bundesamt (Destatis), Tabelle 52411-0160, dl-de/by-2-0; Deutschland: Summe der Länder",
+    levels: ["country", "state"],
     parse: only(parseInsolvencies),
   },
 ];
