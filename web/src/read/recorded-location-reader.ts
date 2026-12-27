@@ -30,12 +30,12 @@ const SURROUNDINGS: [LatLon, string][] = [
   [{ lat: 52.5186, lon: 13.3762 }, "overpass-berlin"],
   [{ lat: 55, lon: 7 }, "overpass-north-sea"],
 ];
-/** Points with recorded climate and noise. */
+/** Points with recorded climate and noise. For the coast there is only the climate. */
 const ENVIRONMENT: [LatLon, string][] = [
   [{ lat: 48.1402, lon: 11.56 }, "munich"],
   [{ lat: 48.1578, lon: 11.5853 }, "leopoldstrasse"],
   [{ lat: 52.5186, lon: 13.3762 }, "berlin"],
-  [{ lat: 55, lon: 7 }, "north-sea"],
+  [{ lat: 54.18, lon: 12.08 }, "coast"],
 ];
 /** The answer for Berlin comes late, so that tests can do something in the meantime. */
 const LATE = { name: "overpass-berlin", ms: 1500 };

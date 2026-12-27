@@ -158,6 +158,23 @@ test("five tiles show sun, precipitation, wind and noise", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("on the coast a tile says that its value is missing or a neighbour's", async ({
+  page,
+}) => {
+  await open(page, "?lat=54.18000&lon=12.08000");
+  await expect(tile(page, "Sonne")).toContainText(
+    "Für diesen Punkt liegt kein Wert vor.",
+  );
+  await expect(tile(page, "Sonne")).toContainText(
+    "Durchschnitt in Deutschland: 1.145 kWh/m²",
+  );
+  await expect(tile(page, "Wind")).toContainText(
+    /Wert des nächsten Feldes, etwa 700\sm entfernt\./,
+  );
+  await expect(tile(page, "Niederschlag")).toContainText(/\d+\smm im Jahr/);
+  await expect(tile(page, "Niederschlag")).not.toContainText("Feldes");
+});
+
 test("a place that is not mapped does not look quiet", async ({ page }) => {
   await open(page, "?lat=48.14020&lon=11.56000");
   for (const name of ["Lärm Schiene", "Lärm Straße"]) {
