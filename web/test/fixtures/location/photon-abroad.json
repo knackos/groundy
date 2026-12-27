@@ -1,0 +1,22 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [8.2044747, 48.779063]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Paris",
+        "street": "Johannes-Krahn-Weg",
+        "postcode": "76532",
+        "city": "Baden-Baden",
+        "district": "Oos",
+        "state": "Baden-Württemberg",
+        "countrycode": "DE"
+      }
+    }
+  ]
+}

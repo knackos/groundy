@@ -1,0 +1,212 @@
+import { readFileSync } from "node:fs";
+import { expect, test } from "vitest";
+import { parsePhoton } from "@/sources/photon";
+import {
+  addressLabel,
+  judgeAddresses,
+  parseAddressQuery,
+  type Address,
+} from "./address-query";
+
+const recorded = (name: string) =>
+  parsePhoton(
+    readFileSync(
+      new URL(
+        `../../test/fixtures/location/photon-${name}.json`,
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+const address = (changes: Partial<Address> = {}): Address => ({
+  street: "Leopoldstraße",
+  houseNumber: "50",
+  postalCode: "80802",
+  town: "München",
+  district: "Schwabing",
+  state: "Bayern",
+  at: { lat: 48.1578, lon: 11.5853 },
+  ...changes,
+});
+const matches = (input: string, changes?: Partial<Address>) =>
+  judgeAddresses(input, [address(changes)])[0]?.matches;
+
+test.each([
+  [
+    "Leopoldstraße 50, 80802 München",
+    {
+      postalCode: "80802",
+      houseNumber: "50",
+      words: ["leopoldstrasse", "muenchen"],
+    },
+  ],
+  [
+    "Leopoldstr. 12 a München",
+    { houseNumber: "12a", words: ["leopoldstrasse", "muenchen"] },
+  ],
+  [
+    "Straße des 17. Juni 135 Berlin",
+    {
+      houseNumber: "135",
+      words: ["strasse", "des", "17", "juni", "berlin"],
+    },
+  ],
+  [
+    "Straße des 17. Juni Berlin",
+    { words: ["strasse", "des", "17", "juni", "berlin"] },
+  ],
+  ["Holstenstraße Kiel", { words: ["holstenstrasse", "kiel"] }],
+  ["Am Bach 55 – 57", { houseNumber: "55-57", words: ["am", "bach"] }],
+  ["Am Bach 12/1", { houseNumber: "12/1", words: ["am", "bach"] }],
+  [
+    "Am Bach 5, D-80802 München",
+    {
+      postalCode: "80802",
+      houseNumber: "5",
+      words: ["am", "bach", "muenchen"],
+    },
+  ],
+  ["%", null],
+  ["", null],
+])("%s", (input, expected) => {
+  expect(parseAddressQuery(input)).toEqual(expected);
+});
+
+test("looks at the first 120 characters only", () => {
+  expect(parseAddressQuery("a".repeat(10_000))?.words).toEqual([
+    "a".repeat(120),
+  ]);
+});
+
+test("one house with several entries is one hit", () => {
+  const hits = judgeAddresses(
+    "Leopoldstraße 50, 80802 München",
+    recorded("house"),
+  );
+  expect(hits).toHaveLength(1);
+  expect(hits[0]).toMatchObject({ precision: "house", matches: true });
+  expect(hits[0] && addressLabel(hits[0])).toBe(
+    "Leopoldstraße 50, 80802 München",
+  );
+});
+
+test("takes the entry closest to a known point", () => {
+  const near = { lat: 48.1579472, lon: 11.5851421 };
+  const [hit] = judgeAddresses(
+    "Leopoldstraße 50, 80802 München",
+    recorded("house"),
+    near,
+  );
+  expect(hit?.at).toEqual(near);
+});
+
+test("an unknown house number leads to the street and is named", () => {
+  const hits = judgeAddresses(
+    "Leopoldstraße 5000 München",
+    recorded("unknown-number"),
+  );
+  expect(hits.map(({ postalCode }) => postalCode)).toEqual([
+    "80807",
+    "80804",
+    "80802",
+  ]);
+  for (const hit of hits) {
+    expect(hit).toMatchObject({
+      precision: "street",
+      missingNumber: "5000",
+      matches: true,
+    });
+  }
+  expect(hits.map(addressLabel)).toContain("Leopoldstraße 5000, 80802 München");
+});
+
+test("a street that does not exist only has similar ones", () => {
+  const hits = judgeAddresses(
+    "Musterstraße 12, 24103 Kiel",
+    recorded("unknown-street"),
+  );
+  expect(hits.length).toBeGreaterThan(0);
+  expect(hits.filter((hit) => hit.matches)).toEqual([]);
+});
+
+test("the same address in several towns gives several hits", () => {
+  const hits = judgeAddresses(
+    "Hauptstraße 5 Neuenkirchen",
+    recorded("several-towns"),
+  ).filter((hit) => hit.matches);
+  expect(hits.map(({ postalCode }) => postalCode)).toEqual([
+    "29643",
+    "17498",
+    "49326",
+  ]);
+});
+
+test("a sight abroad matches nothing", () => {
+  const hits = judgeAddresses("Eiffelturm Paris", recorded("abroad"));
+  expect(hits.filter((hit) => hit.matches)).toEqual([]);
+});
+
+test("a date in the name of the street is not the number", () => {
+  const hits = judgeAddresses(
+    "Straße des 17. Juni 135 Berlin",
+    recorded("date-in-name"),
+  );
+  expect(hits).toHaveLength(1);
+  expect(hits[0]).toMatchObject({ matches: true, houseNumber: "135" });
+});
+
+test.each([
+  ["Leopold Straße 50 München", true],
+  ["Leopoldstr. 50", true],
+  ["München, Leopoldstraße 50", true],
+  ["Leopoldstraße 50, Schwabing, Bayern", true],
+  ["Leopoldstraße 50, 80802 München, Deutschland", true],
+  ["Leopoldstraße 50, 80331 München", false],
+  ["Leopoldstraße 50, Augsburg", false],
+  ["Leopold 50 München", false],
+  ["Leopoldstraße 51 München", false],
+  ["Leopoldstraße München", false],
+])("%s matches Leopoldstraße 50: %s", (input, expected) => {
+  expect(matches(input)).toBe(expected);
+});
+
+test.each([
+  ["55", "55-57", true],
+  ["57", "55-57", true],
+  ["55-57", "55-57", true],
+  ["56", "55-57", false],
+  ["12 A", "12a", true],
+  ["12", "12a", false],
+  ["1", "12/1", false],
+])("number %s is found as %s: %s", (entered, houseNumber, expected) => {
+  expect(matches(`Leopoldstraße ${entered} München`, { houseNumber })).toBe(
+    expected,
+  );
+});
+
+test("streets are left out once a house matches", () => {
+  const hits = judgeAddresses("Leopoldstraße 50 München", [
+    address({ houseNumber: undefined }),
+    address(),
+  ]);
+  expect(hits.map(({ precision }) => precision)).toEqual(["house"]);
+});
+
+test("matching hits come first, ten at most", () => {
+  const similar = Array.from({ length: 12 }, (_, index) =>
+    address({ street: `Weg ${index}` }),
+  );
+  const hits = judgeAddresses("Leopoldstraße 50 München", [
+    ...similar,
+    address(),
+  ]);
+  expect(hits).toHaveLength(10);
+  expect(hits[0]?.matches).toBe(true);
+});
+
+test("the label of a street without number or postcode", () => {
+  const [hit] = judgeAddresses("Leopoldstraße München", [
+    address({ houseNumber: undefined, postalCode: undefined }),
+  ]);
+  expect(hit && addressLabel(hit)).toBe("Leopoldstraße, München");
+});

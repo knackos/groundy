@@ -1,0 +1,180 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.1328231, 54.328271]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Winterspielplatz Kiel",
+        "street": "Wilhelminenstraße",
+        "housenumber": "12",
+        "postcode": "24103",
+        "city": "Kiel",
+        "district": "Damperhof",
+        "state": "Schleswig-Holstein",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.143578, 54.3143769]
+      },
+      "properties": {
+        "type": "house",
+        "street": "Kieler Straße",
+        "housenumber": "12",
+        "postcode": "24143",
+        "city": "Kiel",
+        "district": "Gaarden-Ost",
+        "state": "Schleswig-Holstein",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.1434828, 54.3142032]
+      },
+      "properties": {
+        "type": "house",
+        "street": "Kieler Straße",
+        "housenumber": "12a",
+        "postcode": "24143",
+        "city": "Kiel",
+        "district": "Gaarden-Ost",
+        "state": "Schleswig-Holstein",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.136767, 54.3567147]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Das Gemeinschaftshaus 12",
+        "street": "Reriker Straße",
+        "housenumber": "4",
+        "postcode": "24106",
+        "city": "Kiel",
+        "district": "Wik",
+        "state": "Schleswig-Holstein",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.1111971, 54.3027939]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Kieler Dampferstübchen",
+        "street": "Hamburger Chaussee",
+        "housenumber": "127",
+        "postcode": "24113",
+        "city": "Kiel",
+        "district": "Hassee",
+        "state": "Schleswig-Holstein",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.1393757, 54.3016608]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Classicpole Kiel",
+        "street": "Theodor-Heuss-Ring",
+        "housenumber": "124",
+        "postcode": "24143",
+        "city": "Kiel",
+        "state": "Schleswig-Holstein",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.0904103, 54.29421]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Baudienst Kiel",
+        "street": "Speckenbeker Weg",
+        "housenumber": "126",
+        "postcode": "24113",
+        "city": "Kiel",
+        "district": "Hassee",
+        "state": "Schleswig-Holstein",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.1589103, 54.3066726]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Vereinsheim Kleingartenverein Kiel-Ost",
+        "street": "Preetzer Straße",
+        "housenumber": "127",
+        "postcode": "24143",
+        "city": "Kiel",
+        "district": "Gaarden-Ost",
+        "state": "Schleswig-Holstein",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.1338457, 54.3372867]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Tee Kontor Kiel",
+        "street": "Holtenauer Straße",
+        "housenumber": "126",
+        "postcode": "24105",
+        "city": "Kiel",
+        "district": "Blücherplatz",
+        "state": "Schleswig-Holstein",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.0347576, 54.3167855]
+      },
+      "properties": {
+        "type": "house",
+        "street": "Kieler Weg",
+        "housenumber": "12",
+        "postcode": "24109",
+        "city": "Melsdorf",
+        "state": "Schleswig-Holstein",
+        "countrycode": "DE"
+      }
+    }
+  ]
+}

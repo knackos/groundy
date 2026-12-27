@@ -1,0 +1,175 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.3276087, 52.5108574]
+      },
+      "properties": {
+        "type": "house",
+        "name": "AStA TU-Berlin",
+        "street": "Straße des 17. Juni",
+        "housenumber": "135",
+        "postcode": "10623",
+        "city": "Berlin",
+        "district": "Charlottenburg",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.3269125, 52.5121831]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Amateurfunkgruppe der TU Berlin (AfuTUB)",
+        "street": "Straße des 17. Juni",
+        "housenumber": "135",
+        "postcode": "10623",
+        "city": "Berlin",
+        "district": "Charlottenburg",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.3262714, 52.5121417]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Die Bibliothek Wirtschaft und Management",
+        "street": "Straße des 17. Juni",
+        "housenumber": "135",
+        "postcode": "10623",
+        "city": "Berlin",
+        "district": "Charlottenburg",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.3253256, 52.5145587]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Villa Bell",
+        "street": "Straße des 17. Juni",
+        "housenumber": "135",
+        "postcode": "10623",
+        "city": "Berlin",
+        "district": "Charlottenburg",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.3270012, 52.512119]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Hauptgebäude",
+        "street": "Straße des 17. Juni",
+        "housenumber": "135",
+        "postcode": "10623",
+        "city": "Berlin",
+        "district": "Charlottenburg",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.325146, 52.5145212]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Gerhard Ertl Center",
+        "street": "Straße des 17. Juni",
+        "housenumber": "135",
+        "postcode": "10623",
+        "city": "Berlin",
+        "district": "Charlottenburg",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.3288292, 52.5109516]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Zwille",
+        "street": "Straße des 17. Juni",
+        "housenumber": "135",
+        "postcode": "10623",
+        "city": "Berlin",
+        "district": "Charlottenburg",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.326959, 52.5123414]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Hauptgebäude",
+        "street": "Straße des 17. Juni",
+        "housenumber": "135",
+        "postcode": "10623",
+        "city": "Berlin",
+        "district": "Charlottenburg",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.3246405, 52.5121509]
+      },
+      "properties": {
+        "type": "house",
+        "name": "bonding-studenteninitiative e.V.",
+        "street": "Straße des 17. Juni",
+        "housenumber": "135",
+        "postcode": "10623",
+        "city": "Berlin",
+        "district": "Charlottenburg",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.3294768, 52.5116634]
+      },
+      "properties": {
+        "type": "house",
+        "name": "Physikalische Chemie",
+        "street": "Straße des 17. Juni",
+        "housenumber": "135",
+        "postcode": "10623",
+        "city": "Berlin",
+        "district": "Charlottenburg",
+        "countrycode": "DE"
+      }
+    }
+  ]
+}
