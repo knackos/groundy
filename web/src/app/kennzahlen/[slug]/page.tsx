@@ -12,8 +12,6 @@ import type { SeriesView } from "@/read/market-reader";
 import { loadSeries } from "../../load-series";
 import { SLUGS } from "../slugs";
 
-export const dynamic = "force-dynamic";
-
 type Props = PageProps<"/kennzahlen/[slug]">;
 
 async function indicatorOf({ params }: Props): Promise<TileKey> {

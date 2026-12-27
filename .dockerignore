@@ -1,0 +1,20 @@
+# Only what the image needs. In particular never .env.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!db/migrations
+!nextjs-guardrails/package.json
+!nextjs-guardrails/configs
+!web
+web/node_modules
+web/.next
+web/.env*
+web/test
+web/e2e
+web/test-results
+web/playwright-report
+web/playwright.config.ts
+web/vitest.config.mts
+web/**/*.test.ts
+web/*.tsbuildinfo

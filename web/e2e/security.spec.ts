@@ -1,0 +1,61 @@
+import { expect, test } from "@playwright/test";
+
+test("answers carry the security headers", async ({ request }) => {
+  const first = (await request.get("/")).headers();
+  const policy = first["content-security-policy"] ?? "";
+  for (const directive of [
+    "default-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "style-src 'self' 'unsafe-inline'",
+  ]) {
+    expect(policy).toContain(directive);
+  }
+  const scripts = /script-src ([^;]*)/.exec(policy)?.[1] ?? "";
+  expect(scripts).toMatch(/'nonce-[\w+/=-]{20,}'/);
+  expect(scripts).not.toContain("unsafe");
+
+  expect(first["x-content-type-options"]).toBe("nosniff");
+  expect(first["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  for (const feature of ["camera", "microphone", "geolocation"]) {
+    expect(first["permissions-policy"]).toContain(`${feature}=()`);
+  }
+  expect(first).not.toHaveProperty("x-powered-by");
+
+  const second = (await request.get("/")).headers();
+  expect(second["content-security-policy"]).not.toBe(policy);
+});
+
+for (const path of ["/", "/kennzahlen/bauzins", "/kennzahlen/x", "/x/y"]) {
+  test(`${path} respects the policy and loads nothing from elsewhere`, async ({
+    page,
+    baseURL,
+  }) => {
+    const problems: string[] = [];
+    page.on("console", (message) => {
+      if (/content security policy/i.test(message.text())) {
+        problems.push(message.text());
+      }
+    });
+    page.on("pageerror", (error) => problems.push(error.message));
+    page.on("request", (request) => {
+      const { protocol, origin } = new URL(request.url());
+      if (protocol !== "data:" && origin !== baseURL) {
+        problems.push(request.url());
+      }
+    });
+    await page.goto(path);
+    if (path === "/" || path.endsWith("bauzins")) {
+      const chart = page.locator(".chart-canvas").first();
+      await expect(chart.locator("svg")).toBeVisible();
+      await chart.hover(); // the tooltip uses inline styles
+      await expect(chart).toContainText(/, .* \d{4}: /);
+    } else {
+      await expect(page.getByText("Seite nicht gefunden")).toBeVisible();
+    }
+    await page.waitForLoadState("networkidle");
+    expect(problems).toEqual([]);
+  });
+}

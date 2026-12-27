@@ -18,5 +18,38 @@ services:
       timeout: 3s
       retries: 30
 
+  web:
+    image: groundy
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    environment:
+      DATABASE_READ_URL: postgres://groundy_read:${GROUNDY_READ_PASSWORD}@db:5432/groundy
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # A static file, so that a database problem does not count as a broken web app.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/favicon.ico').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Run on demand: docker compose run --rm migrate, docker compose run --rm import
+  migrate: &cli
+    image: groundy
+    profiles: ["cli"]
+    environment:
+      DATABASE_URL: postgres://groundy:${POSTGRES_PASSWORD}@db:5432/groundy
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["node", "--import", "tsx", "src/import/cli.ts", "migrate"]
+  import:
+    <<: *cli
+    command: ["node", "--import", "tsx", "src/import/cli.ts", "import"]
+
 volumes:
   db-data:

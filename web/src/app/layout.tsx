@@ -4,6 +4,10 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import "./globals.css";
 
+// Every page is rendered per request: the build needs no database, and scripts get the nonce
+// of the Content Security Policy. This includes the page for unknown addresses.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
   return { title: t("title"), description: t("description") };

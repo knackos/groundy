@@ -16,9 +16,6 @@ import type { SeriesView } from "@/read/market-reader";
 import { SLUGS } from "./kennzahlen/slugs";
 import { loadSeries } from "./load-series";
 
-// Rendered for each request, so that the build needs no database.
-export const dynamic = "force-dynamic";
-
 export default function Home() {
   const t = useTranslations();
   return (
