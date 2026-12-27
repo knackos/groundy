@@ -26,8 +26,8 @@ function imports(...folders: string[]): { file: string; target: string }[] {
     });
 }
 
-test("pages and components do not touch the database or the import", () => {
-  const forbidden = /^(db|import|pg)(\/|$)/;
+test("pages and components do not touch the database, the import or outside services", () => {
+  const forbidden = /^(db|import|location|pg)(\/|$)/;
   expect(
     imports("app", "components").filter(({ target }) => forbidden.test(target)),
   ).toEqual([]);
@@ -36,8 +36,8 @@ test("pages and components do not touch the database or the import", () => {
 test("everything behind the user interface works without Next.js and React", () => {
   const forbidden = /^(next|next-intl|react|react-dom)(\/|$)/;
   expect(
-    imports("domain", "sources", "import", "db").filter(({ target }) =>
-      forbidden.test(target),
+    imports("domain", "sources", "import", "db", "location").filter(
+      ({ target }) => forbidden.test(target),
     ),
   ).toEqual([]);
 });
