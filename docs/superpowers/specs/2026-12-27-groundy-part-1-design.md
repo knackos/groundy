@@ -240,6 +240,6 @@ Chart library (must support two axes and custom lines), database access, transla
 - **Scenarios are removed [Decided].** The client had the scenario calculator taken out of 1a entirely. The sections marked [Removed] stay as a record.
 - **Language [Decided]:** everything technical is in English. Only the first language of the user interface is German.
 - **One range for everything [Decided].** 1 month, 6 months, 1, 2, 5, 10 years or all, chosen once for all charts and tiles and kept in the browser. The default is 10 years. Quarterly series always show at least their last two values. The classification still refers to the last 10 years.
-- **Purchase timing in plain words [Decided].** The summary compares the latest quarter with the average since 2005 instead of giving a share of quarters. The method is behind "Wie wird das berechnet?".
+- **Purchase timing in plain words [Decided].** The summary compares the latest quarter with the average since 2005 instead of giving a share of quarters. The method is behind "Wie wird das berechnet?". The cheap phases are the lowest fifth of the quarters within the chosen range, at least one.
 - **Comparison chart [Decided].** The price and rate chart can show any of the six tile indicators. Prices and mortgage rate are the default.
-- **Light and dark [Decided].** Visitors can choose; the default follows the device. The choice is kept in the cookie `groundy_theme`, so that the server sends the right colours at once.
+- **Light and dark [Decided].** Visitors choose light or dark; until then the page follows the device. The choice is kept in the cookie `groundy_theme`, so that the server sends the right colours at once.

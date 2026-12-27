@@ -100,3 +100,10 @@ test("cheapPeriods returns the lowest fifth, rounded down", () => {
   expect(cheapPeriods(index)).toEqual(new Set(["2020-07-01", "2021-04-01"]));
   expect(cheapPeriods([])).toEqual(new Set());
 });
+
+test("cheapPeriods marks at least one period, so that short ranges have one too", () => {
+  expect([...cheapPeriods(series("2026-01-01", 3, [105, 107]))]).toEqual([
+    "2026-01-01",
+  ]);
+  expect(cheapPeriods([]).size).toBe(0);
+});

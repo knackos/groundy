@@ -10,9 +10,7 @@ export function useDarkMode(): boolean {
 
 function isDark(): boolean {
   const theme = parseTheme(document.documentElement.dataset.theme);
-  return theme === "system"
-    ? window.matchMedia(DARK_QUERY).matches
-    : theme === "dark";
+  return theme ? theme === "dark" : window.matchMedia(DARK_QUERY).matches;
 }
 
 function subscribe(onChange: () => void) {

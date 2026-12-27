@@ -51,12 +51,12 @@ export function buildAffordabilityIndex(input: {
   return raw.map((point) => ({ ...point, value: (point.value / mean) * 100 }));
 }
 
-/** Periods in the lowest fifth of the index. */
+/** Periods in the lowest fifth of the given part of the index, at least one. */
 export function cheapPeriods(index: Point[]): Set<string> {
   return new Set(
     index
       .toSorted((a, b) => a.value - b.value)
-      .slice(0, Math.floor(index.length * CHEAP_SHARE))
+      .slice(0, Math.max(1, Math.floor(index.length * CHEAP_SHARE)))
       .map((point) => point.period),
   );
 }

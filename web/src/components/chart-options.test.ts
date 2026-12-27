@@ -237,8 +237,20 @@ test("neighbouring highlighted quarters become one band", () => {
     highlighted: new Set(["2015-01-01", "2015-04-01", "2016-10-01"]),
   });
   expect(drawnSeries(options)[0]?.markArea?.data).toEqual([
-    [{ xAxis: "2015-01-01" }, { xAxis: "2015-07-01" }],
-    [{ xAxis: "2016-10-01" }, { xAxis: "2017-01-01" }],
+    [{ xAxis: "2014-11-16" }, { xAxis: "2015-05-16" }],
+    [{ xAxis: "2016-08-16" }, { xAxis: "2016-11-16" }],
+  ]);
+});
+
+test("a band around the first or last value ends with the chart", () => {
+  const options = buildChartOptions({
+    series: [left(quarters)],
+    range: "1m",
+    trend: "off",
+    highlighted: new Set(["2026-04-01"]),
+  });
+  expect(drawnSeries(options)[0]?.markArea?.data).toEqual([
+    [{ xAxis: "2026-02-15" }, { xAxis: "2026-04-01" }],
   ]);
 });
 

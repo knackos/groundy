@@ -3,6 +3,7 @@
 import type { EChartsType } from "echarts/core";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { cheapPeriods } from "@/domain/affordability";
 import type { Point } from "@/domain/types";
 import {
   buildChartOptions,
@@ -28,12 +29,13 @@ type DrawnPeriods = { from?: string; to?: string };
 export function SeriesChart({
   name,
   series,
-  highlighted,
+  highlightCheap = false,
   baseline,
 }: {
   name: string;
   series: (ChartSeries & TableSeries)[];
-  highlighted?: string[];
+  /** Marks the lowest values of the first series within the chosen range. */
+  highlightCheap?: boolean;
   baseline?: Baseline;
 }) {
   const t = useTranslations("chart");
@@ -46,10 +48,6 @@ export function SeriesChart({
   const container = useRef<HTMLDivElement>(null);
   const dark = useDarkMode();
 
-  const marked = useMemo(
-    () => highlighted && new Set(highlighted),
-    [highlighted],
-  );
   const visible = useMemo(
     () =>
       visiblePoints(
@@ -59,6 +57,10 @@ export function SeriesChart({
     [series, range],
   );
   const drawable = useMemo(() => visible[0] ?? [], [visible]);
+  const marked = useMemo(
+    () => (highlightCheap ? cheapPeriods(drawable) : undefined),
+    [highlightCheap, drawable],
+  );
   const main = series[0];
   // Looked up each time, because range and first series can change from outside.
   const drawing = useMemo((): Drawing => {

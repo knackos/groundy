@@ -338,19 +338,25 @@ function monthsBetweenPoints(points: Point[]): number {
   return gaps.length === 0 ? 12 : Math.min(...gaps);
 }
 
-/** Start and end of each run of neighbouring highlighted periods. */
+/** Start and end of each run of neighbouring highlighted periods, halfway to the next value. */
 function bands(
   points: Point[],
   highlighted: Set<string>,
 ): [{ xAxis: string }, { xAxis: string }][] {
-  const step = monthsBetweenPoints(points);
   const result: [{ xAxis: string }, { xAxis: string }][] = [];
-  for (const { period } of points) {
-    if (!highlighted.has(period)) continue;
-    const end = { xAxis: addMonths(period, step) };
+  points.forEach(({ period }, i) => {
+    if (!highlighted.has(period)) return;
+    const start = { xAxis: halfway(points[i - 1]?.period ?? period, period) };
+    const end = { xAxis: halfway(period, points[i + 1]?.period ?? period) };
     const previous = result.at(-1);
-    if (previous?.[1].xAxis === period) previous[1] = end;
-    else result.push([{ xAxis: period }, end]);
-  }
+    if (previous?.[1].xAxis === start.xAxis) previous[1] = end;
+    else result.push([start, end]);
+  });
   return result;
+}
+
+function halfway(from: string, to: string): string {
+  return new Date((Date.parse(from) + Date.parse(to)) / 2)
+    .toISOString()
+    .slice(0, 10);
 }

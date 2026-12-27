@@ -24,10 +24,10 @@
     "summary": "Im {quarter} war die Monatsrate für eine Immobilie, gemessen am Einkommen, {direction, select, higher {{percent} % höher als} lower {{percent} % niedriger als} other {so hoch wie}} im Durchschnitt seit {year}.",
     "high": "Kurve hoch: Kaufen ist schwerer bezahlbar.",
     "low": "Kurve niedrig: Kaufen ist leichter bezahlbar.",
-    "highlight": "Grün: die günstigsten 20 % der Zeit seit {year}.",
+    "highlight": "Grün: die günstigsten Quartale im gewählten Zeitraum.",
     "average": "Durchschnitt seit {year} (= 100)",
     "method": "Wie wird das berechnet?",
-    "note": "Aus Immobilienpreisen, Bauzinsen und dem Einkommen je Einwohner in Deutschland. Angenommen ist ein Kredit über den ganzen Kaufpreis mit 30 Jahren Laufzeit, ohne Eigenkapital und Nebenkosten. Der Durchschnitt seit {year} entspricht 100."
+    "note": "Aus Immobilienpreisen, Bauzinsen und dem Einkommen je Einwohner in Deutschland. Angenommen ist ein Kredit über den ganzen Kaufpreis mit 30 Jahren Laufzeit, ohne Eigenkapital und Nebenkosten. Der Durchschnitt seit {year} entspricht 100. Grün ist das günstigste Fünftel der Quartale im gewählten Zeitraum, mindestens aber eines."
   },
   "comparison": {
     "title": "Preise und Zinsen im Vergleich",
@@ -51,7 +51,6 @@
   },
   "theme": {
     "legend": "Farben",
-    "system": "Wie Gerät",
     "light": "Hell",
     "dark": "Dunkel"
   },

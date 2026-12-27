@@ -25,7 +25,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <NextIntlClientProvider>
           <header className="site-header">
             <Link href="/">{t("app.title")}</Link>
-            <ThemeSwitch initial={theme} />
+            <ThemeSwitch />
           </header>
           {children}
           <footer className="site-footer">{t("disclaimer")}</footer>

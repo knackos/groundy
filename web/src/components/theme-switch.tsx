@@ -1,24 +1,21 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { Choice } from "./choice";
 import { THEME_COOKIE, THEMES, type Theme } from "./theme";
+import { useDarkMode } from "./use-dark-mode";
 
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
 
-export function ThemeSwitch({ initial }: { initial: Theme }) {
+export function ThemeSwitch() {
   const t = useTranslations("theme");
-  const [theme, setTheme] = useState(initial);
+  const dark = useDarkMode();
   return (
     <Choice
       legend={t("legend")}
       options={THEMES.map((value) => [value, t(value)])}
-      value={theme}
-      onChange={(value) => {
-        setTheme(value);
-        apply(value);
-      }}
+      value={dark ? "dark" : "light"}
+      onChange={apply}
     />
   );
 }

@@ -1,5 +1,4 @@
 import { useTranslations } from "next-intl";
-import { cheapPeriods } from "@/domain/affordability";
 import type { SeriesView } from "@/read/market-reader";
 import { chartFields } from "./chart-fields";
 import { useSeriesFormat } from "./format";
@@ -36,13 +35,13 @@ export function AffordabilityPanel({ series }: { series: SeriesView }) {
         <li>{t("low")}</li>
         <li>
           <span className="highlight-sample" />
-          {t("highlight", { year })}
+          {t("highlight")}
         </li>
       </ul>
       <SeriesChart
         name={t("title")}
         series={[{ ...chartFields(series), label, axis: "left" }]}
-        highlighted={[...cheapPeriods(series.points)]}
+        highlightCheap
         baseline={{ value: AVERAGE, label: t("average", { year }) }}
       />
       <details>

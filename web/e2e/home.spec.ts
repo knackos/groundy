@@ -82,7 +82,9 @@ test("explains the curve in short sentences, the method on request", async ({
 }) => {
   const section = affordability(page);
   await expect(section.getByText(/^Kurve hoch: /)).toBeVisible();
-  await expect(section.getByText(/^Grün: die günstigsten 20 %/)).toBeVisible();
+  await expect(
+    section.getByText(/^Grün: .* im gewählten Zeitraum/),
+  ).toBeVisible();
   const method = section.getByText(/ohne Eigenkapital und Nebenkosten/);
   await expect(method).toBeHidden();
   await section.getByText("Wie wird das berechnet?").click();
@@ -147,6 +149,27 @@ test("compares prices and mortgage rate first, others on request", async ({
   await expect(
     section.getByText("Bitte mindestens eine Kennzahl auswählen."),
   ).toBeVisible();
+});
+
+test("marks the cheapest quarters of the chosen range", async ({ page }) => {
+  const section = affordability(page);
+  const cheap = section.getByRole("row", { name: /günstige Phase/ });
+  await section.getByText("Als Tabelle anzeigen").click();
+  for (const [option, count] of [
+    ["Alles", 17],
+    ["5 Jahre", 4],
+    ["6 Monate", 1],
+  ] as const) {
+    await range(page).getByLabel(option).check();
+    await expect(cheap).toHaveCount(count);
+  }
+});
+
+test("starts in the colours of the device", async ({ page }) => {
+  await expect(page.getByLabel("Hell")).toBeChecked();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.getByLabel("Dunkel")).toBeChecked();
+  await expect(page.getByLabel("Wie Gerät")).toHaveCount(0);
 });
 
 test("switches between light and dark and sends the choice with the page", async ({
