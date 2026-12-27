@@ -1,6 +1,23 @@
 import type { AddressHit } from "@/domain/address-query";
 import type { Facilities } from "@/domain/facilities";
 import type { LatLon } from "@/domain/geo";
+import type { Noise, NoiseKind } from "@/domain/noise";
+
+/** The mean of the years `from` to `to`: sun in kWh/m² and precipitation in mm per year, wind in m/s. */
+export type ClimateValue = {
+  /** `null` if the source has no value at the point or close to it. */
+  value: number | null;
+  /** Of all cells in Germany. */
+  average: number;
+  from: number;
+  to: number;
+  /** Set if the value is that of a neighbouring cell. */
+  metresAway?: number;
+};
+/** A missing key: not loaded. */
+export type Climate = Partial<
+  Record<"sun" | "precipitation" | "wind", ClimateValue>
+>;
 
 /**
  * The only way for the user interface to get data about a point. Every method can fail on its own.
@@ -16,4 +33,7 @@ export interface LocationReader {
     point: LatLon,
     options: { exact: boolean },
   ): Promise<Facilities>;
+  getClimate(point: LatLon): Promise<Climate>;
+  /** A failure of the source does not reject: day and night each say whether they are available. */
+  getNoise(point: LatLon, kind: NoiseKind): Promise<Noise>;
 }

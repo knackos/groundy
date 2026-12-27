@@ -17,6 +17,7 @@ export function createRequester({
   fetch,
   timeoutMs,
   retryDelayMs = 500,
+  retryLate = true,
   perSecond,
   perDay,
   maxWaiting,
@@ -26,6 +27,8 @@ export function createRequester({
   fetch: typeof globalThis.fetch;
   timeoutMs: number;
   retryDelayMs?: number;
+  /** Whether to ask again after the time limit, which doubles the wait. */
+  retryLate?: boolean;
   perSecond: number;
   perDay: number;
   /** Requests above this number are turned away at once. */
@@ -86,8 +89,11 @@ export function createRequester({
         ? { error: fail("the answer is too large"), retry: false }
         : { text };
     } catch {
-      const late = controller.signal.aborted ? " in time" : "";
-      return { error: fail(`no answer${late}`), retry: true };
+      const late = controller.signal.aborted;
+      return {
+        error: fail(`no answer${late ? " in time" : ""}`),
+        retry: !late || retryLate,
+      };
     } finally {
       clearTimeout(timer);
       // Drops the rest of an answer that was not read to its end.

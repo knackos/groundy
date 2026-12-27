@@ -1,0 +1,28 @@
+{
+  "munich": {
+    "sun": { "value": 1256, "average": 1145, "from": 2016, "to": 2025 },
+    "precipitation": { "value": 960, "average": 759, "from": 2016, "to": 2025 },
+    "wind": { "value": 2.55, "average": 3.36, "from": 2016, "to": 2025 }
+  },
+  "leopoldstrasse": {
+    "sun": { "value": 1256, "average": 1145, "from": 2016, "to": 2025 },
+    "precipitation": { "value": 940, "average": 759, "from": 2016, "to": 2025 },
+    "wind": { "value": 2.5, "average": 3.36, "from": 2016, "to": 2025 }
+  },
+  "berlin": {
+    "sun": { "value": 1131, "average": 1145, "from": 2016, "to": 2025 },
+    "precipitation": { "value": 543, "average": 759, "from": 2016, "to": 2025 },
+    "wind": { "value": 2.97, "average": 3.36, "from": 2016, "to": 2025 }
+  },
+  "coast": {
+    "sun": { "value": null, "average": 1145, "from": 2016, "to": 2025 },
+    "precipitation": { "value": 640, "average": 759, "from": 2016, "to": 2025 },
+    "wind": {
+      "value": 4.5,
+      "average": 3.36,
+      "from": 2016,
+      "to": 2025,
+      "metresAway": 700
+    }
+  }
+}

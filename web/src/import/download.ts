@@ -7,6 +7,13 @@ export type DownloadDependencies = {
   timeoutMs?: number;
 };
 
+export class HttpError extends Error {
+  override name = "HttpError";
+  constructor(readonly status: number) {
+    super(`HTTP status ${status}`);
+  }
+}
+
 /** Fetches a file, with a time limit and up to three attempts for problems that can pass. */
 export async function download(
   url: string,
@@ -34,7 +41,7 @@ async function attemptDownload(
       return { body: new Uint8Array(await response.arrayBuffer()) };
     }
     return {
-      error: new Error(`HTTP status ${response.status}`),
+      error: new HttpError(response.status),
       retry: response.status === 429 || response.status >= 500,
     };
   } catch (error) {

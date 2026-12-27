@@ -1,6 +1,6 @@
 # Groundy
 
-Groundy brings together data for people who want to buy property in Germany. The first release shows how hard a typical mortgage instalment is to bear compared with the past, along with mortgage rates, house prices, inflation and other indicators over time. Any German municipality can be found by name or postcode and shows its figures next to those of its district, federal state and Germany. An address leads to a map with everything disruptive within 500 m, such as railways, main roads and petrol stations, and its distance.
+Groundy brings together data for people who want to buy property in Germany. The first release shows how hard a typical mortgage instalment is to bear compared with the past, along with mortgage rates, house prices, inflation and other indicators over time. Any German municipality can be found by name or postcode and shows its figures next to those of its district, federal state and Germany. An address leads to a map with everything disruptive within 500 m, such as railways, main roads and petrol stations, and its distance, along with sun, precipitation, wind and the official noise levels there.
 
 Groundy is not investment or purchase advice.
 
@@ -28,6 +28,7 @@ docker compose up --build -d --wait
 docker compose run --rm migrate
 docker compose run --rm regions   # places and postcodes, must come before the import
 docker compose run --rm import
+docker compose run --rm climate   # sun, precipitation and wind; loads 23 GB the first time
 ```
 
 The page is then available at <http://127.0.0.1:3000>.
@@ -40,6 +41,7 @@ cd web
 pnpm db:migrate
 pnpm market:regions
 pnpm market:import
+pnpm market:climate   # loads 23 GB the first time
 pnpm dev
 ```
 
@@ -65,17 +67,30 @@ The passwords take effect when the database starts for the first time. If you ch
 - The numbers of inhabitants come as one file per year. When Destatis publishes a new edition, add its year to `EDITIONS` in `web/src/sources/regional-catalogue.ts`.
 - Regions that a source knows but the register does not are left out and named in the log.
 
+## Climate
+
+`pnpm market:climate` loads sun, precipitation and wind of the last ten complete years from the German weather service (DWD) and stores their mean for cells of 1 km. Run it **once a year at the end of January**, when the data of the year before is complete. Without it, everything else works and the three tiles say that there is no data.
+
+- The first run takes about a quarter of an hour, because wind is only published for every hour: 200 MB for each month. Later runs load only the new year, about 2.5 GB. Only the yearly means are kept.
+- Every finished year is stored at once. After an interruption, start the command again.
+- The new mean appears only when all ten years are there for all three. Until then the old one stays visible.
+- The wind grid ends just before the coast in places. The page then uses the closest cell within 1.5 km and says so.
+
 ## Addresses and surroundings
 
-Addresses, facilities and the map are fetched when a visitor asks for them. Nothing about an address is stored: results stay in memory for ten minutes, and the log names only the source and the reason of a failure.
+Addresses, facilities, noise and the map are fetched when a visitor asks for them. Nothing about an address is stored: results stay in memory for ten minutes, and the log names only the source and the reason of a failure.
 
 | Data | Service | Setting in `.env` |
 |---|---|---|
 | Address search | [Photon](https://photon.komoot.io/) | `ADDRESS_SEARCH_URL` |
 | Facilities and the town of a point | [Overpass API](https://overpass-api.de/) | `OVERPASS_URL` |
+| Noise | [Umweltbundesamt](https://www.umweltbundesamt.de/themen/laerm/umgebungslaermrichtlinie/laermkarten) (UBA) | `NOISE_URL` |
 | Map | [basemap.de](https://basemap.de/), loaded by the browser | – |
 
 - Photon and Overpass are public servers that many projects share, without any guarantee. The app keeps to one request per second for each and to 5,000 (Photon) and 2,000 (Overpass) per day. **Replace both with a paid or own server before opening the app to a larger audience.** If the app runs in several instances, each one counts for itself.
+- The noise service can take 20 seconds for an answer. The app asks at most twice per second and 8,000 times per day; a page needs eight requests, and up to eight more if the map has no value at the exact point. It gives up on a request after 25 seconds, and the tile then says that the value is not available.
+- **Before publishing the app, have the UBA confirm the licence of the noise maps.** The service states none. For geodata of federal authorities the regulation GeoNutzV usually allows free use with attribution.
+- The outside services see the address or the point, but not the visitor, because Groundy's server asks them.
 - Another kind of address service needs its own adapter in place of `web/src/sources/photon.ts`.
 - The map is the only thing a browser loads from elsewhere. Its server, `sgx.geodatenzentrum.de`, sees the visitor's IP address and the area shown. The page says so, and a privacy policy has to as well.
 
@@ -115,5 +130,7 @@ Pages and components only know the `MarketReader` interface. Calculations, sourc
 European Central Bank, Deutsche Bundesbank, the Federal Statistical Office (Destatis, directly and through the Bundesbank), Eurostat and the statistics of the Federal Employment Agency (Bundesagentur für Arbeit). Their terms require naming the source, which is shown next to every value. Our own calculations are marked as such.
 
 Postcodes come from [OpenPLZ](https://www.openplzapi.org/), which takes them from OpenStreetMap: © OpenStreetMap contributors, available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). Anyone who passes on the postcode table must keep this licence.
+
+Sun, precipitation and wind come from the [Deutscher Wetterdienst](https://www.dwd.de/): the yearly grids under CC BY 4.0, the hourly wind (HOSTRADA) under the GeoNutzV. The means are our own calculation. Noise levels come from the Umweltbundesamt.
 
 Addresses and facilities come from OpenStreetMap as well, under the same licence. The map is basemap.de: © GeoBasis-DE / [BKG](https://www.bkg.bund.de), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

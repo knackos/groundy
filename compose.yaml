@@ -27,6 +27,7 @@ services:
       DATABASE_READ_URL: postgres://groundy_read:${GROUNDY_READ_PASSWORD}@db:5432/groundy
       ADDRESS_SEARCH_URL: ${ADDRESS_SEARCH_URL:-}
       OVERPASS_URL: ${OVERPASS_URL:-}
+      NOISE_URL: ${NOISE_URL:-}
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
@@ -34,12 +35,18 @@ services:
         condition: service_healthy
     healthcheck:
       # A static file, so that a database problem does not count as a broken web app.
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/favicon.ico').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/favicon.ico').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
       interval: 5s
       timeout: 5s
       retries: 12
 
-  # Run on demand: docker compose run --rm migrate (or regions, import)
+  # Run on demand: docker compose run --rm migrate (or regions, climate, import)
   migrate: &cli
     image: groundy
     profiles: ["cli"]
@@ -52,6 +59,9 @@ services:
   regions:
     <<: *cli
     command: ["node", "--import", "tsx", "src/import/cli.ts", "regions"]
+  climate:
+    <<: *cli
+    command: ["node", "--import", "tsx", "src/import/cli.ts", "climate"]
   import:
     <<: *cli
     command: ["node", "--import", "tsx", "src/import/cli.ts", "import"]

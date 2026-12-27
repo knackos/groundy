@@ -1,0 +1,230 @@
+{
+  "4110": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 20
+      }
+    ],
+    "features": [
+      {
+        "attributes": {
+          "category": "Lden6064"
+        }
+      }
+    ]
+  },
+  "4120": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 20
+      }
+    ],
+    "features": [
+      {
+        "attributes": {
+          "category": "Lnight5054"
+        }
+      }
+    ]
+  },
+  "4210": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 50
+      }
+    ],
+    "features": [
+      {
+        "attributes": {
+          "category": "Lden6064"
+        }
+      }
+    ]
+  },
+  "4220": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 50
+      }
+    ],
+    "features": [
+      {
+        "attributes": {
+          "category": "Lnight5054"
+        }
+      }
+    ]
+  },
+  "5110": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 20
+      }
+    ],
+    "features": []
+  },
+  "5120": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 20
+      }
+    ],
+    "features": []
+  },
+  "5210": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 20
+      }
+    ],
+    "features": []
+  },
+  "5220": {
+    "displayFieldName": "category",
+    "fieldAliases": {
+      "category": "category"
+    },
+    "fields": [
+      {
+        "name": "category",
+        "type": "esriFieldTypeString",
+        "alias": "category",
+        "length": 20
+      }
+    ],
+    "features": [
+      {
+        "attributes": {
+          "category": "Lnight6064"
+        }
+      }
+    ]
+  },
+  "within10": {
+    "5110": {
+      "displayFieldName": "category",
+      "fieldAliases": {
+        "category": "category"
+      },
+      "fields": [
+        {
+          "name": "category",
+          "type": "esriFieldTypeString",
+          "alias": "category",
+          "length": 20
+        }
+      ],
+      "features": []
+    },
+    "5120": {
+      "displayFieldName": "category",
+      "fieldAliases": {
+        "category": "category"
+      },
+      "fields": [
+        {
+          "name": "category",
+          "type": "esriFieldTypeString",
+          "alias": "category",
+          "length": 20
+        }
+      ],
+      "features": []
+    },
+    "5210": {
+      "displayFieldName": "category",
+      "fieldAliases": {
+        "category": "category"
+      },
+      "fields": [
+        {
+          "name": "category",
+          "type": "esriFieldTypeString",
+          "alias": "category",
+          "length": 20
+        }
+      ],
+      "features": []
+    },
+    "5220": {
+      "displayFieldName": "category",
+      "fieldAliases": {
+        "category": "category"
+      },
+      "fields": [
+        {
+          "name": "category",
+          "type": "esriFieldTypeString",
+          "alias": "category",
+          "length": 20
+        }
+      ],
+      "features": [
+        {
+          "attributes": {
+            "category": "Lnight5054"
+          }
+        },
+        {
+          "attributes": {
+            "category": "Lnight6064"
+          }
+        },
+        {
+          "attributes": {
+            "category": "Lnight6569"
+          }
+        }
+      ]
+    }
+  }
+}

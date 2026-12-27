@@ -2,7 +2,8 @@ import { cache } from "react";
 import { addressLabel } from "@/domain/address-query";
 import type { Facilities } from "@/domain/facilities";
 import { nearestPoint, type LatLon } from "@/domain/geo";
-import { getLocationReader } from "@/read";
+import type { Noise, NoiseKind } from "@/domain/noise";
+import { getLocationReader, type Climate } from "@/read";
 import { logFailure } from "./log-failure";
 
 export type Precision = "house" | "street" | "map" | "unknown";
@@ -86,3 +87,54 @@ export const loadFacilities = cache(async function loadFacilities(
     return undefined;
   }
 });
+
+/** Empty if the source is not available. */
+export const loadClimate = cache(async function loadClimate(
+  at: LatLon,
+): Promise<Climate> {
+  try {
+    return await getLocationReader().getClimate(at);
+  } catch (error) {
+    logFailure("could not read the climate at a point", error);
+    return {};
+  }
+});
+
+/** The source can take 25 seconds. After `withinMs` its answer no longer counts. */
+export async function loadNoise(
+  at: LatLon,
+  kind: NoiseKind,
+  withinMs?: number,
+): Promise<Noise> {
+  const none: Noise = { day: "unavailable", night: "unavailable" };
+  const noise = getLocationReader()
+    .getNoise(at, kind)
+    .catch((error: unknown) => {
+      logFailure("could not read the noise at a point", error);
+      return none;
+    });
+  return withinMs === undefined ? noise : within(withinMs, noise, none);
+}
+
+/** Does not wait long: without an answer the point counts as one in Germany. */
+export const isAbroad = cache(async function isAbroad(
+  at: LatLon,
+): Promise<boolean> {
+  const townKey = await within(3000, loadTownKey(at), undefined);
+  return townKey === null;
+});
+
+/** The result, or `late` if it takes longer than `ms`. */
+async function within<T>(ms: number, result: Promise<T>, late: T): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const limit = new Promise<T>((resolve) => {
+    timer = setTimeout(() => {
+      resolve(late);
+    }, ms);
+  });
+  try {
+    return await Promise.race([result, limit]);
+  } finally {
+    clearTimeout(timer);
+  }
+}

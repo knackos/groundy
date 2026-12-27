@@ -1,0 +1,160 @@
+import { useFormatter, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import type { Noise, NoiseKind, NoiseLevel } from "@/domain/noise";
+import type { Climate, ClimateValue } from "@/read";
+import { Loading, Unavailable } from "./section";
+
+type ClimateKind = keyof Climate;
+
+const DIGITS: Record<ClimateKind, number> = {
+  sun: 0,
+  precipitation: 0,
+  wind: 1,
+};
+const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
+const LICENCES: Record<ClimateKind, string> = {
+  sun: CC_BY,
+  precipitation: CC_BY,
+  wind: "https://www.gesetze-im-internet.de/geonutzv/",
+};
+
+function Tile({
+  kind,
+  children,
+}: {
+  kind: ClimateKind | NoiseKind;
+  children: ReactNode;
+}) {
+  const t = useTranslations("environment.names");
+  return (
+    <li className="tile">
+      <h3>{t(kind)}</h3>
+      {children}
+    </li>
+  );
+}
+
+export function LoadingTile({ kind }: { kind: ClimateKind | NoiseKind }) {
+  return (
+    <Tile kind={kind}>
+      <Loading />
+    </Tile>
+  );
+}
+
+/** The long-term mean at the point, next to the one of Germany, without judging it. */
+export function ClimateTile({
+  kind,
+  climate,
+}: {
+  kind: ClimateKind;
+  climate: ClimateValue | undefined;
+}) {
+  return (
+    <Tile kind={kind}>
+      {climate ? <ClimateText kind={kind} {...climate} /> : <Unavailable />}
+    </Tile>
+  );
+}
+
+function ClimateText({
+  kind,
+  value,
+  average,
+  from,
+  to,
+  metresAway,
+}: ClimateValue & { kind: ClimateKind }) {
+  const t = useTranslations("environment");
+  const format = useFormatter();
+  const digits = DIGITS[kind];
+  const number = (amount: number) =>
+    format.number(amount, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+  // As text: a year is written without a separator.
+  const years = { from: `${from}`, to: `${to}` };
+  return (
+    <>
+      {value === null ? (
+        <p>{t("noValue")}</p>
+      ) : (
+        <p className="latest-value">
+          {t.rich(`values.${kind}`, {
+            value: number(value),
+            strong: (text) => <strong>{text}</strong>,
+          })}
+        </p>
+      )}
+      <p>{t(`averages.${kind}`, { value: number(average) })}</p>
+      {metresAway !== undefined && (
+        <p>{t("neighbour", { metres: metresAway })}</p>
+      )}
+      <p className="source-note">
+        {t("mean", years)} {kind === "wind" && t("windResolution")}
+      </p>
+      <p className="source-note">
+        {t.rich(`sources.${kind}`, {
+          dwd: (text) => (
+            <a href="https://www.dwd.de/" rel="noreferrer">
+              {text}
+            </a>
+          ),
+          licence: (text) => (
+            <a href={LICENCES[kind]} rel="noreferrer">
+              {text}
+            </a>
+          ),
+        })}
+      </p>
+    </>
+  );
+}
+
+/** The official levels of day and night. A gap in the map must not look like silence. */
+export function NoiseTile({ kind, noise }: { kind: NoiseKind; noise: Noise }) {
+  const t = useTranslations("environment");
+  return (
+    <Tile kind={kind}>
+      <p>
+        {t("day")} <Level level={noise.day} />
+      </p>
+      <p>
+        {t("night")} <Level level={noise.night} />
+      </p>
+      {(noise.day === "unmapped" || noise.night === "unmapped") && (
+        <p>{t(`unmappedNote.${kind}`)}</p>
+      )}
+      <p className="source-note">{t("noiseDate")}</p>
+      <p className="source-note">
+        {t.rich("noiseSource", {
+          uba: (text) => (
+            <a
+              href="https://www.umweltbundesamt.de/themen/laerm/umgebungslaermrichtlinie/laermkarten"
+              rel="noreferrer"
+            >
+              {text}
+            </a>
+          ),
+        })}
+      </p>
+    </Tile>
+  );
+}
+
+function Level({ level }: { level: NoiseLevel }) {
+  const t = useTranslations("environment.levels");
+  if (typeof level === "string") return t(level);
+  const { from, to, withinMetres } = level;
+  return (
+    <>
+      <strong>
+        {to === null ? t("open", { from }) : t("band", { from, to })}
+      </strong>
+      {withinMetres !== undefined && (
+        <> {t("nearby", { metres: withinMetres })}</>
+      )}
+    </>
+  );
+}

@@ -9,11 +9,13 @@
     "lint": "../nextjs-guardrails/bin/verify fast",
     "db:migrate": "tsx --env-file-if-exists=../.env src/import/cli.ts migrate",
     "market:regions": "tsx --env-file-if-exists=../.env src/import/cli.ts regions",
+    "market:climate": "tsx --env-file-if-exists=../.env src/import/cli.ts climate",
     "market:import": "tsx --env-file-if-exists=../.env src/import/cli.ts import"
   },
   "dependencies": {
     "echarts": "^6.1.0",
     "fflate": "^0.8.4",
+    "h5wasm": "0.11.1",
     "maplibre-gl": "6.23.1",
     "next": "16.5.3",
     "next-intl": "^4.17.5",

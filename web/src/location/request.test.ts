@@ -186,3 +186,14 @@ test("forgets the oldest result when full", async () => {
   await memory("0", () => load("0"));
   expect(load).toHaveBeenCalledTimes(202);
 });
+
+test("does not ask a slow service again if told so, but still after an error", async () => {
+  const slow = setup(["hangs"], { retryLate: false });
+  expect(await outcome(slow.request(URL_WITH_ADDRESS))).toBe(
+    "failed: photon: no answer in time",
+  );
+  expect(slow.fetch).toHaveBeenCalledTimes(1);
+
+  const broken = setup([status(500), ok()], { retryLate: false });
+  expect(await outcome(broken.request(URL_WITH_ADDRESS))).toBe("fine");
+});
