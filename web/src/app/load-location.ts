@@ -2,7 +2,8 @@ import { cache } from "react";
 import { addressLabel } from "@/domain/address-query";
 import type { Facilities } from "@/domain/facilities";
 import { nearestPoint, type LatLon } from "@/domain/geo";
-import { getLocationReader } from "@/read";
+import type { Noise, NoiseKind } from "@/domain/noise";
+import { getLocationReader, type Climate } from "@/read";
 import { logFailure } from "./log-failure";
 
 export type Precision = "house" | "street" | "map" | "unknown";
@@ -86,3 +87,40 @@ export const loadFacilities = cache(async function loadFacilities(
     return undefined;
   }
 });
+
+/** Empty if the source is not available. */
+export const loadClimate = cache(async function loadClimate(
+  at: LatLon,
+): Promise<Climate> {
+  try {
+    return await getLocationReader().getClimate(at);
+  } catch (error) {
+    logFailure("could not read the climate at a point", error);
+    return {};
+  }
+});
+
+/** The source can take 25 seconds. After `withinMs` its answer no longer counts. */
+export async function loadNoise(
+  at: LatLon,
+  kind: NoiseKind,
+  withinMs?: number,
+): Promise<Noise> {
+  const none: Noise = { day: "unavailable", night: "unavailable" };
+  const noise = getLocationReader()
+    .getNoise(at, kind)
+    .catch((error: unknown) => {
+      logFailure("could not read the noise at a point", error);
+      return none;
+    });
+  if (withinMs === undefined) return noise;
+  let timer: NodeJS.Timeout | undefined;
+  const limit = new Promise<Noise>((resolve) => {
+    timer = setTimeout(() => {
+      resolve(none);
+    }, withinMs);
+  });
+  return Promise.race([noise, limit]).finally(() => {
+    clearTimeout(timer);
+  });
+}

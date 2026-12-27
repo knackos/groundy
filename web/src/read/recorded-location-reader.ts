@@ -3,10 +3,16 @@ import { join } from "node:path";
 import { judgeAddresses } from "@/domain/address-query";
 import { facilitiesAround } from "@/domain/facilities";
 import { nearestPoint, type LatLon } from "@/domain/geo";
+import { combine, type Noise, type NoiseKind } from "@/domain/noise";
 import { normalise } from "@/domain/place-name";
 import { parseSurroundings } from "@/sources/overpass";
 import { parsePhoton } from "@/sources/photon";
-import type { LocationReader } from "./location-reader";
+import {
+  NOISE_LAYERS,
+  parseNoise,
+  type NoisePeriod,
+} from "@/sources/uba-noise";
+import type { Climate, LocationReader } from "./location-reader";
 
 const ADDRESSES: [RegExp, string][] = [
   [/^leopoldstrasse 50 /, "photon-house"],
@@ -23,6 +29,13 @@ const SURROUNDINGS: [LatLon, string][] = [
   [{ lat: 48.1578, lon: 11.5853 }, "overpass-leopoldstrasse"],
   [{ lat: 52.5186, lon: 13.3762 }, "overpass-berlin"],
   [{ lat: 55, lon: 7 }, "overpass-north-sea"],
+];
+/** Points with recorded climate and noise. */
+const ENVIRONMENT: [LatLon, string][] = [
+  [{ lat: 48.1402, lon: 11.56 }, "munich"],
+  [{ lat: 48.1578, lon: 11.5853 }, "leopoldstrasse"],
+  [{ lat: 52.5186, lon: 13.3762 }, "berlin"],
+  [{ lat: 55, lon: 7 }, "north-sea"],
 ];
 /** The answer for Berlin comes late, so that tests can do something in the meantime. */
 const LATE = { name: "overpass-berlin", ms: 1500 };
@@ -52,12 +65,43 @@ export class RecordedLocationReader implements LocationReader {
   async getFacilities(point: LatLon, options: { exact: boolean }) {
     return facilitiesAround(point, (await around(point)).objects, options);
   }
+
+  async getClimate(point: LatLon): Promise<Climate> {
+    const all = JSON.parse(await recorded("climate")) as Record<
+      string,
+      Climate
+    >;
+    return all[nameOf(point, ENVIRONMENT) ?? ""] ?? {};
+  }
+
+  async getNoise(point: LatLon, kind: NoiseKind): Promise<Noise> {
+    const name = nameOf(point, ENVIRONMENT);
+    if (!name) throw new Error("uba: nothing recorded for this point");
+    const layers = JSON.parse(await recorded(`noise-${name}`)) as Record<
+      string,
+      unknown
+    >;
+    const level = (period: NoisePeriod) =>
+      combine(
+        NOISE_LAYERS[kind][period].map((layer) => {
+          try {
+            return parseNoise(JSON.stringify(layers[layer]), period);
+          } catch {
+            return "failed";
+          }
+        }),
+      );
+    return { day: level("day"), night: level("night") };
+  }
 }
 
-async function around(point: LatLon) {
-  const file = SURROUNDINGS.find(
+const nameOf = (point: LatLon, recordings: [LatLon, string][]) =>
+  recordings.find(
     ([at]) => nearestPoint(point, { type: "point", at }).metres <= REACH_METRES,
   )?.[1];
+
+async function around(point: LatLon) {
+  const file = nameOf(point, SURROUNDINGS);
   if (!file) throw new Error("overpass: nothing recorded for this point");
   if (file === LATE.name) {
     await new Promise((resolve) => setTimeout(resolve, LATE.ms));

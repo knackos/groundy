@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { Climate } from "@/read/location-reader";
 import { LiveLocationReader } from "./live-location-reader";
 
 const recorded = (name: string) =>
@@ -9,7 +10,8 @@ const recorded = (name: string) =>
   );
 const MUNICH = { lat: 48.1402, lon: 11.56 };
 
-function setup(body: string) {
+function setup(body: string, readClimate = () => Promise.resolve<Climate>({})) {
+  const log = vi.fn<(error: unknown) => void>();
   const fetch = vi.fn<typeof globalThis.fetch>(() =>
     Promise.resolve(new Response(body)),
   );
@@ -17,8 +19,11 @@ function setup(body: string) {
     fetch,
     addressSearchUrl: "https://addresses.example/api/",
     overpassUrl: "https://map.example/interpreter",
+    noiseUrl: "https://noise.example/MapServer",
+    readClimate,
+    log,
   });
-  return { fetch, reader };
+  return { fetch, reader, log };
 }
 
 test("town and facilities of a point come from one request", async () => {
@@ -85,4 +90,100 @@ test("gives a busy map server two seconds before asking again", async () => {
   } finally {
     vi.useRealTimers();
   }
+});
+
+describe("noise", () => {
+  const layers = JSON.parse(recorded("noise-leopoldstrasse")) as Record<
+    string,
+    unknown
+  >;
+  const layerOf = (url: unknown) =>
+    /(\d+)\/query$/.exec(String(url))?.[1] ?? "";
+
+  /** Answers like the recording, except for the layers in `other`. */
+  function noise(other: Record<string, () => Promise<Response>> = {}) {
+    const all = setup("");
+    all.fetch.mockImplementation((url) => {
+      const layer = layerOf(url);
+      return (
+        other[layer]?.() ??
+        Promise.resolve(new Response(JSON.stringify(layers[layer])))
+      );
+    });
+    const asked = () => all.fetch.mock.calls.map(([url]) => layerOf(url));
+    return { ...all, asked };
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function finish<T>(promise: Promise<T>): Promise<T> {
+    await vi.advanceTimersByTimeAsync(60_000);
+    return promise;
+  }
+  const down = () => Promise.resolve(new Response("", { status: 500 }));
+
+  test("takes both layers for the day and both for the night", async () => {
+    const { reader, asked, fetch } = noise();
+    expect(await finish(reader.getNoise(MUNICH, "road"))).toEqual({
+      day: { from: 60, to: 64 },
+      night: { from: 50, to: 54 },
+    });
+    expect(asked().toSorted()).toEqual(["4110", "4120", "4210", "4220"]);
+    for (const [url, init] of fetch.mock.calls) {
+      expect(url).toMatch(/^https:\/\/noise\.example\/MapServer\/\d+\/query$/);
+      expect(init?.method).toBe("POST");
+    }
+  });
+
+  test("a failed layer takes only its period away and is asked again later", async () => {
+    const other: Record<string, () => Promise<Response>> = { 4210: down };
+    const { reader, asked, fetch, log } = noise(other);
+    expect(await finish(reader.getNoise(MUNICH, "road"))).toEqual({
+      day: "unavailable",
+      night: { from: 50, to: 54 },
+    });
+    expect(log.mock.calls.map(([error]) => String(error))).toEqual([
+      "SourceError: uba: HTTP status 500",
+    ]);
+
+    delete other["4210"];
+    fetch.mockClear();
+    expect((await finish(reader.getNoise(MUNICH, "road"))).day).toEqual({
+      from: 60,
+      to: 64,
+    });
+    expect(asked()).toEqual(["4210"]);
+  });
+
+  test("gives up on a layer after 25 seconds, without a second attempt", async () => {
+    const slow = setup("");
+    slow.fetch.mockImplementation(
+      (_, init) =>
+        new Promise((_, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            reject(new Error("aborted"));
+          });
+        }),
+    );
+    let result: unknown;
+    void slow.reader.getNoise(MUNICH, "rail").then((noise) => (result = noise));
+    await vi.advanceTimersByTimeAsync(24_900);
+    expect(result).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(result).toEqual({ day: "unavailable", night: "unavailable" });
+    expect(slow.fetch).toHaveBeenCalledTimes(4);
+  });
+});
+
+test("a missing climate does not touch the facilities", async () => {
+  const { reader } = setup(recorded("overpass-munich"), () =>
+    Promise.reject(new Error("no database")),
+  );
+  await expect(reader.getClimate(MUNICH)).rejects.toThrow("no database");
+  expect(await reader.getTownKey(MUNICH)).toBe("09162000");
 });

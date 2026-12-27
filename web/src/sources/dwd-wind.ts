@@ -101,9 +101,13 @@ function addUp(
     if (!(part instanceof Int32Array)) {
       throw new SourceFormatError("the wind file has another type of numbers");
     }
-    for (const [index, value] of part.entries()) {
-      // Gaps are -9999. One of them makes the whole sum unusable.
-      sums[index % cells]! += value < 0 ? NaN : value;
+    // Half a billion numbers a month: iterators and % would take several times as long.
+    for (let start = 0; start < part.length; start += cells) {
+      for (let cell = 0; cell < cells; cell++) {
+        const value = part[start + cell]!;
+        // Gaps are -9999. One of them makes the whole sum unusable.
+        sums[cell]! += value < 0 ? NaN : value;
+      }
     }
   }
   // The file starts in the south.

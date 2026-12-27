@@ -27,6 +27,7 @@ services:
       DATABASE_READ_URL: postgres://groundy_read:${GROUNDY_READ_PASSWORD}@db:5432/groundy
       ADDRESS_SEARCH_URL: ${ADDRESS_SEARCH_URL:-}
       OVERPASS_URL: ${OVERPASS_URL:-}
+      NOISE_URL: ${NOISE_URL:-}
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
