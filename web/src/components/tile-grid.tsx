@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { store, useStored } from "./stored";
 import {
   moveTile,
   parseTileLayout,
@@ -16,13 +17,12 @@ export function TileGrid({ tiles }: { tiles: Record<TileKey, ReactNode> }) {
   const t = useTranslations("tiles");
   const name = useTranslations("indicators");
   const [editing, setEditing] = useState(false);
-  const layout = parseTileLayout(
-    useSyncExternalStore(subscribe, readStored, () => null),
-  );
+  const layout = parseTileLayout(useStored(TILE_STORAGE_KEY));
   const shown = layout.order.filter(
     (key) => editing || !layout.hidden.includes(key),
   );
-  const save = (next: TileLayout) => store(JSON.stringify(next));
+  const save = (next: TileLayout) =>
+    store(TILE_STORAGE_KEY, JSON.stringify(next));
 
   const move = (key: TileKey, step: -1 | 1, button: HTMLButtonElement) => {
     save(moveTile(layout, key, step));
@@ -37,7 +37,7 @@ export function TileGrid({ tiles }: { tiles: Record<TileKey, ReactNode> }) {
           {editing ? t("done") : t("edit")}
         </button>
         {editing && (
-          <button type="button" onClick={() => store(null)}>
+          <button type="button" onClick={() => store(TILE_STORAGE_KEY, null)}>
             {t("reset")}
           </button>
         )}
@@ -82,36 +82,4 @@ export function TileGrid({ tiles }: { tiles: Record<TileKey, ReactNode> }) {
       </ul>
     </>
   );
-}
-
-const listeners = new Set<() => void>();
-/** Used when the browser blocks storage: the layout then lasts until the page is closed. */
-let unsaved: string | null = null;
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  window.addEventListener("storage", listener); // changes in other tabs
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
-}
-
-function readStored(): string | null {
-  try {
-    return localStorage.getItem(TILE_STORAGE_KEY) ?? unsaved;
-  } catch {
-    return unsaved;
-  }
-}
-
-function store(raw: string | null) {
-  unsaved = null;
-  try {
-    if (raw === null) localStorage.removeItem(TILE_STORAGE_KEY);
-    else localStorage.setItem(TILE_STORAGE_KEY, raw);
-  } catch {
-    unsaved = raw;
-  }
-  for (const listener of listeners) listener();
 }

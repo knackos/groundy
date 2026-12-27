@@ -13,5 +13,10 @@ test("one failing indicator leaves the other tiles intact", async ({
   await expect(failed).toHaveCount(1);
   await expect(failed).toContainText("Wirtschaftswachstum");
   await expect(tiles.filter({ hasText: "Datenstand" })).toHaveCount(5);
-  await expect(page.getByText(/schwerer zu tragen als in 68 %/)).toBeVisible();
+  await expect(page.getByText(/7 % höher als im Durchschnitt/)).toBeVisible();
+  const comparison = page.getByRole("region", { name: "Preise und Zinsen" });
+  await expect(comparison.locator(".chart-canvas svg")).toBeVisible();
+  await expect(
+    comparison.getByLabel(/^Wirtschaftswachstum.*nicht verfügbar/),
+  ).toBeVisible();
 });

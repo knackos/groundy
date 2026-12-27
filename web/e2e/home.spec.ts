@@ -3,6 +3,11 @@ import { expect, test, type Page } from "@playwright/test";
 const affordability = (page: Page) =>
   page.getByRole("region", { name: "Kaufzeitpunkt Deutschland" });
 
+const range = (page: Page) =>
+  page.getByRole("group", { name: "Zeitraum für alle Diagramme" });
+const comparison = (page: Page) =>
+  page.getByRole("region", { name: "Preise und Zinsen im Vergleich" });
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   // The chart is drawn in the browser, so from here on the page reacts to input.
@@ -12,7 +17,7 @@ test.beforeEach(async ({ page }) => {
 test("states where the latest quarter stands", async ({ page }) => {
   await expect(
     page.getByText(
-      "Eine typische Rate war im 2. Quartal 2026 schwerer zu tragen als in 68 % der übrigen Quartale seit 2005.",
+      "Im 2. Quartal 2026 war die Monatsrate für eine Immobilie, gemessen am Einkommen, 7 % höher als im Durchschnitt seit 2005.",
     ),
   ).toBeVisible();
   await expect(page.getByText("Region: Deutschland").first()).toBeVisible();
@@ -21,6 +26,7 @@ test("states where the latest quarter stands", async ({ page }) => {
 });
 
 test("offers the values as a table", async ({ page }) => {
+  await range(page).getByLabel("Alles").check();
   const section = affordability(page);
   await section.getByText("Als Tabelle anzeigen").click();
   const row = section.getByRole("row", { name: /1\. Quartal 2015/ });
@@ -30,11 +36,12 @@ test("offers the values as a table", async ({ page }) => {
     section.getByRole("row", { name: /2\. Quartal 2026/ }),
   ).toContainText("vorläufig");
 
-  await section.getByLabel("5 Jahre").check();
+  await range(page).getByLabel("5 Jahre").check();
   await expect(row).toBeHidden();
 });
 
 test("a trend line can be set with the keyboard", async ({ page }) => {
+  await range(page).getByLabel("Alles").check();
   const section = affordability(page);
   await section.getByLabel("Aus").focus();
   for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
@@ -70,14 +77,98 @@ test("a trend line can be drawn with two clicks, a third one starts again", asyn
   await expect(to).toHaveValue("");
 });
 
-test("shows prices and rates together without claiming a cause", async ({
+test("explains the curve in short sentences, the method on request", async ({
   page,
 }) => {
-  const section = page.getByRole("region", { name: "Preise und Bauzinsen" });
-  await expect(section.locator("svg").first()).toBeVisible();
+  const section = affordability(page);
+  await expect(section.getByText(/^Kurve hoch: /)).toBeVisible();
+  await expect(section.getByText(/^Grün: die günstigsten 20 %/)).toBeVisible();
+  const method = section.getByText(/ohne Eigenkapital und Nebenkosten/);
+  await expect(method).toBeHidden();
+  await section.getByText("Wie wird das berechnet?").click();
+  await expect(method).toBeVisible();
+});
+
+test("one range applies to every chart and tile and is remembered", async ({
+  page,
+}) => {
+  const tile = page
+    .getByRole("region", { name: "Kennzahlen" })
+    .getByRole("listitem")
+    .filter({ hasText: "Bauzins" })
+    .first();
+  await expect(range(page).getByLabel("10 Jahre")).toBeChecked();
+  await expect(tile).toContainText("Oktober 2016: ");
+
+  await range(page).getByLabel("1 Jahr", { exact: true }).check();
+  await expect(tile).toContainText("Oktober 2025: ");
+  await affordability(page).getByText("Als Tabelle anzeigen").click();
+  await comparison(page).getByText("Als Tabelle anzeigen").click();
+  // From the 2nd quarter of 2025, and from October 2025 next to monthly rates.
   await expect(
-    section.getByText(/erzwingen aber keinen Rückgang.*rund 13 %/),
+    affordability(page).getByRole("row", { name: /Quartal/ }),
+  ).toHaveCount(5);
+  await expect(
+    comparison(page).getByRole("row", { name: /Quartal/ }),
+  ).toHaveCount(3);
+
+  await tile.getByRole("link", { name: "Bauzins" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bauzins");
+  await expect(range(page).getByLabel("1 Jahr", { exact: true })).toBeChecked();
+});
+
+test("one month still shows a line for quarterly values", async ({ page }) => {
+  await range(page).getByLabel("1 Monat").check();
+  await expect(page.getByText(/mindestens ihre letzten zwei/)).toBeVisible();
+  const section = affordability(page);
+  await section.getByText("Als Tabelle anzeigen").click();
+  await expect(section.getByRole("row", { name: /Quartal/ })).toHaveCount(2);
+});
+
+test("compares prices and mortgage rate first, others on request", async ({
+  page,
+}) => {
+  const section = comparison(page);
+  const legend = section.locator(".chart-legend li");
+  const note = section.getByText(/erzwingen aber keinen Rückgang.*rund 13 %/);
+  await expect(section.locator(".chart-canvas svg")).toBeVisible();
+  await expect(legend).toHaveText(["Preisindex", "Bauzins"]);
+  await expect(note).toBeVisible();
+
+  await section.getByLabel("Inflation").check();
+  await section.getByLabel("Preisindex").uncheck();
+  await expect(legend).toHaveText(["Bauzins", "Inflation"]);
+  await expect(note).toBeHidden();
+
+  await page.reload();
+  await expect(legend).toHaveText(["Bauzins", "Inflation"]);
+  await section.getByLabel("Bauzins").uncheck();
+  await section.getByLabel("Inflation").uncheck();
+  await expect(
+    section.getByText("Bitte mindestens eine Kennzahl auswählen."),
   ).toBeVisible();
+});
+
+test("switches between light and dark and sends the choice with the page", async ({
+  page,
+}) => {
+  const background = () =>
+    page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const line = affordability(page).locator('path[stroke="#338ced"]').first();
+  await page.getByLabel("Dunkel").check();
+  expect(await background()).toBe("rgb(25, 25, 25)");
+  await expect(line).toBeAttached();
+
+  // The server knows the choice, so the page never flashes in the other colours.
+  const html = await (await page.request.get("/")).text();
+  expect(html).toContain('data-theme="dark"');
+  await page.reload();
+  await expect(page.getByLabel("Dunkel")).toBeChecked();
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByLabel("Hell").check();
+  expect(await background()).toBe("rgb(255, 255, 255)");
+  await expect(line).not.toBeAttached();
 });
 
 test("fits a narrow phone without sideways scrolling", async ({ page }) => {

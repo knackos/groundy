@@ -2,47 +2,46 @@
 
 import type { EChartsType } from "echarts/core";
 import { useTranslations } from "next-intl";
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Point } from "@/domain/types";
 import {
   buildChartOptions,
   CHART_COLORS,
+  legendEntries,
   visiblePoints,
+  type Baseline,
   type ChartSeries,
-  type Range,
   type TrendMode,
 } from "./chart-options";
+import { Choice } from "./choice";
 import { DataTable, type TableSeries } from "./data-table";
 import { useSeriesFormat } from "./format";
+import { useRange } from "./range-control";
+import { useDarkMode } from "./use-dark-mode";
 
-const RANGES: Range[] = ["5y", "10y", "all"];
 const TRENDS: TrendMode[] = ["off", "auto", "average", "draw"];
 
 type Drawing = { from?: Point; to?: Point };
+type DrawnPeriods = { from?: string; to?: string };
 
-/** Line chart with range, trend tools and a table of the same values. */
+/** Line chart of the chosen range with trend tools and a table of the same values. */
 export function SeriesChart({
   name,
   series,
   highlighted,
+  baseline,
 }: {
   name: string;
   series: (ChartSeries & TableSeries)[];
   highlighted?: string[];
+  baseline?: Baseline;
 }) {
   const t = useTranslations("chart");
   const tAll = useTranslations();
   const format = useSeriesFormat();
-  const [range, setRange] = useState<Range>("all");
+  const range = useRange();
   const [trend, setTrend] = useState<TrendMode>("off");
-  const [drawing, setDrawing] = useState<Drawing>({});
+  const [ends, setEnds] = useState<DrawnPeriods>({});
   const [chart, setChart] = useState<EChartsType | null>(null);
   const container = useRef<HTMLDivElement>(null);
   const dark = useDarkMode();
@@ -61,6 +60,12 @@ export function SeriesChart({
   );
   const drawable = useMemo(() => visible[0] ?? [], [visible]);
   const main = series[0];
+  // Looked up each time, because range and first series can change from outside.
+  const drawing = useMemo((): Drawing => {
+    const find = (period?: string) =>
+      drawable.find((point) => point.period === period);
+    return { from: find(ends.from), to: find(ends.to) };
+  }, [drawable, ends]);
 
   useEffect(() => {
     const element = container.current;
@@ -82,38 +87,38 @@ export function SeriesChart({
     };
   }, []);
 
-  useEffect(() => {
-    if (!chart) return;
+  const options = useMemo(() => {
     const { from, to } = drawing;
-    chart.setOption(
-      buildChartOptions({
-        series,
-        range,
-        trend,
-        drawn: from && to && { from, to },
-        highlighted: marked,
-        colors: CHART_COLORS[dark ? "dark" : "light"],
-        text: {
-          trend: (label) =>
-            trend === "off" ? label : t(`trendNames.${trend}`, { label }),
-          axisValue: (value) => format.number(value, value % 1 === 0 ? 0 : 1),
-          point: (index, point) => {
-            const entry = series[index];
-            if (!entry) return "";
-            const line = t("point", {
-              label: entry.label,
-              period: format.period(point.period, entry.frequency),
-              value: format.value(point.value, entry),
-            });
-            return point.provisional
-              ? `${line} (${tAll("provisional")})`
-              : line;
-          },
+    return buildChartOptions({
+      series,
+      range,
+      trend,
+      drawn: from && to && { from, to },
+      highlighted: marked,
+      baseline,
+      colors: CHART_COLORS[dark ? "dark" : "light"],
+      text: {
+        trend: (label) =>
+          trend === "off" ? label : t(`trendNames.${trend}`, { label }),
+        axisValue: (value) => format.number(value, value % 1 === 0 ? 0 : 1),
+        point: (index, point) => {
+          const entry = series[index];
+          if (!entry) return "";
+          const line = t("point", {
+            label: entry.label,
+            period: format.period(point.period, entry.frequency),
+            value: format.value(point.value, entry),
+          });
+          return point.provisional ? `${line} (${tAll("provisional")})` : line;
         },
-      }),
-      { notMerge: true },
-    );
-  }, [chart, series, range, trend, drawing, marked, dark, t, tAll, format]);
+      },
+    });
+  }, [series, range, trend, drawing, marked, baseline, dark, t, tAll, format]);
+  const legend = legendEntries(options);
+
+  useEffect(() => {
+    chart?.setOption(options, { notMerge: true });
+  }, [chart, options]);
 
   useEffect(() => {
     if (!chart || trend !== "draw") return;
@@ -128,21 +133,24 @@ export function SeriesChart({
       if (!chart.containPixel("grid", [offsetX, offsetY])) return;
       const time = Number(chart.convertFromPixel({ xAxisIndex: 0 }, offsetX));
       const point = nearest(drawable, time);
-      if (point) setDrawing((current) => addPoint(current, point));
+      if (point) setEnds(addPoint(drawing, point.period));
     };
     surface.on("click", onClick);
     return () => surface.off("click", onClick);
-  }, [chart, trend, drawable]);
+  }, [chart, trend, drawable, drawing]);
 
   const pointSelect = (end: "from" | "to", label: string) => (
     <label>
       {label}
       <select
         value={drawing[end]?.period ?? ""}
-        onChange={({ target }) => {
-          const point = drawable.find((p) => p.period === target.value);
-          setDrawing((current) => ({ ...current, [end]: point }));
-        }}
+        onChange={({ target }) =>
+          setEnds({
+            from: drawing.from?.period,
+            to: drawing.to?.period,
+            [end]: target.value,
+          })
+        }
       >
         <option value="">{t("drawNone")}</option>
         {main &&
@@ -158,15 +166,6 @@ export function SeriesChart({
   return (
     <div className="chart">
       <div className="chart-controls">
-        <Choice
-          legend={t("range")}
-          options={RANGES.map((value) => [value, t(`ranges.${value}`)])}
-          value={range}
-          onChange={(value) => {
-            setRange(value);
-            setDrawing({}); // its points may no longer be visible
-          }}
-        />
         <Choice
           legend={t("trend")}
           options={TRENDS.map((value) => [value, t(`trends.${value}`)])}
@@ -197,6 +196,22 @@ export function SeriesChart({
         role="img"
         aria-label={name}
       />
+      {legend.length > 1 && (
+        <ul className="chart-legend">
+          {legend.map((line, i) => (
+            <li key={i}>
+              <span
+                className="chart-legend-line"
+                style={{
+                  borderTopColor: line.color,
+                  borderTopStyle: line.dashed ? "dashed" : "solid",
+                }}
+              />
+              {line.name}
+            </li>
+          ))}
+        </ul>
+      )}
       <DataTable
         series={series.map((entry, i) => ({
           ...entry,
@@ -208,40 +223,10 @@ export function SeriesChart({
   );
 }
 
-function Choice<T extends string>({
-  legend,
-  options,
-  value,
-  onChange,
-}: {
-  legend: string;
-  options: [T, string][];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  const group = useId();
-  return (
-    <fieldset>
-      <legend>{legend}</legend>
-      {options.map(([option, label]) => (
-        <label key={option}>
-          <input
-            type="radio"
-            name={group}
-            checked={option === value}
-            onChange={() => onChange(option)}
-          />
-          {label}
-        </label>
-      ))}
-    </fieldset>
-  );
-}
-
 /** The first click sets the start, the second the end, the third starts a new line. */
-function addPoint({ from, to }: Drawing, point: Point): Drawing {
-  if (!from || to) return { from: point };
-  return point.period === from.period ? { from } : { from, to: point };
+function addPoint({ from, to }: Drawing, period: string): DrawnPeriods {
+  if (!from || to) return { from: period };
+  return { from: from.period, to: period === from.period ? undefined : period };
 }
 
 function nearest(points: Point[], time: number): Point | undefined {
@@ -249,19 +234,5 @@ function nearest(points: Point[], time: number): Point | undefined {
   return points.reduce<Point | undefined>(
     (best, point) => (best && distance(best) <= distance(point) ? best : point),
     undefined,
-  );
-}
-
-const DARK_QUERY = "(prefers-color-scheme: dark)";
-
-function useDarkMode(): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(DARK_QUERY);
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(DARK_QUERY).matches,
-    () => false,
   );
 }

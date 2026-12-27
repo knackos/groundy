@@ -9,9 +9,9 @@
   "stale": "Daten möglicherweise veraltet",
   "provisional": "vorläufig",
   "quarter": "{quarter}. Quartal {year}",
-  "percent": "{value} %",
+  "percent": "{value}\u00a0%",
   "indicators": {
-    "affordability_index": "Belastungsindex",
+    "affordability_index": "Belastung",
     "deposit_rate": "Leitzins",
     "mortgage_rate": "Bauzins",
     "pfandbrief_yield": "Pfandbriefrendite",
@@ -21,22 +21,41 @@
   },
   "affordability": {
     "title": "Kaufzeitpunkt Deutschland",
-    "summary": "Eine typische Rate war im {quarter} schwerer zu tragen als in {percent} % der übrigen Quartale seit {year}.",
-    "note": "100 = Durchschnitt seit {year}. Höher heißt schwerer tragbar. Gerechnet mit 30 Jahren Laufzeit und bundesweitem Einkommen je Einwohner, ohne Nebenkosten und Eigenkapital.",
-    "highlight": "Hinterlegt: günstige Phasen, das Fünftel der Quartale mit der niedrigsten Belastung."
+    "summary": "Im {quarter} war die Monatsrate für eine Immobilie, gemessen am Einkommen, {direction, select, higher {{percent} % höher als} lower {{percent} % niedriger als} other {so hoch wie}} im Durchschnitt seit {year}.",
+    "high": "Kurve hoch: Kaufen ist schwerer bezahlbar.",
+    "low": "Kurve niedrig: Kaufen ist leichter bezahlbar.",
+    "highlight": "Grün: die günstigsten 20 % der Zeit seit {year}.",
+    "average": "Durchschnitt seit {year} (= 100)",
+    "method": "Wie wird das berechnet?",
+    "note": "Aus Immobilienpreisen, Bauzinsen und dem Einkommen je Einwohner in Deutschland. Angenommen ist ein Kredit über den ganzen Kaufpreis mit 30 Jahren Laufzeit, ohne Eigenkapital und Nebenkosten. Der Durchschnitt seit {year} entspricht 100."
   },
-  "pricesAndRates": {
-    "title": "Preise und Bauzinsen",
-    "rateAxis": "Bauzins in %",
+  "comparison": {
+    "title": "Preise und Zinsen im Vergleich",
+    "legend": "Anzeigen",
+    "percentAxis": "in %",
+    "empty": "Bitte mindestens eine Kennzahl auswählen.",
     "note": "Steigende Zinsen drücken auf die Preise, erzwingen aber keinen Rückgang. Vom 2. Quartal 2022 bis zum 1. Quartal 2024 fiel der Preisindex um rund 13 %."
   },
-  "chart": {
-    "range": "Zeitraum",
-    "ranges": {
+  "range": {
+    "legend": "Zeitraum für alle Diagramme",
+    "options": {
+      "1m": "1 Monat",
+      "6m": "6 Monate",
+      "1y": "1 Jahr",
+      "2y": "2 Jahre",
       "5y": "5 Jahre",
       "10y": "10 Jahre",
       "all": "Alles"
     },
+    "shortNote": "Vierteljährliche Kennzahlen zeigen mindestens ihre letzten zwei Werte."
+  },
+  "theme": {
+    "legend": "Farben",
+    "system": "Wie Gerät",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "chart": {
     "trend": "Trendlinie",
     "trends": {
       "off": "Aus",
@@ -86,7 +105,8 @@
     "hide": "{name} ausblenden",
     "show": "{name} einblenden",
     "hideShort": "Ausblenden",
-    "showShort": "Einblenden"
+    "showShort": "Einblenden",
+    "change": "{from}: {fromValue} → {to}: {toValue}"
   },
   "notFound": {
     "title": "Seite nicht gefunden",

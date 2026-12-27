@@ -1,7 +1,6 @@
 import { LineChart } from "echarts/charts";
 import {
   GridComponent,
-  LegendComponent,
   MarkAreaComponent,
   TooltipComponent,
 } from "echarts/components";
@@ -13,7 +12,6 @@ import { SVGRenderer } from "echarts/renderers";
 register([
   LineChart,
   GridComponent,
-  LegendComponent,
   MarkAreaComponent,
   TooltipComponent,
   LabelLayout,

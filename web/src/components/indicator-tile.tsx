@@ -1,15 +1,14 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { visiblePoints } from "./chart-options";
-import { monthNumber } from "@/domain/period";
-import type { Point } from "@/domain/types";
 import type { SeriesView } from "@/read/market-reader";
+import { chartFields } from "./chart-fields";
 import { useSeriesFormat } from "./format";
 import { Unavailable } from "./section";
 import { SourceNote } from "./source-note";
+import { TileCurve } from "./tile-curve";
 import type { TileKey } from "./tile-layout";
 
-/** Name, latest value, neutral reading and a small curve of the last ten years. */
+/** Name, latest value, neutral reading and a small curve of the chosen range. */
 export function IndicatorTile({
   indicator,
   href,
@@ -25,7 +24,7 @@ export function IndicatorTile({
       {series ? (
         <>
           <LatestValue series={series} />
-          <Sparkline points={visiblePoints([series.points], "10y")[0] ?? []} />
+          <TileCurve series={chartFields(series)} />
           <SourceNote series={series} />
         </>
       ) : (
@@ -75,33 +74,5 @@ export function LatestValue({ series }: { series: SeriesView }) {
           : t("classification.none")}
       </p>
     </>
-  );
-}
-
-function Sparkline({ points }: { points: Point[] }) {
-  const first = points[0];
-  const last = points.at(-1);
-  if (!first || !last || first === last) return null;
-  const values = points.map((point) => point.value);
-  const low = Math.min(...values);
-  const height = Math.max(...values) - low || 1;
-  const start = monthNumber(first.period);
-  const width = monthNumber(last.period) - start;
-  const path = points
-    .map((point) => {
-      const x = ((monthNumber(point.period) - start) / width) * 100;
-      const y = 38 - ((point.value - low) / height) * 36;
-      return `${x.toFixed(2)},${y.toFixed(2)}`;
-    })
-    .join(" ");
-  return (
-    <svg
-      className="sparkline"
-      viewBox="0 0 100 40"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <polyline points={path} vectorEffect="non-scaling-stroke" />
-    </svg>
   );
 }

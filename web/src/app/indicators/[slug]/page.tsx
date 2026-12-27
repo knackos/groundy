@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { chartFields } from "@/components/affordability-panel";
+import { chartFields } from "@/components/chart-fields";
 import { LatestValue } from "@/components/indicator-tile";
+import { RangeControl } from "@/components/range-control";
 import { Section, Unavailable } from "@/components/section";
 import { SeriesChart } from "@/components/series-chart";
 import { SourceNote } from "@/components/source-note";
@@ -30,6 +31,7 @@ export default async function IndicatorPage(props: Props) {
   const t = await getTranslations("indicators");
   return (
     <main>
+      <RangeControl />
       <Section title={t(indicator)} main>
         <Indicator indicator={indicator} />
       </Section>

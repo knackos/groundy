@@ -1,7 +1,6 @@
 import type { LineSeriesOption } from "echarts/charts";
 import type {
   GridComponentOption,
-  LegendComponentOption,
   MarkAreaComponentOption,
   TooltipComponentOption,
 } from "echarts/components";
@@ -13,13 +12,13 @@ import type { Point } from "@/domain/types";
 export type EChartsOption = ComposeOption<
   | LineSeriesOption
   | GridComponentOption
-  | LegendComponentOption
   | MarkAreaComponentOption
   | TooltipComponentOption
 >;
 
 export type TrendMode = "off" | "auto" | "average" | "draw";
-export type Range = "5y" | "10y" | "all";
+export const RANGES = ["1m", "6m", "1y", "2y", "5y", "10y", "all"] as const;
+export type Range = (typeof RANGES)[number];
 export type DrawnLine = {
   from: { period: string; value: number };
   to: { period: string; value: number };
@@ -30,10 +29,15 @@ export type ChartSeries = {
   axis: "left" | "right";
   /** Written above the axis if there are two; the label if missing. */
   axisName?: string;
+  /** Position of its colour in the palette; its position in the chart if missing. */
+  slot?: number;
 };
 
+/** A level to compare the values of the left axis with. */
+export type Baseline = { value: number; label: string };
+
 export type ChartColors = {
-  series: [string, string];
+  series: string[];
   text: string;
   grid: string;
   highlight: string;
@@ -43,14 +47,14 @@ export type ChartColors = {
 /** Selected for each background, not inverted; checked for colour vision deficiencies. */
 export const CHART_COLORS: Record<"light" | "dark", ChartColors> = {
   light: {
-    series: ["#257de0", "#d9590f"],
+    series: ["#257de0", "#d9590f", "#8f148f", "#38946f", "#833421", "#431fd6"],
     text: "#666666",
     grid: "#e7e7e7",
     highlight: "rgba(0, 184, 148, 0.18)",
     surface: "#ffffff",
   },
   dark: {
-    series: ["#338ced", "#e76624"],
+    series: ["#338ced", "#e76624", "#c431a6", "#43b185", "#8f5e14", "#7e3be3"],
     text: "#9c9c9c",
     grid: "#303030",
     highlight: "rgba(0, 168, 136, 0.28)",
@@ -71,18 +75,40 @@ const PLAIN_TEXT: ChartText = {
   point: (_, point) => `${point.period}: ${point.value}`,
 };
 
-const RANGE_MONTHS = { "5y": 60, "10y": 120 };
-const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+const RANGE_MONTHS = {
+  "1m": 1,
+  "6m": 6,
+  "1y": 12,
+  "2y": 24,
+  "5y": 60,
+  "10y": 120,
+};
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Up to this many points, each one is marked. */
+const FEW_POINTS = 13;
+/** With more lines, the names at their ends would cover each other. */
+const MAX_END_LABELS = 3;
 
-/** The points of each series within the range, counted back from the latest value of all. */
+/** The default matches the ten years that the classification of a value refers to. */
+export function parseRange(raw: string | null): Range {
+  return RANGES.find((range) => range === raw) ?? "10y";
+}
+
+/**
+ * The points of each series within the range, counted back from the latest value of all.
+ * At least the last two, because quarterly values would otherwise vanish from short ranges.
+ */
 export function visiblePoints(series: Point[][], range: Range): Point[][] {
   if (range === "all") return series;
   const latest = series
     .map((points) => points.at(-1)?.period ?? "")
     .reduce((a, b) => (a > b ? a : b), "");
   if (latest === "") return series;
-  const before = addMonths(latest, -RANGE_MONTHS[range]);
-  return series.map((points) => points.filter((p) => p.period > before));
+  const start = addMonths(latest, -RANGE_MONTHS[range]);
+  return series.map((points) => {
+    const recent = points.filter((p) => p.period >= start);
+    return recent.length < 2 ? points.slice(-2) : recent;
+  });
 }
 
 export function buildChartOptions(input: {
@@ -91,16 +117,19 @@ export function buildChartOptions(input: {
   trend: TrendMode;
   drawn?: DrawnLine;
   highlighted?: Set<string>;
+  baseline?: Baseline;
   colors?: ChartColors;
   text?: ChartText;
 }): EChartsOption {
-  const { series, trend, drawn, highlighted } = input;
+  const { series, range, trend, drawn, highlighted, baseline } = input;
   const colors = input.colors ?? CHART_COLORS.light;
   const text = input.text ?? PLAIN_TEXT;
   const visible = visiblePoints(
     series.map((entry) => entry.points),
-    input.range,
+    range,
   );
+  const color = (entry: ChartSeries, i: number) =>
+    colors.series[entry.slot ?? i] ?? colors.text;
   const hasRightAxis = series.some((entry) => entry.axis === "right");
   const axisIndex = (entry: ChartSeries) => (entry.axis === "right" ? 1 : 0);
 
@@ -112,13 +141,13 @@ export function buildChartOptions(input: {
       type: "line",
       yAxisIndex: axisIndex(entry),
       data: points.map((point) => [point.period, point.value]),
-      showSymbol: false,
+      showSymbol: points.length <= FEW_POINTS,
       symbol: "circle",
       symbolSize: 8,
       lineStyle: { width: 2, cap: "round", join: "round" },
-      itemStyle: { color: colors.series[i] },
+      itemStyle: { color: color(entry, i) },
       endLabel:
-        series.length > 1
+        series.length > 1 && series.length <= MAX_END_LABELS
           ? {
               show: true,
               formatter: entry.label,
@@ -148,6 +177,8 @@ export function buildChartOptions(input: {
       i === 0 ? drawn : undefined,
     );
     if (data.length === 0) return [];
+    // With several lines, the colour tells which one a trend belongs to.
+    const trendColor = series.length > 1 ? color(entry, i) : colors.text;
     return [
       {
         id: `trend-${i}`,
@@ -158,23 +189,42 @@ export function buildChartOptions(input: {
         showSymbol: false,
         silent: true,
         tooltip: { show: false },
-        lineStyle: {
-          width: 1.5,
-          type: i === 0 ? "dashed" : "dotted",
-          color: colors.text,
-        },
-        itemStyle: { color: colors.text },
+        lineStyle: { width: 1.5, type: "dashed" },
+        itemStyle: { color: trendColor },
       },
     ];
   });
 
-  const names = [...lines, ...trends].map((line) => String(line.name));
+  const first = visible[0]?.[0];
+  const last = visible[0]?.at(-1);
+  const baselines: LineSeriesOption[] =
+    baseline && first && last
+      ? [
+          {
+            id: "baseline",
+            name: baseline.label,
+            type: "line",
+            data: [
+              [first.period, baseline.value],
+              [last.period, baseline.value],
+            ],
+            showSymbol: false,
+            silent: true,
+            tooltip: { show: false },
+            lineStyle: { width: 1 },
+            itemStyle: { color: colors.text },
+          },
+        ]
+      : [];
+  const longRange = range === "all" || RANGE_MONTHS[range] > 24;
+
   const yAxis = (side: "left" | "right") => {
     const owner = series.find((entry) => entry.axis === side);
     return {
       type: "value" as const,
       position: side,
       scale: true,
+      minInterval: 0.1, // the labels have one decimal
       name: hasRightAxis ? (owner?.axisName ?? owner?.label) : undefined,
       nameTextStyle: {
         color: colors.text,
@@ -195,16 +245,9 @@ export function buildChartOptions(input: {
       left: 8,
       right: 8,
       top: hasRightAxis ? 36 : 16,
-      bottom: names.length > 1 ? 40 : 8,
+      bottom: 8,
       outerBoundsMode: "same",
       outerBoundsContain: "axisLabel",
-    },
-    legend: {
-      show: names.length > 1,
-      data: names,
-      bottom: 0,
-      selectedMode: false,
-      textStyle: { color: colors.text },
     },
     tooltip: {
       trigger: "axis",
@@ -224,14 +267,30 @@ export function buildChartOptions(input: {
     },
     xAxis: {
       type: "time",
-      minInterval: YEAR_MS,
-      axisLabel: { color: colors.text, formatter: "{yyyy}", hideOverlap: true },
+      minInterval: (longRange ? 365 : 28) * DAY_MS,
+      axisLabel: {
+        color: colors.text,
+        formatter: longRange ? "{yyyy}" : "{MM}/{yyyy}",
+        hideOverlap: true,
+      },
       axisLine: { lineStyle: { color: colors.grid } },
       splitLine: { show: false },
     },
     yAxis: hasRightAxis ? [yAxis("left"), yAxis("right")] : [yAxis("left")],
-    series: [...lines, ...trends],
+    series: [...lines, ...baselines, ...trends],
   };
+}
+
+export type LegendEntry = { name: string; color: string; dashed: boolean };
+
+/** The names of all lines. Written below the chart as text, so that they can wrap. */
+export function legendEntries(options: EChartsOption): LegendEntry[] {
+  return [options.series ?? []].flat().map((line) => ({
+    name: String(line.name),
+    color:
+      typeof line.itemStyle?.color === "string" ? line.itemStyle.color : "",
+    dashed: line.lineStyle?.type === "dashed",
+  }));
 }
 
 function trendData(
