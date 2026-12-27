@@ -10,11 +10,11 @@ export function useSeriesFormat() {
   const t = useTranslations();
   const format = useFormatter();
 
-  const number = (value: number, decimals: number, signed = false) =>
+  const number = (value: number, decimals: number) =>
     format.number(value, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
-      signDisplay: signed ? "exceptZero" : "negative",
+      signDisplay: "negative",
     });
 
   return {

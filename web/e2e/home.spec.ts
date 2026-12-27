@@ -20,17 +20,6 @@ test("states where the latest quarter stands", async ({ page }) => {
   await expect(page.getByText(/27\.12\.2026/).first()).toBeVisible();
 });
 
-test("calculates a scenario", async ({ page }) => {
-  const scenario = page.getByRole("region", { name: "Szenario" });
-  await expect(
-    scenario.getByText("Rechenbeispiel, keine Prognose"),
-  ).toBeVisible();
-  await expect(scenario.getByRole("status")).toContainText("106,9 statt 106,9");
-  await scenario.getByLabel("Zins").fill("1");
-  await scenario.getByLabel("Preise").fill("-5");
-  await expect(scenario.getByRole("status")).toContainText("114,2 statt 106,9");
-});
-
 test("offers the values as a table", async ({ page }) => {
   const section = affordability(page);
   await section.getByText("Als Tabelle anzeigen").click();

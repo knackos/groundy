@@ -2,10 +2,8 @@ import { describe, expect, test } from "vitest";
 import { repeat, series } from "../../test/points";
 import {
   annuityFactor,
-  applyScenario,
   buildAffordabilityIndex,
   cheapPeriods,
-  quarterlyRate,
 } from "./affordability";
 
 describe("annuityFactor", () => {
@@ -21,30 +19,6 @@ describe("annuityFactor", () => {
 
   test("stays finite for rates that are zero except for rounding noise", () => {
     expect(annuityFactor(1e-16)).toBeCloseTo(1 / 360, 10);
-  });
-});
-
-describe("applyScenario", () => {
-  test("combines a rate and a price change", () => {
-    expect(
-      applyScenario({
-        index: 106.87,
-        ratePercent: 11.72 / 3,
-        rateDelta: 1,
-        priceDeltaPercent: -5,
-      }),
-    ).toBeCloseTo(114.23, 1);
-  });
-
-  test("limits the rate to zero", () => {
-    expect(
-      applyScenario({
-        index: 100,
-        ratePercent: 1,
-        rateDelta: -3,
-        priceDeltaPercent: 0,
-      }),
-    ).toBeCloseTo((100 * (1 / 360)) / annuityFactor(1), 6);
   });
 });
 
@@ -125,10 +99,4 @@ test("cheapPeriods returns the lowest fifth, rounded down", () => {
   const index = series("2020-01-01", 3, [5, 9, 1, 8, 7, 2, 6, 4, 3, 10, 11]);
   expect(cheapPeriods(index)).toEqual(new Set(["2020-07-01", "2021-04-01"]));
   expect(cheapPeriods([])).toEqual(new Set());
-});
-
-test("quarterlyRate averages the three months and needs all of them", () => {
-  const rates = series("2026-04-01", 1, [3.8, 3.9, 4.0, 4.1]);
-  expect(quarterlyRate(rates, "2026-04-01")).toBeCloseTo(3.9, 10);
-  expect(quarterlyRate(rates, "2026-07-01")).toBeNull();
 });

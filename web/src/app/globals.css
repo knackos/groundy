@@ -158,30 +158,6 @@ thead th {
   font-weight: 700;
 }
 
-.scenario {
-  max-width: 32rem;
-}
-
-.scenario label {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-
-.scenario label span {
-  min-width: 4rem;
-}
-
-.scenario input {
-  flex: 1;
-  min-width: 0;
-}
-
-.scenario-result {
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
 .tile-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));

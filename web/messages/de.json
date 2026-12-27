@@ -30,16 +30,6 @@
     "rateAxis": "Bauzins in %",
     "note": "Steigende Zinsen drücken auf die Preise, erzwingen aber keinen Rückgang. Vom 2. Quartal 2022 bis zum 1. Quartal 2024 fiel der Preisindex um rund 13 %."
   },
-  "scenario": {
-    "title": "Szenario",
-    "label": "Rechenbeispiel, keine Prognose",
-    "base": "Ausgangspunkt ist das {quarter} mit einem Bauzins von {rate}. Das Einkommen bleibt unverändert.",
-    "rate": "Zins",
-    "price": "Preise",
-    "rateChange": "{delta} Prozentpunkte, also {rate}",
-    "priceChange": "{delta} %",
-    "result": "Belastung {newValue} statt {oldValue}"
-  },
   "chart": {
     "range": "Zeitraum",
     "ranges": {

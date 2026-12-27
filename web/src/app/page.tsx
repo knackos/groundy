@@ -5,13 +5,11 @@ import {
   chartFields,
 } from "@/components/affordability-panel";
 import { IndicatorTile, TileHeading } from "@/components/indicator-tile";
-import { ScenarioForm } from "@/components/scenario-form";
 import { Loading, Section, Unavailable } from "@/components/section";
 import { SeriesChart } from "@/components/series-chart";
 import { SourceNote } from "@/components/source-note";
 import { TileGrid } from "@/components/tile-grid";
 import type { TileKey } from "@/components/tile-layout";
-import { quarterlyRate } from "@/domain/affordability";
 import type { SeriesView } from "@/read/market-reader";
 import { SLUGS } from "./kennzahlen/slugs";
 import { loadSeries } from "./load-series";
@@ -22,9 +20,6 @@ export default function Home() {
     <main>
       <Section title={t("affordability.title")} main>
         <Affordability />
-      </Section>
-      <Section title={t("scenario.title")}>
-        <Scenario />
       </Section>
       <Section title={t("pricesAndRates.title")}>
         <PricesAndRates />
@@ -75,29 +70,6 @@ const tileHref = (indicator: TileKey) => `/kennzahlen/${SLUGS[indicator]}`;
 async function Affordability() {
   const series = await loadSeries("affordability_index");
   return series ? <AffordabilityPanel series={series} /> : <Unavailable />;
-}
-
-async function Scenario() {
-  const [index, rates] = await Promise.all([
-    loadSeries("affordability_index"),
-    loadSeries("mortgage_rate"),
-  ]);
-  const latest = index?.points.at(-1);
-  const ratePercent =
-    latest && rates && quarterlyRate(rates.points, latest.period);
-  if (!index || !latest || typeof ratePercent !== "number") {
-    return <Unavailable />;
-  }
-  return (
-    <>
-      <ScenarioForm
-        quarter={latest.period}
-        index={latest.value}
-        ratePercent={ratePercent}
-      />
-      <SourceNote series={index} />
-    </>
-  );
 }
 
 async function PricesAndRates() {
