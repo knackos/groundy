@@ -1,0 +1,9 @@
+packages:
+  - web
+  - nextjs-guardrails
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+  lefthook: false
+  "@parcel/watcher": false
+  "@swc/core": false
