@@ -34,7 +34,12 @@ test("town and facilities of a point come from one request", async () => {
   ]);
   expect(townKey).toBe("09162000");
   expect(facilities.found.map(({ kind }) => kind)).toContain("railway");
-  expect(facilities.missing).toEqual(["motorway", "main_road", "fuel"]);
+  expect(facilities.missing).toEqual([
+    "motorway",
+    "main_road",
+    "fuel",
+    "large_building",
+  ]);
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 

@@ -103,7 +103,7 @@ test("the address page contacts the map server and nobody else", async ({
     if (/^http/.test(protocol)) hosts.add(origin);
   });
   await fakeMapHost(page);
-  await page.goto("/location/details?lat=48.14020&lon=11.56000");
+  await page.goto("/location/details?lat=48.13920&lon=11.56200");
   await expect(page.locator(".map-number")).toHaveCount(3);
   await page.waitForLoadState("networkidle");
   expect(problems).toEqual([]);

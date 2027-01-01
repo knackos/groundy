@@ -399,7 +399,7 @@ const expectHouse = async (page: Page) => {
   await expect(building).toContainText("eher ungünstig");
   const missing = lines(page, LOCATION).filter({ hasText: "Nicht gefunden:" });
   await expect(missing).toContainText("Tankstelle");
-  await expect(missing).toContainText("500");
+  await expect(missing).toContainText("300");
   await expect(missing).toContainText("Einträge können fehlen");
   await expect(missing).not.toContainText(MARKS);
 
@@ -457,19 +457,34 @@ test("what is not known about noise is told apart and never marked", async ({
   );
 });
 
+test("several facilities share one line and count once", async ({ page }) => {
+  await page.goto("/location?lat=48.13920&lon=11.56200");
+  await open(page, LOCATION);
+  const around = line(page, LOCATION, "Im Umkreis von 300 m");
+  await expect(around).toHaveCount(1);
+  for (const kind of ["Großes Gebäude", "Einkaufszentrum", "Bahnstrecke"]) {
+    await expect(around).toContainText(kind);
+  }
+  await expect(around.locator(".mark")).toHaveCount(1);
+  await expect(around).toContainText("eher ungünstig");
+  await expect(around).toContainText("Zählt als eine Kennzahl");
+  await expect(
+    lines(page, LOCATION).filter({ hasText: "Bahnstrecke" }),
+  ).toHaveCount(1);
+});
+
 test("a slow source holds up only its own lines", async ({ page }) => {
   // The recorded surroundings of this point come late.
   await page.goto(BERLIN, { waitUntil: "commit" });
   await open(page, BUY, LOCATION);
   await expect(line(page, LOCATION, "Sonne")).toContainText("neutral");
   await expect(line(page, BUY, "Bauzins")).toContainText("4,26 %");
-  await expect(line(page, LOCATION, "Im Umkreis von 500 m")).toContainText(
+  await expect(line(page, LOCATION, "Im Umkreis von 300 m")).toContainText(
     "Daten werden geladen",
   );
-  await expect(line(page, LOCATION, "Im Umkreis von 500 m")).toHaveCount(0);
-  await expect(
-    lines(page, LOCATION).filter({ hasText: "Bahnstrecke" }),
-  ).not.toHaveCount(0);
+  await expect(line(page, LOCATION, "Im Umkreis von 300 m")).toContainText(
+    "Hauptstraße B 2",
+  );
 });
 
 test("results do not wait for slow noise maps and add them later", async ({

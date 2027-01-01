@@ -10,11 +10,16 @@ import {
 } from "./environment-tiles";
 import { Distance, FacilityName } from "./facility-list";
 import { IndicationLine, Line } from "./indication-line";
-import { indicateClimate, indicateNoise } from "./indications";
+import {
+  indicateClimate,
+  indicateFacilities,
+  indicateNoise,
+} from "./indications";
 
-/** What was found around a point, one line each, and in one line what was not. */
+/** What was found around a point, together in one line with one mark, and what was not. */
 export function FacilityLines({ found, missing, own }: Facilities) {
   const t = useTranslations();
+  const indication = indicateFacilities({ found });
   return (
     <ul className="indications">
       {own.map(({ kind, floors }, index) => (
@@ -23,14 +28,18 @@ export function FacilityLines({ found, missing, own }: Facilities) {
           value={t(`location.own.${kind}`, { floors: floors ?? 0 })}
         />
       ))}
-      {found.map((row) => (
+      {indication && (
         <IndicationLine
-          key={row.kind}
-          name={<FacilityName {...row} />}
-          value={<Distance metres={row.metres} />}
-          indication={{ mark: "unfavourable", reason: "facility" }}
+          name={t("location.around", { metres: RADIUS_METRES })}
+          value={found.map((row) => (
+            <span key={row.kind} className="facility-entry">
+              <FacilityName {...row} /> <Distance metres={row.metres} />
+            </span>
+          ))}
+          note={t("overview.countsOnce")}
+          indication={indication}
         />
-      ))}
+      )}
       {missing.length > 0 && (
         <Line
           value={t("overview.notFound", {

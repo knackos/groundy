@@ -170,6 +170,7 @@
     "reading": "Seit {period}: höher als in {percent} % der Werte, Trend {trend}",
     "growthReading": "Veränderung gegenüber dem Vorjahresquartal. {reading}, Durchschnitt {average}",
     "notFound": "Nicht gefunden: {kinds}",
+    "countsOnce": "Zählt als eine Kennzahl, egal wie viel gefunden wurde",
     "neighbour": "Wert des nächsten Feldes, etwa {metres}\u00a0m entfernt",
     "years": "Mittel {from}–{to}",
     "townUnknown": "Der Ort dieses Punktes ist nicht bekannt.",
