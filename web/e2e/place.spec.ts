@@ -51,6 +51,7 @@ test("a municipality in a district shows four levels", async ({ page }) => {
     .first()
     .click();
   await expect(page).toHaveURL(/\/places\/\d{8}$/);
+  await page.getByRole("heading", { name: /^Ort: / }).click();
   await page.getByRole("link", { name: "Details zum Ort" }).click();
   await expect(page).toHaveURL(/\/places\/\d{8}\/figures$/);
   await expect(section(page, "Einwohner").getByRole("row")).toHaveCount(5);

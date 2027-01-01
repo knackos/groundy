@@ -1,11 +1,19 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Suspense, use, useId, type ReactNode } from "react";
 import { HelpIcon } from "./indication-line";
 import { MarkText } from "./mark-text";
 import { useRange } from "./range-control";
-import { groupResult, tally, type Figure, type Result } from "./results";
+import {
+  GROUP_WEIGHT,
+  groupResult,
+  MARK_WEIGHT,
+  overallResult,
+  type Figure,
+  type GroupKey,
+  type Result,
+} from "./results";
 
 /** `later`: figures of a slow source. Until they are there, the result goes without them and says so. */
 type Late = { later?: Promise<Figure[]> };
@@ -57,9 +65,15 @@ function ResultText({ result }: { result: Result | null }) {
 }
 
 /** `figures` is `null` if the group still needs an input. */
-export type VerdictGroup = { title: string; figures: Figure[] | null };
+export type VerdictGroup = {
+  group: GroupKey;
+  title: string;
+  figures: Figure[] | null;
+  /** The figures of the slow source belong here. */
+  takesLater?: boolean;
+};
 
-/** What all groups say together, each one counting the same. `later` belongs to the last group. */
+/** What all groups say together, each with its weight. */
 export function OverallVerdict({
   groups,
   later,
@@ -79,8 +93,8 @@ function OverallWithAll({
   const more = use(later);
   return (
     <ShownOverall
-      groups={groups.map((group, index) =>
-        index === groups.length - 1 && group.figures
+      groups={groups.map((group) =>
+        group.takesLater && group.figures
           ? { ...group, figures: [...group.figures, ...more] }
           : group,
       )}
@@ -97,7 +111,8 @@ function ShownOverall({
 }) {
   const t = useTranslations("overview");
   const range = useRange();
-  const results = groups.map(({ title, figures }) => ({
+  const results = groups.map(({ group, title, figures }) => ({
+    group,
     title,
     asked: figures !== null,
     ...groupResult(figures ?? [], range),
@@ -105,7 +120,7 @@ function ShownOverall({
   return (
     <>
       <p className="overall-result">
-        <ResultText result={tally(results.map(({ result }) => result))} />
+        <ResultText result={overallResult(results)} />
       </p>
       <ul className="overall-groups">
         {results.map(({ title, asked, result }) => (
@@ -140,10 +155,47 @@ export function OverallSection({ children }: { children: ReactNode }) {
           <span>{t("disclaimer")}</span>
           <HelpIcon />
         </summary>
-        <p>
-          <strong>{t("methodTitle")}</strong> {t("method")} {t("rangeNote")}
-        </p>
+        <Method />
       </details>
     </section>
+  );
+}
+
+/** How the overall indication comes about, with the weights that are really used. */
+function Method() {
+  const t = useTranslations("overview");
+  const format = useFormatter();
+  const shown = (weight: number) =>
+    format.number(weight, { minimumFractionDigits: 1 });
+  const groups = Object.entries(GROUP_WEIGHT) as [GroupKey, number][];
+  const names = {
+    location: t("groups.location"),
+    buy: t("groups.buyShort"),
+    town: t("groups.town"),
+    economy: t("groups.economyShort"),
+  };
+  return (
+    <>
+      <p>
+        <strong>{t("methodTitle")}</strong>{" "}
+        {t("method", {
+          favourable: shown(MARK_WEIGHT.favourable),
+          unfavourable: shown(MARK_WEIGHT.unfavourable),
+          undecided: shown(MARK_WEIGHT.undecided),
+        })}
+      </p>
+      <p>{t("methodGroups")}</p>
+      <ul>
+        {groups.map(([group, weight]) => (
+          <li key={group}>
+            {names[group]}: {shown(weight)}
+          </li>
+        ))}
+      </ul>
+      <p>{t("methodCombined")}</p>
+      <p>
+        {t("methodNotCounted")} {t("rangeNote")}
+      </p>
+    </>
   );
 }

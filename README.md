@@ -78,7 +78,7 @@ The passwords take effect when the database starts for the first time. If you ch
 
 ## Overview and details
 
-The first page, the page of a town and the page of an address show the same overview: grouped figures, each marked as rather favourable, rather unfavourable or neutral for a buyer. The help icon of a figure unfolds its trend and the reason; the details show the same text. Each group has a result, and the overall indication follows from the groups, each counting the same. The marks refer to the time frame that the visitor chooses for overviews and charts alike. The curves, tables, tiles, the map and the sources are one step further.
+The first page, the page of a town and the page of an address show the same overview: grouped figures, each marked as rather favourable, rather unfavourable or neutral for a buyer. The groups are closed at first, only the overall indication is always open. The help icon of a figure unfolds its trend and the reason; the details show the same text. Each group has a result, and the overall indication follows from the groups, each with its own weight. The marks refer to the time frame that the visitor chooses for overviews and charts alike. The curves, tables, tiles, the map and the sources are one step further.
 
 | Overview | Details |
 |---|---|

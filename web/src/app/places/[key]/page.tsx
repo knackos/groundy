@@ -6,7 +6,7 @@ import { placeLevels } from "@/components/place-levels";
 import { PlaceSearch } from "@/components/place-search";
 import { Unavailable } from "@/components/section";
 import { loadPlace } from "../../load-place";
-import { EmptyGroup, MarketGroups, Overview, TownGroup } from "../../overview";
+import { Overview, TownGroup } from "../../overview";
 import { townFigures } from "../../overview-figures";
 import { placeHref } from "../href";
 
@@ -32,11 +32,10 @@ export default async function PlacePage(props: Props) {
         <>
           <h1>{place.municipality.name}</h1>
           <RememberOverview href={placeHref(place.municipality.key)} />
-          <Overview town={townFigures(placeLevels(place))}>
-            <MarketGroups />
-            <TownGroup place={place} />
-            <EmptyGroup kind="location" />
-          </Overview>
+          <Overview
+            town={townFigures(placeLevels(place))}
+            townGroup={<TownGroup place={place} />}
+          />
         </>
       ) : (
         <Unavailable />
