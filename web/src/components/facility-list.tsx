@@ -4,6 +4,7 @@ import type { Facilities, FacilityRow } from "@/domain/facilities";
 /** Everything the map shows, as text. The numbers are the same as on the map. */
 export function FacilityList({ found, missing, own }: Facilities) {
   const t = useTranslations("location");
+  const reasons = useTranslations("overview.reasons");
   return (
     <>
       {own.map(({ kind, floors }, index) => (
@@ -23,6 +24,7 @@ export function FacilityList({ found, missing, own }: Facilities) {
           </li>
         ))}
       </ul>
+      {found.length > 0 && <p>{reasons("facility")}</p>}
       <p className="source-note">
         {t("source")}{" "}
         <a href="https://www.openstreetmap.org/copyright" rel="noreferrer">

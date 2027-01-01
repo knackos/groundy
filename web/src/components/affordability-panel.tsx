@@ -2,7 +2,9 @@ import { useTranslations } from "next-intl";
 import type { SeriesView } from "@/read/market-reader";
 import { chartFields } from "./chart-fields";
 import { useSeriesFormat } from "./format";
+import { lineSeries } from "./line-series";
 import { SeriesChart } from "./series-chart";
+import { SeriesReading } from "./series-line";
 import { SourceNote } from "./source-note";
 
 /** The index is scaled so that this is its average, see buildAffordabilityIndex. */
@@ -30,6 +32,7 @@ export function AffordabilityPanel({ series }: { series: SeriesView }) {
           year,
         })}
       </p>
+      <SeriesReading series={lineSeries(series)} />
       <ul className="reading-help">
         <li>{t("high")}</li>
         <li>{t("low")}</li>

@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { chartFields } from "@/components/chart-fields";
 import { connectedParts } from "@/components/chart-options";
 import { IndicatorNote } from "@/components/indicator-note";
+import { lineSeries } from "@/components/line-series";
 import { OverviewLink } from "@/components/overview-link";
 import {
   placeLevels,
@@ -16,6 +17,7 @@ import { PlaceTable } from "@/components/place-table";
 import { RangeControl } from "@/components/range-control";
 import { Section, Unavailable } from "@/components/section";
 import { SeriesChart } from "@/components/series-chart";
+import { SeriesReading } from "@/components/series-line";
 import { SourceNote } from "@/components/source-note";
 import type { SeriesView } from "@/read";
 import type { RegionalIndicator } from "@/sources/catalogue";
@@ -94,6 +96,7 @@ function FigureDetails({
       {charted !== place && (
         <p>{t("place.other", { place: place.level.name, region })}</p>
       )}
+      <SeriesReading series={lineSeries(series)} />
       <SeriesChart
         name={`${t(`indicators.${indicator}`)}, ${region}`}
         series={[{ ...chartFields(series), label: level.name, axis: "left" }]}

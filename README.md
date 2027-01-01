@@ -78,7 +78,7 @@ The passwords take effect when the database starts for the first time. If you ch
 
 ## Overview and details
 
-The first page, the page of a town and the page of an address show the same overview: grouped figures, each marked as rather favourable, rather unfavourable or neutral for a buyer, with the reason. Each group has a result, and the overall indication follows from the groups, each counting the same. The marks refer to the time frame that the visitor chooses for overviews and charts alike. The curves, tables, tiles and the map are one step further.
+The first page, the page of a town and the page of an address show the same overview: grouped figures, each marked as rather favourable, rather unfavourable or neutral for a buyer. The help icon of a figure unfolds its trend and the reason; the details show the same text. Each group has a result, and the overall indication follows from the groups, each counting the same. The marks refer to the time frame that the visitor chooses for overviews and charts alike. The curves, tables, tiles, the map and the sources are one step further.
 
 | Overview | Details |
 |---|---|
@@ -139,7 +139,7 @@ Pages and components only know the `MarketReader` interface. Calculations, sourc
 
 ## Data sources
 
-European Central Bank, Deutsche Bundesbank, the Federal Statistical Office (Destatis, directly and through the Bundesbank), Eurostat and the statistics of the Federal Employment Agency (Bundesagentur für Arbeit). Their terms require naming the source, which is shown next to every value. Our own calculations are marked as such.
+European Central Bank, Deutsche Bundesbank, the Federal Statistical Office (Destatis, directly and through the Bundesbank), Eurostat and the statistics of the Federal Employment Agency (Bundesagentur für Arbeit). Their terms require naming the source, which the detail views show next to every value. The overviews link to them. Our own calculations are marked as such.
 
 Postcodes come from [OpenPLZ](https://www.openplzapi.org/), which takes them from OpenStreetMap: © OpenStreetMap contributors, available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). Anyone who passes on the postcode table must keep this licence.
 

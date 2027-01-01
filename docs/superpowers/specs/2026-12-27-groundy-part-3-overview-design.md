@@ -127,3 +127,28 @@ Requested and confirmed by the owner after trying the first version **[Decided]*
 - Figures without a mark do not count and are named, for example "Nicht berücksichtigt: Lärm Schiene". Facilities that were not found are not named, as they are no gap **[Call]**.
 - A group without an input does not count. Slow noise maps are added when they arrive; until then the result says that they are still loading.
 - Without JavaScript the address page shows everything for 10 years, without the choice.
+
+## 9. Compact overview (2027-01-01)
+
+Requested by the owner after trying it on the phone **[Decided]**. This replaces "the existing sentence about ten years and trend, the mark and its reason" and "Each group names its sources once" in section 2.
+
+- A line shows name, value, period and mark. Its help icon unfolds the sentence about the time frame and the reason. The whole line can be tapped, and it works by keyboard and without JavaScript **[Call]**.
+- What is missing stays visible: without a value the line says why, and a value without a mark says "keine Aussage" **[Call]**. Values of another level and outdated ones are still labelled in the line.
+- The detail views show the same text for each figure. The tiles on `/market` keep their short neutral sentence; the page of each indicator has the full text **[Call]**.
+- Sources appear in the detail views only. Every group with data links to them.
+- How the overall indication comes about unfolds as well. "Keine Empfehlung" stays visible.
+
+## 10. Growth next to its average (2027-01-01)
+
+Requested by the owner **[Decided]**. This replaces the rule for BIP growth in sections 3 and 8.
+
+- The latest value is compared with the average of the chosen period: "eher günstig" from 0.5 percentage points above, "eher ungünstig" from 0.5 below, otherwise neutral. Before, any average from 0.3 % counted as good, which is very little for growth over a year.
+- The help and the page of the indicator say that the value is the change from the same quarter of the year before, and name the average.
+
+## 11. Overview like a table (2027-01-01)
+
+Requested by the owner **[Decided]**. Names stand on the left, and all marks of the page start in one column on the right. "Gesamteindruck" and its result share a row, followed by one short row for each group. The help icon next to "Keine Empfehlung" unfolds how the result comes about.
+
+## 12. Fewer figures for "Kaufzeitpunkt" (2027-01-01)
+
+Requested by the owner **[Decided]**. The overview no longer shows Leitzins and Pfandbriefrendite, so they no longer count for its results. Both stay on `/market` and keep their own pages. Bauzins is the only interest rate of the overview; the rule that interest rates count as one figure stays for the case that one returns.

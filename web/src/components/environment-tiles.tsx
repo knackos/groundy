@@ -2,6 +2,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { Noise, NoiseKind, NoiseLevel } from "@/domain/noise";
 import type { Climate, ClimateValue } from "@/read";
+import { indicateClimate, indicateNoise } from "./indications";
 import { Loading, Unavailable } from "./section";
 
 export type ClimateKind = keyof Climate;
@@ -12,7 +13,7 @@ const DIGITS: Record<ClimateKind, number> = {
   wind: 1,
 };
 const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
-export const LICENCES: Record<ClimateKind, string> = {
+const LICENCES: Record<ClimateKind, string> = {
   sun: CC_BY,
   precipitation: CC_BY,
   wind: "https://www.gesetze-im-internet.de/geonutzv/",
@@ -42,7 +43,7 @@ export function LoadingTile({ kind }: { kind: ClimateKind | NoiseKind }) {
   );
 }
 
-/** The long-term mean at the point, next to the one of Germany, without judging it. */
+/** The long-term mean at the point, next to the one of Germany, and what it means for a buyer. */
 export function ClimateTile({
   kind,
   climate,
@@ -52,20 +53,25 @@ export function ClimateTile({
 }) {
   return (
     <Tile kind={kind}>
-      {climate ? <ClimateText kind={kind} {...climate} /> : <Unavailable />}
+      {climate ? (
+        <ClimateText kind={kind} climate={climate} />
+      ) : (
+        <Unavailable />
+      )}
     </Tile>
   );
 }
 
 function ClimateText({
   kind,
-  value,
-  average,
-  from,
-  to,
-  metresAway,
-}: ClimateValue & { kind: ClimateKind }) {
+  climate,
+}: {
+  kind: ClimateKind;
+  climate: ClimateValue;
+}) {
   const t = useTranslations("environment");
+  const reasons = useTranslations("overview.reasons");
+  const { value, average, from, to, metresAway } = climate;
   const number = useClimateNumber(kind);
   // As text: a year is written without a separator.
   const years = { from: `${from}`, to: `${to}` };
@@ -79,6 +85,9 @@ function ClimateText({
         </p>
       )}
       <p>{t(`averages.${kind}`, { value: number(average) })}</p>
+      {value !== null && (
+        <p>{reasons(indicateClimate(kind, climate).reason)}</p>
+      )}
       {metresAway !== undefined && (
         <p>{t("neighbour", { metres: metresAway })}</p>
       )}
@@ -131,6 +140,8 @@ export function ClimateAmount({
 /** The official levels of day and night. A gap in the map must not look like silence. */
 export function NoiseTile({ kind, noise }: { kind: NoiseKind; noise: Noise }) {
   const t = useTranslations("environment");
+  const reasons = useTranslations("overview.reasons");
+  const { mark, reason } = indicateNoise(noise);
   return (
     <Tile kind={kind}>
       <p>
@@ -139,6 +150,7 @@ export function NoiseTile({ kind, noise }: { kind: NoiseKind; noise: Noise }) {
       <p>
         {t("night")} <Level level={noise.night} />
       </p>
+      {mark && <p>{reasons(reason)}</p>}
       {(noise.day === "unmapped" || noise.night === "unmapped") && (
         <p>{t(`unmappedNote.${kind}`)}</p>
       )}

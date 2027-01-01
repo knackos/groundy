@@ -33,7 +33,12 @@ test("the first page shows four groups and no chart", async ({ page }) => {
     "Ort",
     LOCATION,
   ]);
-  await expect(lines(page, BUY)).toHaveCount(6);
+  await expect(lines(page, BUY).locator(".indication-name")).toHaveText([
+    "Belastung",
+    "Bauzins",
+    "Preisindex",
+    "Inflation",
+  ]);
   await expect(lines(page, ECONOMY)).toHaveCount(5);
   await expect(group(page, "Ort")).toContainText(
     "Bitte oben einen Ort oder eine Postleitzahl eingeben.",
@@ -46,29 +51,117 @@ test("the first page shows four groups and no chart", async ({ page }) => {
   await expect(page.locator(".chart-canvas, canvas, polyline")).toHaveCount(0);
 });
 
-test("a line has value, period, trend, mark and reason", async ({ page }) => {
+test("a line has value, period and mark, its help trend and reason", async ({
+  page,
+}) => {
   await page.goto("/");
   const rate = line(page, BUY, "Bauzins");
   await expect(rate).toContainText("4,26 %");
   await expect(rate).toContainText("Oktober 2026 (vorläufig)");
-  await expect(rate).toContainText(
+  await expect(rate).toContainText("− eher ungünstig");
+
+  const help = rate.getByText(/Steigende Zinsen machen Kredite teurer\./);
+  await expect(help).toBeHidden();
+  await rate.locator(".help-icon").click();
+  await expect(help).toBeVisible();
+  await expect(help).toContainText(
     "Seit Oktober 2016: höher als in 100 % der Werte, Trend steigend",
   );
-  await expect(rate).toContainText("− eher ungünstig");
-  await expect(rate).toContainText("Steigende Zinsen machen Kredite teurer.");
-  await expect(group(page, BUY)).toContainText("Quelle: Deutsche Bundesbank");
-  await expect(group(page, BUY)).toContainText("Quelle: EZB-Statistiken");
+  // By keyboard as well.
+  await rate.locator("summary").press("Enter");
+  await expect(help).toBeHidden();
+});
+
+test("growth says what it is compared with", async ({ page }) => {
+  const text =
+    /Veränderung gegenüber dem Vorjahresquartal\. Seit .*, Durchschnitt 0,8\s% · Die Wirtschaft entwickelt sich etwa wie im Durchschnitt des Zeitraums\./;
+  await page.goto("/");
+  const growth = line(page, ECONOMY, "Wirtschaftswachstum (BIP)");
+  await expect(growth.getByText(text)).toBeHidden();
+  await growth.locator("summary").click();
+  await expect(growth.getByText(text)).toBeVisible();
+  await page.goto("/indicators/gdp-growth");
+  await expect(page.getByText(text)).toBeVisible();
+});
+
+test("the details explain a figure like the help of the overview", async ({
+  page,
+}) => {
+  const rate =
+    "Seit Oktober 2016: höher als in 100 % der Werte, Trend steigend · Steigende Zinsen machen Kredite teurer.";
+  await page.goto("/indicators/mortgage-rate");
+  await expect(page.getByText(rate)).toBeVisible();
+  await range(page).getByLabel("5 Jahre").check();
+  await expect(page.getByText(/^Seit Oktober 2021: /)).toBeVisible();
+  await range(page).getByLabel("10 Jahre").check();
+
+  await page.goto("/market");
+  await expect(
+    page.getByText(/Die Rate belastet das Einkommen stärker/),
+  ).toBeVisible();
+  await page.goto("/places/01002000/figures");
+  await expect(
+    page.getByRole("region", { name: "Arbeitslosenquote" }),
+  ).toContainText(/Seit .*: höher als in \d+ % der Werte/);
+  await page.goto(HOUSE.replace("/location", "/location/details"));
+  for (const text of [
+    "Mehr Sonne als im deutschen Durchschnitt.",
+    "Hier ist Verkehrslärm amtlich kartiert.",
+    "Kann Lärm, Verkehr oder Schatten bringen.",
+  ]) {
+    await expect(page.getByText(text).first()).toBeVisible();
+  }
+});
+
+test("figures that are not in the overview stay in the details", async ({
+  page,
+}) => {
+  await page.goto("/market");
+  for (const name of ["Leitzins", "Pfandbriefrendite"]) {
+    await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
+  }
+  await page.goto("/indicators/deposit-rate");
+  await expect(
+    page.getByText(/^Seit .*: höher als in .* Kein klares Bild/),
+  ).toBeVisible();
+  await page.goto("/indicators/pfandbrief-yield");
+  await expect(
+    page.getByText(/Steigende Zinsen machen Kredite teurer\./),
+  ).toBeVisible();
+});
+
+test("only the details name the sources", async ({ page }) => {
+  for (const path of ["/", "/places/01002000", HOUSE]) {
+    await page.goto(path);
+    await expect(page.getByText("Daten werden geladen")).toHaveCount(0);
+    await expect(page.getByRole("main")).not.toContainText(/Quellen?:/);
+  }
+  await page.goto("/market");
+  await expect(page.getByRole("main")).toContainText(
+    "Quelle: Deutsche Bundesbank",
+  );
+  await expect(page.getByRole("main")).toContainText("Quelle: EZB-Statistiken");
+  await page.goto("/places/01002000/figures");
+  await expect(page.getByRole("main")).toContainText("Quelle:");
+  await page.goto(HOUSE.replace("/location", "/location/details"));
+  for (const name of [
+    /OpenStreetMap/,
+    "Deutscher Wetterdienst",
+    "Umweltbundesamt",
+  ]) {
+    await expect(
+      page.getByRole("main").getByRole("link", { name }).first(),
+    ).toBeVisible();
+  }
 });
 
 test("every figure is judged by its rule", async ({ page }) => {
   await page.goto("/");
   for (const [name, figure, mark] of [
     [BUY, "Belastung", "eher ungünstig"],
-    [BUY, "Pfandbriefrendite", "eher ungünstig"],
-    [BUY, "Leitzins", "neutral"],
     [BUY, "Preisindex", "eher ungünstig"],
     [BUY, "Inflation", "neutral"],
-    [ECONOMY, "Wirtschaftswachstum (BIP)", "eher günstig"],
+    [ECONOMY, "Wirtschaftswachstum (BIP)", "neutral"],
     [ECONOMY, "Arbeitslosenquote", "eher ungünstig"],
     [ECONOMY, "Firmeninsolvenzen", "neutral"],
     [ECONOMY, "Einwohner", "neutral"],
@@ -86,20 +179,20 @@ const overall = (page: Page) =>
   page.getByRole("region", { name: "Gesamteindruck" });
 const verdict = (page: Page, name: string | RegExp) =>
   group(page, name).locator(".verdict");
-const range = (page: Page) => page.getByRole("group", { name: "Zeitraum" });
+const range = (page: Page) => page.getByRole("group", { name: /^Zeitraum/ });
 
 test("the overall indication follows from the results of the groups", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(verdict(page, BUY)).toContainText("eher ungünstig");
-  await expect(verdict(page, ECONOMY)).toContainText("gemischt");
+  await expect(verdict(page, ECONOMY)).toContainText("eher ungünstig");
   await expect(overall(page).locator(".overall-result")).toContainText(
     "eher ungünstig",
   );
   await expect(overall(page).getByRole("listitem")).toHaveText([
-    /Kaufzeitpunkt in Deutschland.*eher ungünstig/,
-    /Wirtschaft in Deutschland.*gemischt/,
+    /^Kaufzeitpunkt.*eher ungünstig/,
+    /^Wirtschaft.*eher ungünstig/,
     /Ort.*noch keine Eingabe/,
     /Lage und Umwelt.*noch keine Eingabe/,
   ]);
@@ -172,7 +265,7 @@ test("a town fills its group and names the level of other values", async ({
   );
   await expect(verdict(page, town)).toContainText("eher günstig");
   await expect(overall(page).locator(".overall-result")).toContainText(
-    "gemischt",
+    "eher ungünstig",
   );
   await expect(line(page, BUY, "Bauzins")).toContainText("4,26 %");
   await expect(group(page, LOCATION)).toContainText(
@@ -197,6 +290,31 @@ test("a town without a rate of its own never passes off that of the district", a
   await expect(
     line(page, /^Ort: Neuenkirchen/, "Arbeitslosenquote"),
   ).toContainText("(Kreis)");
+});
+
+test("all marks start in one column", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(HOUSE);
+  await expect(page.getByText("Daten werden geladen")).toHaveCount(0);
+  const starts = await page
+    .locator(".indication-sign")
+    .evaluateAll((signs) =>
+      signs.map((sign) => Math.round(sign.getBoundingClientRect().left)),
+    );
+  expect(starts.length).toBeGreaterThan(20);
+  expect(new Set(starts).size).toBe(1);
+
+  // A long word does not run into the help icon.
+  const gaps = await page
+    .locator(".indication-row:has(.mark)")
+    .evaluateAll((rows) =>
+      rows.map((row) => {
+        const edge = (name: string) =>
+          row.querySelector(name)?.getBoundingClientRect();
+        return (edge(".help-icon")?.left ?? 0) - (edge(".mark")?.right ?? 0);
+      }),
+    );
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
 });
 
 test("overviews fit a narrow phone", async ({ page }) => {
@@ -242,15 +360,6 @@ test("an address fills all four groups", async ({ page }) => {
   await page.goto(HOUSE);
   await expectHouse(page);
   await expect(line(page, LOCATION, "Sonne")).toContainText("2016–2025");
-  for (const name of [
-    /OpenStreetMap/,
-    "Deutscher Wetterdienst",
-    "Umweltbundesamt",
-  ]) {
-    await expect(
-      group(page, LOCATION).getByRole("link", { name }),
-    ).toBeVisible();
-  }
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,

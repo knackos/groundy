@@ -1,21 +1,21 @@
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { ClimateKind } from "@/components/environment-tiles";
 import { IndicationLine, LoadingLine } from "@/components/indication-line";
 import type { Overviewed } from "@/components/indications";
 import {
   ClimateLine,
   FacilityLines,
-  LocationSources,
   NoiseLine,
 } from "@/components/location-lines";
+import { lineSeries } from "@/components/line-series";
 import { OverviewGroup } from "@/components/overview-group";
 import { placeLevels, type PlaceLevel } from "@/components/place-levels";
 import { RangeControl } from "@/components/range-control";
 import type { Figure } from "@/components/results";
 import { Loading, Part, Unavailable } from "@/components/section";
-import { SeriesLine, type LineSeries } from "@/components/series-line";
+import { SeriesLine } from "@/components/series-line";
 import {
   GroupVerdict,
   OverallSection,
@@ -24,7 +24,7 @@ import {
 import { RADIUS_METRES } from "@/domain/facilities";
 import type { LatLon } from "@/domain/geo";
 import type { NoiseKind } from "@/domain/noise";
-import type { Place, SeriesView } from "@/read";
+import type { Place } from "@/read";
 import type { RegionalIndicator } from "@/sources/catalogue";
 import {
   isAbroad,
@@ -52,8 +52,6 @@ const MARKET = {
     indicators: [
       "affordability_index",
       "mortgage_rate",
-      "deposit_rate",
-      "pfandbrief_yield",
       "house_price_index",
       "inflation",
     ],
@@ -87,7 +85,7 @@ export function Overview({
   return (
     <>
       {/* Without JavaScript nothing could be chosen. */}
-      {!complete && <RangeControl legend={t("range")} note={t("rangeNote")} />}
+      {!complete && <RangeControl legend={t("range")} />}
       <OverallSection>
         <Part complete={complete}>
           <Overall town={town} location={location} complete={complete} />
@@ -118,8 +116,8 @@ async function Overall({
   return (
     <OverallVerdict
       groups={[
-        { title: t("buy"), figures: buy },
-        { title: t("economy"), figures: economy },
+        { title: t("buyShort"), figures: buy },
+        { title: t("economyShort"), figures: economy },
         { title: t("town"), figures: ofTown },
         {
           title: t("location"),
@@ -170,11 +168,6 @@ export function MarketGroups({ complete = false }: { complete?: boolean }) {
           </Part>
         }
         details={{ href, label: t(`overview.details.${group}`) }}
-        sources={
-          <Part complete={complete} fallback={null}>
-            <Sources series={indicators.map((key) => loadSeries(key))} />
-          </Part>
-        }
       >
         <ul className="indications">
           {indicators.map((indicator) => (
@@ -194,28 +187,10 @@ export function MarketGroups({ complete = false }: { complete?: boolean }) {
 
 async function MarketLine({ indicator }: { indicator: Overviewed }) {
   const t = await getTranslations("indicators");
+  const series = await loadSeries(indicator);
   return (
-    <SeriesLine
-      name={t(indicator)}
-      series={lineSeries(await loadSeries(indicator))}
-    />
+    <SeriesLine name={t(indicator)} series={series && lineSeries(series)} />
   );
-}
-
-/** The part of a series that is sent to the browser. */
-function lineSeries(series: SeriesView | null): LineSeries | null {
-  if (!series) return null;
-  const { indicator, points, frequency, unit, decimals } = series;
-  const { flatThreshold, stale } = series;
-  return {
-    indicator,
-    points,
-    frequency,
-    unit,
-    decimals,
-    flatThreshold,
-    stale,
-  };
 }
 
 /** How a town is doing. */
@@ -241,16 +216,6 @@ export function TownGroup({
         href: placeFiguresHref(key),
         label: t("overview.details.town"),
       }}
-      sources={
-        <Part complete={complete} fallback={null}>
-          <Sources
-            series={PLACE_INDICATORS.map(
-              async (indicator) =>
-                (await closest(indicator, levels))?.series ?? null,
-            )}
-          />
-        </Part>
-      }
     >
       <ul className="indications">
         {PLACE_INDICATORS.map((indicator) => (
@@ -279,7 +244,7 @@ async function TownLine({
   return (
     <SeriesLine
       name={t(indicator)}
-      series={lineSeries(row?.series ?? null)}
+      series={row?.series ? lineSeries(row.series) : null}
       level={row?.level === levels[0] ? undefined : row?.level}
     />
   );
@@ -357,7 +322,6 @@ export function LocationGroup({
         href: locationDetailsHref(at, address),
         label: t("overview.details.location"),
       }}
-      sources={<LocationSources />}
     >
       <Part
         complete={complete}
@@ -423,25 +387,4 @@ async function NoiseAt({
 }) {
   const noise = await noiseAt(at, kind, complete);
   return noise && <NoiseLine kind={kind} noise={noise} />;
-}
-
-/** Each source of a group once. */
-async function Sources({ series }: { series: Promise<SeriesView | null>[] }) {
-  const urls = new Map(
-    (await Promise.all(series)).flatMap((one) =>
-      one ? [[one.source.attribution, one.source.url] as const] : [],
-    ),
-  );
-  return (
-    <p className="source-note">
-      {[...urls].map(([attribution, url], index) => (
-        <Fragment key={attribution}>
-          {index > 0 && " · "}
-          <a href={url} rel="noreferrer">
-            {attribution}
-          </a>
-        </Fragment>
-      ))}
-    </p>
-  );
 }

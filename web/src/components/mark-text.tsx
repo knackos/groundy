@@ -12,7 +12,7 @@ const SIGNS: Record<Result, string> = {
 export function MarkText({ mark }: { mark: Result }) {
   const t = useTranslations("overview.marks");
   return (
-    <span className="indication-mark">
+    <span className="mark">
       <span className={`indication-sign ${mark}`} aria-hidden="true">
         {SIGNS[mark]}
       </span>{" "}

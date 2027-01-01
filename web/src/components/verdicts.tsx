@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Suspense, use, useId, type ReactNode } from "react";
+import { HelpIcon } from "./indication-line";
 import { MarkText } from "./mark-text";
 import { useRange } from "./range-control";
 import { groupResult, tally, type Figure, type Result } from "./results";
@@ -52,7 +53,7 @@ function ShownGroup({
 
 function ResultText({ result }: { result: Result | null }) {
   const t = useTranslations("overview");
-  return result ? <MarkText mark={result} /> : t("noResult");
+  return result ? <MarkText mark={result} /> : <span>{t("noResult")}</span>;
 }
 
 /** `figures` is `null` if the group still needs an input. */
@@ -109,7 +110,12 @@ function ShownOverall({
       <ul className="overall-groups">
         {results.map(({ title, asked, result }) => (
           <li key={title}>
-            {title}: {asked ? <ResultText result={result} /> : t("noInput")}
+            <span>{title}</span>{" "}
+            {asked ? (
+              <ResultText result={result} />
+            ) : (
+              <span>{t("noInput")}</span>
+            )}
           </li>
         ))}
       </ul>
@@ -129,8 +135,15 @@ export function OverallSection({ children }: { children: ReactNode }) {
     <section className="overview-group overall" aria-labelledby={id}>
       <h2 id={id}>{t("overall")}</h2>
       {children}
-      <p className="source-note">{t("method")}</p>
-      <p className="source-note">{t("disclaimer")}</p>
+      <details className="overall-help source-note">
+        <summary>
+          <span>{t("disclaimer")}</span>
+          <HelpIcon />
+        </summary>
+        <p>
+          <strong>{t("methodTitle")}</strong> {t("method")} {t("rangeNote")}
+        </p>
+      </details>
     </section>
   );
 }

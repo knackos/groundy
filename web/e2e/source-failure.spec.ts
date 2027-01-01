@@ -26,7 +26,7 @@ test("one failing indicator takes only its own line of the overview", async ({
 }) => {
   await page.goto("/");
   const lines = page.locator(".indication");
-  await expect(lines).toHaveCount(11);
+  await expect(lines).toHaveCount(9);
   await expect(page.getByText("Daten werden geladen")).toHaveCount(0);
   const failed = lines.filter({ hasText: "Daten derzeit nicht verfügbar" });
   await expect(failed).toHaveCount(1);

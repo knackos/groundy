@@ -12,14 +12,7 @@ export function useRange(): Range {
   return parseRange(useStored(RANGE_STORAGE_KEY));
 }
 
-/** `note`: what else to know about the choice. */
-export function RangeControl({
-  legend,
-  note,
-}: {
-  legend?: string;
-  note?: string;
-}) {
+export function RangeControl({ legend }: { legend?: string }) {
   const t = useTranslations("range");
   const range = useRange();
   return (
@@ -33,7 +26,6 @@ export function RangeControl({
       {(range === "1m" || range === "6m") && (
         <p className="source-note">{t("shortNote")}</p>
       )}
-      {note && <p className="source-note">{note}</p>}
     </div>
   );
 }

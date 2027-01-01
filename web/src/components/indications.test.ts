@@ -103,15 +103,28 @@ test("a value that never changes is neutral, even without a threshold", () => {
 });
 
 test.each<[number[], Mark]>([
-  [[0.1, 0.5], "favourable"],
-  [[0.1, 0.4], "neutral"],
-  [[-0.1, -0.4], "neutral"],
-  [[-0.1, -0.5], "unfavourable"],
-])("growth of %j is %s on average", (values, mark) => {
+  [[0, 1], "favourable"],
+  [[0, 0.9], "neutral"],
+  [[1, 1], "neutral"],
+  [[1, 0.1], "neutral"],
+  [[1, 0], "unfavourable"],
+  // Growing, but by far less than usual.
+  [[3, 3, 1], "unfavourable"],
+])("growth of %j is %s next to its average", (values, mark) => {
   expect(indicateSeries(series("gdp_growth", values), "10y")).toEqual({
     mark,
     reason: `growth.${mark}`,
   });
+});
+
+test("growth is compared with the average of the period only", () => {
+  const growth = series("gdp_growth", [
+    ...Array<number>(24).fill(4),
+    ...Array<number>(12).fill(1),
+    1,
+  ]);
+  expect(indicateSeries(growth, "all").mark).toBe("unfavourable");
+  expect(indicateSeries(growth, "1y").mark).toBe("neutral");
 });
 
 test.each([

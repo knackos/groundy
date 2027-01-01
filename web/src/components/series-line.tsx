@@ -2,24 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { shareLower, directionOf } from "@/domain/classify";
-import type { SeriesView } from "@/read/market-reader";
 import { visiblePoints } from "./chart-options";
 import { useSeriesFormat } from "./format";
 import { IndicationLine } from "./indication-line";
-import { indicateSeries } from "./indications";
+import { averageOf, indicateSeries } from "./indications";
+import type { LineSeries } from "./line-series";
 import type { PlaceLevel } from "./place-levels";
 import { useRange } from "./range-control";
-
-export type LineSeries = Pick<
-  SeriesView,
-  | "indicator"
-  | "points"
-  | "frequency"
-  | "unit"
-  | "decimals"
-  | "flatThreshold"
-  | "stale"
->;
 
 /** The latest value of a series, judged by the chosen range. `level`: whose value it is, if not that of the place itself. */
 export function SeriesLine({
@@ -34,10 +23,9 @@ export function SeriesLine({
   const t = useTranslations();
   const format = useSeriesFormat();
   const range = useRange();
-  const points = visiblePoints([series?.points ?? []], range)[0] ?? [];
-  const first = points[0];
-  const latest = points.at(-1);
-  if (!series || !first || !latest) {
+  const reading = useReading(series);
+  const latest = series?.points.at(-1);
+  if (!series || !latest) {
     return (
       <IndicationLine
         name={name}
@@ -45,19 +33,6 @@ export function SeriesLine({
       />
     );
   }
-  // The basis of the number of inhabitants changed, so its values cannot be compared.
-  const comparable = first !== latest && series.indicator !== "inhabitants";
-  const notes = [
-    series.stale && t("stale"),
-    comparable &&
-      t("overview.reading", {
-        period: format.period(first.period, series.frequency),
-        percent: Math.round(shareLower(points) * 100),
-        trend: t(
-          `classification.trend.${directionOf(points, series.flatThreshold)}`,
-        ),
-      }),
-  ].filter(Boolean);
   return (
     <IndicationLine
       name={name}
@@ -67,10 +42,55 @@ export function SeriesLine({
           {format.period(latest.period, series.frequency)}
           {latest.provisional && ` (${t("provisional")})`}
           {level && ` · ${level.name} (${t(`place.levels.${level.label}`)})`}
+          {series.stale && ` · ${t("stale")}`}
         </>
       }
-      note={notes.join(" · ")}
+      note={reading}
       indication={indicateSeries(series, range)}
     />
   );
+}
+
+/** What the overview says about a series behind its help icon, for the details. */
+export function SeriesReading({ series }: { series: LineSeries }) {
+  const t = useTranslations("overview.reasons");
+  const reading = useReading(series);
+  const { reason } = indicateSeries(series, useRange());
+  return (
+    <p>
+      {reading && <>{reading} · </>}
+      {t(reason)}
+    </p>
+  );
+}
+
+/** Place of the latest value and trend within the chosen range, if its values can be compared. */
+function useReading(series: LineSeries | null): string | null {
+  const t = useTranslations();
+  const format = useSeriesFormat();
+  const points = visiblePoints([series?.points ?? []], useRange())[0] ?? [];
+  const first = points[0];
+  // The basis of the number of inhabitants changed, so its values cannot be compared.
+  if (
+    !series ||
+    !first ||
+    points.length < 2 ||
+    series.indicator === "inhabitants"
+  ) {
+    return null;
+  }
+  const reading = t("overview.reading", {
+    period: format.period(first.period, series.frequency),
+    percent: Math.round(shareLower(points) * 100),
+    trend: t(
+      `classification.trend.${directionOf(points, series.flatThreshold)}`,
+    ),
+  });
+  // Without this, yearly growth is easily taken for that of one quarter.
+  return series.indicator === "gdp_growth"
+    ? t("overview.growthReading", {
+        reading,
+        average: format.value(averageOf(points), series),
+      })
+    : reading;
 }

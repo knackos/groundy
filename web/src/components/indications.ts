@@ -41,8 +41,8 @@ const UNAVAILABLE: Indication = { mark: null, reason: "unavailable" };
 
 /** Next to the average of the period. */
 const BURDEN = { low: 0.95, high: 1.05 };
-/** In percent. */
-const GROWTH = 0.3;
+/** In percentage points next to the average of the period. */
+const GROWTH = { low: -0.5, high: 0.5 };
 
 /** Interest rates move together, so they count as one figure. */
 export const RATES: IndicatorKey[] = [
@@ -79,6 +79,9 @@ export type JudgedSeries = Pick<
   "indicator" | "points" | "flatThreshold"
 >;
 
+export const averageOf = (points: { value: number }[]): number =>
+  points.reduce((total, { value }) => total + value, 0) / points.length;
+
 /** Judges the latest value and the direction within the range. */
 export function indicateSeries(
   { indicator, points: all, flatThreshold }: JudgedSeries,
@@ -90,8 +93,7 @@ export function indicateSeries(
   const neutral = NEVER_JUDGED[indicator];
   if (neutral) return { mark: "neutral", reason: neutral };
 
-  const average =
-    points.reduce((total, { value }) => total + value, 0) / points.length;
+  const average = averageOf(points);
   const reason = FALLING_IS_GOOD[indicator];
   if (!reason && !AVERAGED.includes(indicator)) {
     throw new Error(`there is no rule for ${indicator}`);
@@ -108,7 +110,7 @@ export function indicateSeries(
       : judged(reason, TREND_MARKS[direction]);
   }
   return indicator === "gdp_growth"
-    ? judged("growth", highIsGood(average, { low: -GROWTH, high: GROWTH }))
+    ? judged("growth", highIsGood(latest.value - average, GROWTH))
     : judged("burden", lowIsGood(latest.value / average, BURDEN));
 }
 

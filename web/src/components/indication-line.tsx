@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { Indication } from "./indications";
 import { MarkText } from "./mark-text";
 
-/** One figure in short: its value, and what it means for a buyer with the reason, or why nothing can be said. */
+/** One figure in short: its value and what it means for a buyer. The reason unfolds on demand. */
 export function IndicationLine({
   name,
   value,
@@ -17,14 +17,21 @@ export function IndicationLine({
   indication: Indication;
 }) {
   const t = useTranslations("overview");
+  const text = t(`reasons.${reason}`);
+  // Without a value, the reason is all there is to say, so it is not hidden.
+  if (!value) return <Line name={name} value={text} help={note} />;
   return (
-    <Line name={name} value={value}>
-      {mark && <MarkText mark={mark} />}
-      <span className="indication-reason">
-        {note && <>{note} · </>}
-        {t(`reasons.${reason}`)}
-      </span>
-    </Line>
+    <Line
+      name={name}
+      value={value}
+      mark={mark ? <MarkText mark={mark} /> : t("noResult")}
+      help={
+        <>
+          {note && <>{note} · </>}
+          {text}
+        </>
+      }
+    />
   );
 }
 
@@ -33,19 +40,47 @@ export function LoadingLine({ name }: { name: string }) {
   return <Line name={name} value={useTranslations()("loading")} />;
 }
 
-function Line({
+/** The whole line opens the help, which is easier to hit on a phone than the icon alone. */
+export function Line({
   name,
   value,
-  children,
+  mark,
+  help,
 }: {
-  name: ReactNode;
-  value?: ReactNode;
-  children?: ReactNode;
+  name?: ReactNode;
+  value: ReactNode;
+  mark?: ReactNode;
+  help?: ReactNode;
 }) {
+  const row = (
+    <>
+      {name && <strong className="indication-name">{name}</strong>}{" "}
+      <span className="indication-value">{value}</span>{" "}
+      {mark && <span className="indication-mark">{mark}</span>}
+    </>
+  );
   return (
     <li className="indication">
-      <strong className="indication-name">{name}</strong>{" "}
-      <span className="indication-value">{value}</span> {children}
+      {help ? (
+        <details>
+          <summary className="indication-row">
+            {row}
+            <HelpIcon />
+          </summary>
+          <p className="indication-reason">{help}</p>
+        </details>
+      ) : (
+        <div className="indication-row">{row}</div>
+      )}
     </li>
+  );
+}
+
+/** Only a sign for the eye: the element around it is what opens the help. */
+export function HelpIcon() {
+  return (
+    <span className="help-icon" aria-hidden="true">
+      ?
+    </span>
   );
 }

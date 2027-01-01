@@ -5,9 +5,11 @@ import { getTranslations } from "next-intl/server";
 import { chartFields } from "@/components/chart-fields";
 import { IndicatorNote } from "@/components/indicator-note";
 import { LatestValue } from "@/components/indicator-tile";
+import { lineSeries } from "@/components/line-series";
 import { RangeControl } from "@/components/range-control";
 import { Section, Unavailable } from "@/components/section";
 import { SeriesChart } from "@/components/series-chart";
+import { SeriesReading } from "@/components/series-line";
 import { SourceNote } from "@/components/source-note";
 import { TILES, type TileKey } from "@/components/tile-layout";
 import type { SeriesView } from "@/read/market-reader";
@@ -60,6 +62,7 @@ function IndicatorDetails({
   return (
     <>
       <LatestValue series={series} />
+      <SeriesReading series={lineSeries(series)} />
       <IndicatorNote indicator={indicator} />
       <SeriesChart
         name={label}

@@ -1,34 +1,33 @@
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
 
-/** Figures that belong together, where they come from, and the way to their details. */
+/** Figures that belong together and the way to their details, which also name the sources. */
 export function OverviewGroup({
   title,
   verdict,
   details,
-  sources,
   children,
 }: {
   title: string;
   verdict?: ReactNode;
   details?: { href: string; label: string };
-  sources?: ReactNode;
   children: ReactNode;
 }) {
   const id = useId();
   return (
     <section className="overview-group" aria-labelledby={id}>
-      <h2 id={id}>{title}</h2>
-      {verdict}
+      <div className="overview-head">
+        <h2 id={id}>{title}</h2>
+        {verdict}
+      </div>
       {children}
       {details && (
-        <p>
+        <p className="overview-details">
           <Link href={details.href} prefetch={false}>
             {details.label}
           </Link>
         </p>
       )}
-      {sources}
     </section>
   );
 }

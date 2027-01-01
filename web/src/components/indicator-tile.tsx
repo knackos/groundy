@@ -24,6 +24,7 @@ export function IndicatorTile({
       {series ? (
         <>
           <LatestValue series={series} />
+          <Classification series={series} />
           <TileCurve series={chartFields(series)} />
           <SourceNote series={series} />
         </>
@@ -51,32 +52,37 @@ export function TileHeading({
   );
 }
 
-/** Latest value with its period and its place in the last ten years, without judging it. */
+/** Latest value with its period. */
 export function LatestValue({ series }: { series: SeriesView }) {
   const t = useTranslations();
   const format = useSeriesFormat();
   const latest = series.points.at(-1);
   if (!latest) return null;
+  return (
+    <p className="latest-value">
+      <strong>{format.value(latest.value, series)}</strong>{" "}
+      {format.period(latest.period, series.frequency)}
+      {latest.provisional && ` (${t("provisional")})`}
+    </p>
+  );
+}
+
+/** Place of the latest value in the last ten years, without judging it. */
+function Classification({ series }: { series: SeriesView }) {
+  const t = useTranslations();
   const { classification } = series;
   return (
-    <>
-      <p className="latest-value">
-        <strong>{format.value(latest.value, series)}</strong>{" "}
-        {format.period(latest.period, series.frequency)}
-        {latest.provisional && ` (${t("provisional")})`}
-      </p>
-      <p>
-        {classification
-          ? t("classification.text", {
-              percent: Math.round(classification.shareLower * 100),
-              trend: t(`classification.trend.${classification.trend}`),
-            })
-          : t(
-              series.indicator === "inhabitants"
-                ? "classification.break"
-                : "classification.none",
-            )}
-      </p>
-    </>
+    <p>
+      {classification
+        ? t("classification.text", {
+            percent: Math.round(classification.shareLower * 100),
+            trend: t(`classification.trend.${classification.trend}`),
+          })
+        : t(
+            series.indicator === "inhabitants"
+              ? "classification.break"
+              : "classification.none",
+          )}
+    </p>
   );
 }

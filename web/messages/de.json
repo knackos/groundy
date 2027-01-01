@@ -154,7 +154,8 @@
     "back": "Zum Überblick",
     "disclaimer": "Die Einschätzungen gelten aus Sicht eines Käufers. Sie sind keine Empfehlung.",
     "overall": "Gesamteindruck",
-    "method": "Jede Gruppe zählt gleich viel. In einer Gruppe entscheidet, ob mehr Kennzahlen eher günstig oder eher ungünstig sind. Die drei Zinssätze zählen als eine Kennzahl, neutrale geben keinen Ausschlag.",
+    "methodTitle": "Wie entsteht der Gesamteindruck?",
+    "method": "Jede Gruppe zählt gleich viel. In einer Gruppe entscheidet, ob mehr Kennzahlen eher günstig oder eher ungünstig sind. Neutrale Kennzahlen geben keinen Ausschlag.",
     "result": "Ergebnis:",
     "noResult": "keine Aussage",
     "noInput": "noch keine Eingabe",
@@ -162,16 +163,18 @@
     "incomplete": "In einzelnen Gruppen fehlen Daten. Sie sind nicht berücksichtigt.",
     "noiseLoading": "Die Lärmkarten werden noch geladen.",
     "range": "Zeitraum",
-    "rangeNote": "Gilt für Kaufzeitpunkt, Wirtschaft und Ort. Lage und Umwelt hängen nicht davon ab.",
+    "rangeNote": "Der Zeitraum gilt für Kaufzeitpunkt, Wirtschaft und Ort. Lage und Umwelt hängen nicht davon ab.",
     "reading": "Seit {period}: höher als in {percent} % der Werte, Trend {trend}",
-    "notFound": "Nicht gefunden: {kinds} (im Umkreis von {metres}\u00a0m).",
+    "growthReading": "Veränderung gegenüber dem Vorjahresquartal. {reading}, Durchschnitt {average}",
+    "notFound": "Nicht gefunden: {kinds}",
     "neighbour": "Wert des nächsten Feldes, etwa {metres}\u00a0m entfernt",
     "years": "Mittel {from}–{to}",
     "townUnknown": "Der Ort dieses Punktes ist nicht bekannt.",
-    "locationSources": "Quellen: <osm>© OpenStreetMap-Mitwirkende (ODbL)</osm> · <dwd>Deutscher Wetterdienst</dwd> (Sonne und Niederschlag <ccby>CC BY 4.0</ccby>, Wind <geonutzv>GeoNutzV</geonutzv>; Mittelwerte: eigene Berechnung) · <uba>Umweltbundesamt</uba>, Lärmkartierung 2022",
     "groups": {
       "buy": "Kaufzeitpunkt in Deutschland",
+      "buyShort": "Kaufzeitpunkt",
       "economy": "Wirtschaft in Deutschland",
+      "economyShort": "Wirtschaft",
       "town": "Ort",
       "townNamed": "Ort: {town}",
       "location": "Lage und Umwelt"
@@ -209,9 +212,9 @@
         "neutral": "Die Preise bewegen sich kaum."
       },
       "growth": {
-        "favourable": "Die Wirtschaft ist im Durchschnitt des Zeitraums gewachsen.",
-        "unfavourable": "Die Wirtschaft ist im Durchschnitt des Zeitraums geschrumpft.",
-        "neutral": "Die Wirtschaft ist im Durchschnitt des Zeitraums kaum gewachsen."
+        "favourable": "Die Wirtschaft entwickelt sich besser als im Durchschnitt des Zeitraums.",
+        "unfavourable": "Die Wirtschaft entwickelt sich schlechter als im Durchschnitt des Zeitraums.",
+        "neutral": "Die Wirtschaft entwickelt sich etwa wie im Durchschnitt des Zeitraums."
       },
       "unemployment": {
         "favourable": "Die Arbeitslosigkeit sinkt.",
