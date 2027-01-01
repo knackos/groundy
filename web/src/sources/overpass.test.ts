@@ -33,11 +33,11 @@ const objects = (...elements: unknown[]) =>
 const kinds = (tags: Record<string, string>) =>
   objects(way(tags)).map(({ kind }) => kind);
 
-test("asks for the town and everything within 500 m", () => {
+test("asks for the town and everything within 300 m", () => {
   const query = surroundingsQuery({ lat: 48.1402, lon: 11.56 });
   expect(query).toContain("[out:json][timeout:8];");
   expect(query).toContain("is_in(48.140200,11.560000)->.a;");
-  expect(query).toContain("nwr(around:500,48.140200,11.560000)[amenity=fuel]");
+  expect(query).toContain("nwr(around:300,48.140200,11.560000)[amenity=fuel]");
   // Without the members, buildings with a courtyard would go missing unnoticed.
   expect(query).toMatch(/rel\.found;\nout geom;$/);
 });

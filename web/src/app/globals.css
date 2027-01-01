@@ -599,6 +599,10 @@ main:has(.overview) fieldset {
   font-size: 0.875rem;
 }
 
+.facility-entry {
+  display: block;
+}
+
 .indication-row .help-icon {
   grid-area: 1 / 3;
 }

@@ -1,9 +1,11 @@
 import { describe, expect, test } from "vitest";
+import { facilitiesAround, type MapObject } from "@/domain/facilities";
 import type { NoiseLevel } from "@/domain/noise";
 import { addMonths } from "@/domain/period";
 import type { IndicatorKey } from "@/sources/catalogue";
 import {
   indicateClimate,
+  indicateFacilities,
   indicateNoise,
   indicateSeries,
   type Mark,
@@ -194,4 +196,18 @@ test.each<[NoiseLevel, NoiseLevel, Mark | null, string]>([
   ["unavailable", "unavailable", null, "unavailable"],
 ])("noise by day %j and by night %j", (day, night, mark, reason) => {
   expect(indicateNoise({ day, night })).toEqual({ mark, reason });
+});
+
+test("several facilities are one unfavourable figure, none says nothing", () => {
+  const at = { lat: 50, lon: 10 };
+  const objects = (["railway", "fuel", "mall"] as const).map(
+    (kind): MapObject => ({ kind, shape: { type: "point", at } }),
+  );
+  const around = (all: MapObject[]) =>
+    indicateFacilities(facilitiesAround(at, all, { exact: false }));
+  expect(around(objects)).toEqual({
+    mark: "unfavourable",
+    reason: "facility",
+  });
+  expect(around([])).toBeNull();
 });

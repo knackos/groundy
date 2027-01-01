@@ -1,4 +1,5 @@
 import { directionOf } from "@/domain/classify";
+import type { Facilities } from "@/domain/facilities";
 import type { Noise } from "@/domain/noise";
 import type { Climate, ClimateValue, SeriesView } from "@/read";
 import type { IndicatorKey } from "@/sources/catalogue";
@@ -142,6 +143,12 @@ export function indicateNoise({ day, night }: Noise): Indication {
     ? { mark: null, reason: "unmapped" }
     : UNAVAILABLE;
 }
+
+/** However many there are, they count as one figure. `null` if none was found, which says nothing. */
+export const indicateFacilities = ({
+  found,
+}: Pick<Facilities, "found">): Indication | null =>
+  found.length > 0 ? { mark: "unfavourable", reason: "facility" } : null;
 
 const judged = (reason: JudgedReason, mark: Mark): Indication => ({
   mark,

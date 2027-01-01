@@ -198,3 +198,12 @@ Requested by the owner **[Decided]**. This replaces "Each group counts the same"
 - For the overall indication, the weight of a group is multiplied by the weight of its result from section 13 **[Call]**. An unfavourable Kaufzeitpunkt (1.4 × 1.0) therefore outweighs a favourable Wirtschaft (0.7 × 1.7 = 1.19).
 - Groups without an input or a result do not count.
 - The help of "Gesamteindruck" names all weights and the rule **[Decided]**. It takes the numbers from the code, so that both always agree.
+
+## 10. Facilities count once (2027-01-01)
+
+Requested by the owner **[Decided]**. This replaces "one line per kind found within 500 m" in section 2 and the row "Facilities" in section 3.
+
+- The radius is 300 m, in the overview, in the details and on the map.
+- All facilities found share one line with one mark and count as one figure of the group, however many there are. The line names each kind with its distance.
+- If none is found, there is no mark and nothing counts, as before.
+- Noise of rail and road stay figures of their own, as they are measured and not derived from the distance **[Call]**.

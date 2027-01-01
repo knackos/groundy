@@ -12,7 +12,7 @@ const open = (page: Page, query: string) =>
     `/location/details${query.replace(/address=(.*)$/, (_, text: string) => `address=${encodeURIComponent(text)}`)}`,
   );
 const facilities = (page: Page) =>
-  page.getByRole("region", { name: "Im Umkreis von 500 m" });
+  page.getByRole("region", { name: "Im Umkreis von 300 m" });
 const environment = (page: Page) =>
   page.getByRole("region", { name: "Umwelt" });
 const tile = (page: Page, name: string) =>
@@ -64,7 +64,7 @@ test("an unknown house number is named and does not look exact", async ({
 });
 
 test("facilities are numbered by distance", async ({ page }) => {
-  await open(page, "?lat=48.14020&lon=11.56000");
+  await open(page, "?lat=48.13920&lon=11.56200");
   const numbered = facilities(page)
     .getByRole("listitem")
     .filter({ hasText: /^\d/ });
@@ -74,7 +74,7 @@ test("facilities are numbered by distance", async ({ page }) => {
   expect(texts[1]).toContain("· 2 gefunden");
   const metres = texts.map((text) => Number(/(\d+)\sm$/.exec(text)?.[1]));
   expect(metres).toEqual(metres.toSorted((a, b) => a - b));
-  expect(metres[2]).toBeLessThanOrEqual(500);
+  expect(metres[2]).toBeLessThanOrEqual(300);
 });
 
 test("another stretch of the same street is still that street", async ({

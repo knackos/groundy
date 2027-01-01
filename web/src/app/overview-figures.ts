@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import {
   indicateClimate,
+  indicateFacilities,
   indicateNoise,
   type JudgedSeries,
 } from "@/components/indications";
@@ -71,15 +72,16 @@ export async function surroundingFigures(
     getTranslations(),
   ]);
   if (facilities === null) return [];
+  const around = facilities ? indicateFacilities(facilities) : { mark: null };
   return [
-    ...(facilities
-      ? facilities.found.map(({ kind }) => ({
-          name: t(`location.kinds.${kind}`),
-          mark: "unfavourable" as const,
-        }))
-      : [
-          { name: t("location.around", { metres: RADIUS_METRES }), mark: null },
-        ]),
+    ...(around
+      ? [
+          {
+            name: t("location.around", { metres: RADIUS_METRES }),
+            mark: around.mark,
+          },
+        ]
+      : []),
     ...CLIMATE.map((kind) => ({
       name: t(`environment.names.${kind}`),
       mark: indicateClimate(kind, climate[kind]).mark,
