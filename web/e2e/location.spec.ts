@@ -9,7 +9,7 @@ const HOUSE = "?lat=48.15780&lon=11.58533&address=";
 const NOTHING_RECORDED = "?lat=54.32000&lon=10.13000&address=";
 const open = (page: Page, query: string) =>
   page.goto(
-    `/location${query.replace(/address=(.*)$/, (_, text: string) => `address=${encodeURIComponent(text)}`)}`,
+    `/location/details${query.replace(/address=(.*)$/, (_, text: string) => `address=${encodeURIComponent(text)}`)}`,
   );
 const facilities = (page: Page) =>
   page.getByRole("region", { name: "Im Umkreis von 500 m" });
@@ -29,7 +29,7 @@ test("an address shows how exact it is, its town and what is around", async ({
   await expect(page.getByText("Lage: auf die Hausnummer genau")).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Zahlen zum Ort: München" }),
-  ).toHaveAttribute("href", "/places/09162000");
+  ).toHaveAttribute("href", "/places/09162000/figures");
 
   const rows = facilities(page).getByRole("listitem");
   await expect(rows).toHaveCount(6);
@@ -236,9 +236,11 @@ test("outside Germany there are no environment tiles", async ({ page }) => {
 
 for (const query of ["", "?lat=x&lon=y", "?lat=48.85&lon=2.35"]) {
   test(`/location${query} is not found`, async ({ page }) => {
-    const response = await page.goto(`/location${query}`);
-    expect(response?.status()).toBe(404);
-    await expect(page.getByText("Seite nicht gefunden")).toBeVisible();
+    for (const path of ["/location", "/location/details"]) {
+      const response = await page.goto(`${path}${query}`);
+      expect(response?.status(), path).toBe(404);
+      await expect(page.getByText("Seite nicht gefunden")).toBeVisible();
+    }
   });
 }
 
@@ -261,4 +263,16 @@ test.describe("without JavaScript", () => {
     await expect(tile(page, "Sonne")).toContainText("1.256");
     await expect(tile(page, "Lärm Straße")).toContainText("60–64 dB");
   });
+});
+
+test("the details lead back to the overview of the same address", async ({
+  page,
+}) => {
+  const query = `${HOUSE}Leopoldstraße 50, 80802 München`;
+  await open(page, query);
+  await page.getByRole("link", { name: "Zum Überblick" }).click();
+  await expect(page).toHaveURL(/\/location\?lat=48\.15780&lon=11\.58533&/);
+  expect(new URL(page.url()).searchParams.get("address")).toBe(
+    "Leopoldstraße 50, 80802 München",
+  );
 });

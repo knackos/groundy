@@ -20,7 +20,7 @@ const DEFAULT = [
 test("shows ten tiles with value, reading, region, source and date", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/market");
   await expect(names(page)).toHaveText(DEFAULT);
   const rate = tiles(page).filter({ hasText: "Bauzins" }).first();
   await expect(rate).toContainText("4,26 %");
@@ -38,7 +38,7 @@ test("shows ten tiles with value, reading, region, source and date", async ({
 });
 
 test("remembers order and hidden tiles, and can be reset", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/market");
   await page.getByRole("button", { name: "Anpassen" }).click();
   await page.getByRole("button", { name: "Bauzins nach oben" }).click();
   await page.getByRole("button", { name: "Inflation ausblenden" }).click();
@@ -65,12 +65,12 @@ test("a broken stored layout falls back to the default", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("groundy.tiles.v1", '{"order":[1,"x"');
   });
-  await page.goto("/");
+  await page.goto("/market");
   await expect(names(page)).toHaveText(DEFAULT);
 });
 
 test("a tile opens the page of its indicator", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/market");
   await page.getByRole("link", { name: "Bauzins", exact: true }).click();
   await expect(page).toHaveURL(/\/indicators\/mortgage-rate$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bauzins");

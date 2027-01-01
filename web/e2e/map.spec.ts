@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { fakeMapHost } from "./map-host";
 
 const ADDRESS = "Leopoldstraße 50, 80802 München";
-const PATH = `/location?lat=48.14020&lon=11.56000&address=${encodeURIComponent(ADDRESS)}`;
+const PATH = `/location/details?lat=48.14020&lon=11.56000&address=${encodeURIComponent(ADDRESS)}`;
 const map = (page: Page) => page.getByRole("region", { name: "Karte" }).first();
 const canvas = (page: Page) => page.locator(".maplibregl-canvas");
 const numbers = (page: Page) => page.locator(".map-number");
@@ -74,7 +74,9 @@ test("a tap offers the surroundings of that point and opens nothing yet", async 
   expect(new URL(page.url()).searchParams.get("address")).toBe(ADDRESS);
 
   await link.click();
-  await expect(page).toHaveURL(/\/location\?lat=48\.\d{5}&lon=11\.\d{5}$/);
+  await expect(page).toHaveURL(
+    /\/location\/details\?lat=48\.\d{5}&lon=11\.\d{5}$/,
+  );
   await expect(page.getByText("Lage: auf der Karte gewählt")).toBeVisible();
   await expect(page.locator(".map-picked")).toHaveCount(0);
   await expect(canvas(page)).toBeVisible();
@@ -134,7 +136,7 @@ test("copes with facilities that arrive while the colours change", async ({
     await released;
     await route.fulfill({ json: { version: 8, sources: {}, layers: [] } });
   });
-  await page.goto("/location?lat=52.51860&lon=13.37620", {
+  await page.goto("/location/details?lat=52.51860&lon=13.37620", {
     waitUntil: "commit",
   });
   await expect(page.locator(".map-property")).toHaveCount(1);
@@ -154,7 +156,9 @@ test("loads after coming from the search page", async ({ page }) => {
   await fakeMapHost(page);
   await page.goto("/search?q=Hauptstraße 5 Neuenkirchen");
   await page.getByRole("link", { name: /^Hauptstraße 5, 29643/ }).click();
-  await expect(page).toHaveURL(/\/location/);
+  await expect(page).toHaveURL(/\/location\?/);
+  await page.getByRole("link", { name: "Details zu Lage und Umwelt" }).click();
+  await expect(page).toHaveURL(/\/location\/details\?/);
   await expect(canvas(page)).toBeVisible();
   await expect(page.locator(".map-property")).toHaveCount(1);
 });

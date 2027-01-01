@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { locationHref, parseLocation } from "./href";
+import { locationDetailsHref, locationHref, parseLocation } from "./href";
 
 const read = (href: string) =>
   parseLocation(
@@ -18,6 +18,12 @@ test("a point chosen on the map has no address", () => {
   const href = locationHref({ lat: 48, lon: 11 });
   expect(href).toBe("/location?lat=48.00000&lon=11.00000");
   expect(read(href)).toEqual({ at: { lat: 48, lon: 11 } });
+});
+
+test("the details of an address have their own link", () => {
+  expect(locationDetailsHref({ lat: 48.1578, lon: 11.58533 }, "A & B")).toBe(
+    "/location/details?lat=48.15780&lon=11.58533&address=A+%26+B",
+  );
 });
 
 test.each([

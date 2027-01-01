@@ -2,9 +2,10 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { Noise, NoiseKind, NoiseLevel } from "@/domain/noise";
 import type { Climate, ClimateValue } from "@/read";
+import { indicateClimate, indicateNoise } from "./indications";
 import { Loading, Unavailable } from "./section";
 
-type ClimateKind = keyof Climate;
+export type ClimateKind = keyof Climate;
 
 const DIGITS: Record<ClimateKind, number> = {
   sun: 0,
@@ -42,7 +43,7 @@ export function LoadingTile({ kind }: { kind: ClimateKind | NoiseKind }) {
   );
 }
 
-/** The long-term mean at the point, next to the one of Germany, without judging it. */
+/** The long-term mean at the point, next to the one of Germany, and what it means for a buyer. */
 export function ClimateTile({
   kind,
   climate,
@@ -52,27 +53,26 @@ export function ClimateTile({
 }) {
   return (
     <Tile kind={kind}>
-      {climate ? <ClimateText kind={kind} {...climate} /> : <Unavailable />}
+      {climate ? (
+        <ClimateText kind={kind} climate={climate} />
+      ) : (
+        <Unavailable />
+      )}
     </Tile>
   );
 }
 
 function ClimateText({
   kind,
-  value,
-  average,
-  from,
-  to,
-  metresAway,
-}: ClimateValue & { kind: ClimateKind }) {
+  climate,
+}: {
+  kind: ClimateKind;
+  climate: ClimateValue;
+}) {
   const t = useTranslations("environment");
-  const format = useFormatter();
-  const digits = DIGITS[kind];
-  const number = (amount: number) =>
-    format.number(amount, {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-    });
+  const reasons = useTranslations("overview.reasons");
+  const { value, average, from, to, metresAway } = climate;
+  const number = useClimateNumber(kind);
   // As text: a year is written without a separator.
   const years = { from: `${from}`, to: `${to}` };
   return (
@@ -81,13 +81,13 @@ function ClimateText({
         <p>{t("noValue")}</p>
       ) : (
         <p className="latest-value">
-          {t.rich(`values.${kind}`, {
-            value: number(value),
-            strong: (text) => <strong>{text}</strong>,
-          })}
+          <ClimateAmount kind={kind} value={value} />
         </p>
       )}
       <p>{t(`averages.${kind}`, { value: number(average) })}</p>
+      {value !== null && (
+        <p>{reasons(indicateClimate(kind, climate).reason)}</p>
+      )}
       {metresAway !== undefined && (
         <p>{t("neighbour", { metres: metresAway })}</p>
       )}
@@ -112,9 +112,36 @@ function ClimateText({
   );
 }
 
+export function useClimateNumber(kind: ClimateKind) {
+  const format = useFormatter();
+  const digits = DIGITS[kind];
+  return (amount: number) =>
+    format.number(amount, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+}
+
+/** A value with its unit. */
+export function ClimateAmount({
+  kind,
+  value,
+}: {
+  kind: ClimateKind;
+  value: number;
+}) {
+  const number = useClimateNumber(kind);
+  return useTranslations("environment").rich(`values.${kind}`, {
+    value: number(value),
+    strong: (text) => <strong>{text}</strong>,
+  });
+}
+
 /** The official levels of day and night. A gap in the map must not look like silence. */
 export function NoiseTile({ kind, noise }: { kind: NoiseKind; noise: Noise }) {
   const t = useTranslations("environment");
+  const reasons = useTranslations("overview.reasons");
+  const { mark, reason } = indicateNoise(noise);
   return (
     <Tile kind={kind}>
       <p>
@@ -123,6 +150,7 @@ export function NoiseTile({ kind, noise }: { kind: NoiseKind; noise: Noise }) {
       <p>
         {t("night")} <Level level={noise.night} />
       </p>
+      {mark && <p>{reasons(reason)}</p>}
       {(noise.day === "unmapped" || noise.night === "unmapped") && (
         <p>{t(`unmappedNote.${kind}`)}</p>
       )}
@@ -143,7 +171,7 @@ export function NoiseTile({ kind, noise }: { kind: NoiseKind; noise: Noise }) {
   );
 }
 
-function Level({ level }: { level: NoiseLevel }) {
+export function Level({ level }: { level: NoiseLevel }) {
   const t = useTranslations("environment.levels");
   if (typeof level === "string") return t(level);
   const { from, to, withinMetres } = level;

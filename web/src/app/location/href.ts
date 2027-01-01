@@ -7,14 +7,21 @@ const NORTH = 55.1;
 const WEST = 5.8;
 const EAST = 15.1;
 
-/** Without an address, the point was chosen on the map. */
-export function locationHref({ lat, lon }: LatLon, address?: string): string {
+/** The overview of a point. Without an address, the point was chosen on the map. */
+export const locationHref = (at: LatLon, address?: string) =>
+  `/location?${query(at, address)}`;
+
+/** The same point with map, facilities and environment. */
+export const locationDetailsHref = (at: LatLon, address?: string) =>
+  `/location/details?${query(at, address)}`;
+
+function query({ lat, lon }: LatLon, address?: string): string {
   const params = new URLSearchParams({
     lat: lat.toFixed(5),
     lon: lon.toFixed(5),
     ...(address && { address }),
   });
-  return `/location?${params.toString()}`;
+  return params.toString();
 }
 
 /** `null` if there is no point in or near Germany. Anyone can edit a link, so nothing in it is trusted. */

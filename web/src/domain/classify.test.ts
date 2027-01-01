@@ -66,3 +66,8 @@ describe("classify", () => {
     },
   );
 });
+
+test("values that never change have no direction, even without a threshold", () => {
+  const constant = series("2020-01-01", 12, repeat(7, 6));
+  expect(classify(constant, "year", 0)?.trend).toBe("flat");
+});

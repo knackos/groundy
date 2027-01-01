@@ -149,6 +149,114 @@
     "other": "Für {place} nicht verfügbar. Das Diagramm zeigt {region}.",
     "gap": "Lücken im Diagramm: Für diese Zeiträume liegen hier noch keine Werte vor."
   },
+  "overview": {
+    "title": "Überblick",
+    "back": "Zum Überblick",
+    "disclaimer": "Die Einschätzungen gelten aus Sicht eines Käufers. Sie sind keine Empfehlung.",
+    "overall": "Gesamteindruck",
+    "methodTitle": "Wie entsteht der Gesamteindruck?",
+    "method": "Jede Gruppe zählt gleich viel. In einer Gruppe entscheidet, ob mehr Kennzahlen eher günstig oder eher ungünstig sind. Neutrale Kennzahlen geben keinen Ausschlag.",
+    "result": "Ergebnis:",
+    "noResult": "keine Aussage",
+    "noInput": "noch keine Eingabe",
+    "notCounted": "Nicht berücksichtigt: {names}",
+    "incomplete": "In einzelnen Gruppen fehlen Daten. Sie sind nicht berücksichtigt.",
+    "noiseLoading": "Die Lärmkarten werden noch geladen.",
+    "range": "Zeitraum",
+    "rangeNote": "Der Zeitraum gilt für Kaufzeitpunkt, Wirtschaft und Ort. Lage und Umwelt hängen nicht davon ab.",
+    "reading": "Seit {period}: höher als in {percent} % der Werte, Trend {trend}",
+    "growthReading": "Veränderung gegenüber dem Vorjahresquartal. {reading}, Durchschnitt {average}",
+    "notFound": "Nicht gefunden: {kinds}",
+    "neighbour": "Wert des nächsten Feldes, etwa {metres}\u00a0m entfernt",
+    "years": "Mittel {from}–{to}",
+    "townUnknown": "Der Ort dieses Punktes ist nicht bekannt.",
+    "groups": {
+      "buy": "Kaufzeitpunkt in Deutschland",
+      "buyShort": "Kaufzeitpunkt",
+      "economy": "Wirtschaft in Deutschland",
+      "economyShort": "Wirtschaft",
+      "town": "Ort",
+      "townNamed": "Ort: {town}",
+      "location": "Lage und Umwelt"
+    },
+    "empty": {
+      "town": "Bitte oben einen Ort oder eine Postleitzahl eingeben.",
+      "location": "Bitte oben eine Adresse eingeben."
+    },
+    "marks": {
+      "favourable": "eher günstig",
+      "unfavourable": "eher ungünstig",
+      "neutral": "neutral",
+      "mixed": "gemischt"
+    },
+    "details": {
+      "buy": "Details zum Kaufzeitpunkt",
+      "economy": "Details zur Wirtschaft",
+      "town": "Details zum Ort",
+      "location": "Details zu Lage und Umwelt"
+    },
+    "reasons": {
+      "burden": {
+        "favourable": "Die Rate belastet das Einkommen weniger als im Durchschnitt des Zeitraums.",
+        "unfavourable": "Die Rate belastet das Einkommen stärker als im Durchschnitt des Zeitraums.",
+        "neutral": "Die Rate belastet das Einkommen etwa so stark wie im Durchschnitt des Zeitraums."
+      },
+      "rates": {
+        "favourable": "Sinkende Zinsen machen Kredite günstiger.",
+        "unfavourable": "Steigende Zinsen machen Kredite teurer.",
+        "neutral": "Die Zinsen bewegen sich kaum."
+      },
+      "prices": {
+        "favourable": "Sinkende Preise machen den Kauf günstiger, für Eigentümer sind sie ein Verlust.",
+        "unfavourable": "Steigende Preise machen den Kauf teurer.",
+        "neutral": "Die Preise bewegen sich kaum."
+      },
+      "growth": {
+        "favourable": "Die Wirtschaft entwickelt sich besser als im Durchschnitt des Zeitraums.",
+        "unfavourable": "Die Wirtschaft entwickelt sich schlechter als im Durchschnitt des Zeitraums.",
+        "neutral": "Die Wirtschaft entwickelt sich etwa wie im Durchschnitt des Zeitraums."
+      },
+      "unemployment": {
+        "favourable": "Die Arbeitslosigkeit sinkt.",
+        "unfavourable": "Die Arbeitslosigkeit steigt.",
+        "neutral": "Die Arbeitslosigkeit ändert sich kaum."
+      },
+      "insolvencies": {
+        "favourable": "Weniger Firmen werden insolvent.",
+        "unfavourable": "Mehr Firmen werden insolvent.",
+        "neutral": "Die Zahl ändert sich kaum."
+      },
+      "sun": {
+        "favourable": "Mehr Sonne als im deutschen Durchschnitt.",
+        "unfavourable": "Weniger Sonne als im deutschen Durchschnitt.",
+        "neutral": "Etwa so viel Sonne wie im deutschen Durchschnitt."
+      },
+      "precipitation": {
+        "favourable": "Weniger Niederschlag als im deutschen Durchschnitt.",
+        "unfavourable": "Mehr Niederschlag als im deutschen Durchschnitt.",
+        "neutral": "Etwa so viel Niederschlag wie im deutschen Durchschnitt."
+      },
+      "wind": {
+        "favourable": "Weniger Wind als im deutschen Durchschnitt.",
+        "unfavourable": "Mehr Wind als im deutschen Durchschnitt.",
+        "neutral": "Etwa so viel Wind wie im deutschen Durchschnitt."
+      },
+      "inflation": "Inflation treibt die Zinsen, entwertet aber auch Schulden.",
+      "inhabitants": "Nicht mit den Vorjahren vergleichbar, weil sich die Datengrundlage 2024 geändert hat.",
+      "age": "Das Alter allein ist weder gut noch schlecht.",
+      "gdpPerCapita": "Nicht um die Inflation bereinigt, daher ohne Wertung.",
+      "noise": "Hier ist Verkehrslärm amtlich kartiert.",
+      "facility": "Kann Lärm, Verkehr oder Schatten bringen.",
+      "noTrend": "Keine Einordnung möglich: zu wenige Daten.",
+      "unclear": "Kein klares Bild: Der aktuelle Wert widerspricht dem Trend.",
+      "unmapped": "Nicht kartiert heißt nicht leise.",
+      "noValue": "Für diesen Punkt liegt kein Wert vor.",
+      "unavailable": "Daten derzeit nicht verfügbar"
+    }
+  },
+  "market": {
+    "title": "Markt in Deutschland"
+  },
   "affordability": {
     "title": "Kaufzeitpunkt Deutschland",
     "summary": "Im {quarter} war die Monatsrate für eine Immobilie, gemessen am Einkommen, {direction, select, higher {{percent} % höher als} lower {{percent} % niedriger als} other {so hoch wie}} im Durchschnitt seit {year}.",

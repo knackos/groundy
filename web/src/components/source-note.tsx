@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import type { SeriesView } from "@/read/market-reader";
 import { useSeriesFormat } from "./format";
 
-/** Region, source and age of the values, required next to every figure. */
+/** Region, source and age of the values, required next to every figure of the detail views. */
 export function SourceNote({
   series,
   regions = [series.region.name],
