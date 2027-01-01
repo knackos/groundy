@@ -474,8 +474,41 @@ thead th {
   border-radius: 0.5rem;
 }
 
-.overview-head {
-  margin-bottom: 0.125rem;
+/* The whole title opens the group, up to the border, so that a thumb hits it. */
+.overview-fold > summary {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  margin: -0.75rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.overview-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.overview-fold > summary::after {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.375rem;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.overview-fold[open] > summary {
+  margin-bottom: 0;
+}
+
+.overview-fold[open] > summary::after {
+  transform: rotate(-135deg);
 }
 
 /* One column for all marks of the page, so that they can be read like a table. */
@@ -489,7 +522,7 @@ thead th {
   align-items: center;
 }
 
-.overview-group > .overview-details {
+.overview-fold > .overview-details {
   margin: 0.5rem 0 0;
 }
 
@@ -508,7 +541,8 @@ main:has(.overview) fieldset {
   gap: 0 0.75rem;
 }
 
-.overview-group > p {
+.overview-group > p,
+.overview-fold > p {
   margin: 0;
 }
 
@@ -659,6 +693,11 @@ details[open] > summary .help-icon {
   grid-column: 2 / -1;
   font-size: 0.8125rem;
   white-space: nowrap;
+}
+
+.overall-help ul {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
 }
 
 .overall-help .help-icon {

@@ -15,10 +15,20 @@ const lines = (page: Page, name: string | RegExp) =>
 const line = (page: Page, name: string | RegExp, figure: string) =>
   lines(page, name).filter({ has: page.getByText(figure, { exact: true }) });
 
+/** Groups are closed at first. */
+const open = async (page: Page, ...names: (string | RegExp)[]) => {
+  for (const name of names) {
+    await group(page, name).locator(".overview-fold > summary").click();
+  }
+};
+
 const expectFit = async (page: Page, path: string) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto(path);
   await page.waitForLoadState("networkidle");
+  for (const title of await page.locator(".overview-fold > summary").all()) {
+    await title.click();
+  }
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width, path).toBeLessThanOrEqual(320);
 };
@@ -29,17 +39,22 @@ test("the first page shows four groups and no chart", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([
     "Gesamteindruck",
     BUY,
-    ECONOMY,
-    "Ort",
     LOCATION,
+    "Ort",
+    ECONOMY,
   ]);
+  await open(page, BUY, LOCATION, "Ort", ECONOMY);
   await expect(lines(page, BUY).locator(".indication-name")).toHaveText([
     "Belastung",
     "Bauzins",
     "Preisindex",
     "Inflation",
   ]);
-  await expect(lines(page, ECONOMY)).toHaveCount(5);
+  await expect(lines(page, ECONOMY).locator(".indication-name")).toHaveText([
+    "Wirtschaftswachstum (BIP)",
+    "Arbeitslosenquote",
+    "Firmeninsolvenzen",
+  ]);
   await expect(group(page, "Ort")).toContainText(
     "Bitte oben einen Ort oder eine Postleitzahl eingeben.",
   );
@@ -51,10 +66,30 @@ test("the first page shows four groups and no chart", async ({ page }) => {
   await expect(page.locator(".chart-canvas, canvas, polyline")).toHaveCount(0);
 });
 
+test("the groups are closed until they are opened", async ({ page }) => {
+  await page.goto(HOUSE);
+  const names = [BUY, LOCATION, /^Ort: München/, ECONOMY];
+  await expect(overall(page).locator(".overall-result")).toBeVisible();
+  await expect(overall(page).getByRole("listitem")).toHaveCount(4);
+  for (const name of names) {
+    await expect(group(page, name).getByRole("heading")).toBeVisible();
+    await expect(group(page, name).locator(".verdict")).toBeHidden();
+    await expect(lines(page, name)).toHaveCount(0);
+  }
+  await open(page, LOCATION);
+  await expect(line(page, LOCATION, "Sonne")).toBeVisible();
+  await expect(lines(page, BUY)).toHaveCount(0);
+  // By keyboard as well.
+  const title = group(page, LOCATION).locator(".overview-fold > summary");
+  await title.press("Enter");
+  await expect(lines(page, LOCATION)).toHaveCount(0);
+});
+
 test("a line has value, period and mark, its help trend and reason", async ({
   page,
 }) => {
   await page.goto("/");
+  await open(page, BUY);
   const rate = line(page, BUY, "Bauzins");
   await expect(rate).toContainText("4,26 %");
   await expect(rate).toContainText("Oktober 2026 (vorläufig)");
@@ -76,6 +111,7 @@ test("growth says what it is compared with", async ({ page }) => {
   const text =
     /Veränderung gegenüber dem Vorjahresquartal\. Seit .*, Durchschnitt 0,8\s% · Die Wirtschaft entwickelt sich etwa wie im Durchschnitt des Zeitraums\./;
   await page.goto("/");
+  await open(page, ECONOMY);
   const growth = line(page, ECONOMY, "Wirtschaftswachstum (BIP)");
   await expect(growth.getByText(text)).toBeHidden();
   await growth.locator("summary").click();
@@ -157,6 +193,7 @@ test("only the details name the sources", async ({ page }) => {
 
 test("every figure is judged by its rule", async ({ page }) => {
   await page.goto("/");
+  await open(page, BUY, ECONOMY);
   for (const [name, figure, mark] of [
     [BUY, "Belastung", "eher ungünstig"],
     [BUY, "Preisindex", "eher ungünstig"],
@@ -164,8 +201,6 @@ test("every figure is judged by its rule", async ({ page }) => {
     [ECONOMY, "Wirtschaftswachstum (BIP)", "neutral"],
     [ECONOMY, "Arbeitslosenquote", "eher ungünstig"],
     [ECONOMY, "Firmeninsolvenzen", "neutral"],
-    [ECONOMY, "Einwohner", "neutral"],
-    [ECONOMY, "Mittleres Alter", "neutral"],
   ] as const) {
     await expect(line(page, name, figure), figure).toContainText(mark);
   }
@@ -186,23 +221,43 @@ test("the overall indication follows from the results of the groups", async ({
 }) => {
   await page.goto("/");
   await expect(verdict(page, BUY)).toContainText("eher ungünstig");
-  await expect(verdict(page, ECONOMY)).toContainText("eher ungünstig");
+  // Growth and insolvencies are neutral and together weigh as much as unemployment.
+  await expect(verdict(page, ECONOMY)).toContainText("neutral");
   await expect(overall(page).locator(".overall-result")).toContainText(
     "eher ungünstig",
   );
   await expect(overall(page).getByRole("listitem")).toHaveText([
     /^Kaufzeitpunkt.*eher ungünstig/,
-    /^Wirtschaft.*eher ungünstig/,
-    /Ort.*noch keine Eingabe/,
-    /Lage und Umwelt.*noch keine Eingabe/,
+    /^Lage und Umwelt.*noch keine Eingabe/,
+    /^Ort.*noch keine Eingabe/,
+    /^Wirtschaft.*neutral/,
   ]);
   await expect(overall(page)).toContainText("Sie sind keine Empfehlung.");
+});
+
+test("the help of the overall indication names all weights", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const help = overall(page).locator(".overall-help");
+  await expect(help.getByRole("listitem")).toHaveCount(0);
+  await help.locator("summary").click();
+  await expect(help).toContainText(
+    "eher günstig 1,7, eher ungünstig 1,0, neutral 0,5",
+  );
+  await expect(help.getByRole("listitem")).toHaveText([
+    "Lage und Umwelt: 1,7",
+    "Kaufzeitpunkt: 1,4",
+    "Ort: 1,0",
+    "Wirtschaft: 0,7",
+  ]);
 });
 
 test("the time frame changes figures, groups and the overall indication", async ({
   page,
 }) => {
   await page.goto("/");
+  await open(page, BUY, ECONOMY);
   await expect(range(page).getByLabel("10 Jahre")).toBeChecked();
   const prices = line(page, BUY, "Preisindex");
   await expect(prices).toContainText("eher ungünstig");
@@ -210,14 +265,15 @@ test("the time frame changes figures, groups and the overall indication", async 
   await range(page).getByLabel("5 Jahre").check();
   await expect(prices).toContainText("eher günstig");
   await expect(prices).toContainText("Seit 2. Quartal 2021:");
-  await expect(verdict(page, BUY)).toContainText("gemischt");
+  await expect(verdict(page, BUY)).toContainText("eher günstig");
   await expect(verdict(page, ECONOMY)).toContainText("eher ungünstig");
 
   await range(page).getByLabel("Alles").check();
   await expect(verdict(page, BUY)).toContainText("eher ungünstig");
   await expect(verdict(page, ECONOMY)).toContainText("eher günstig");
+  // Kaufzeitpunkt weighs more than Wirtschaft, although that is favourable.
   await expect(overall(page).locator(".overall-result")).toContainText(
-    "gemischt",
+    "eher ungünstig",
   );
 
   // One choice for the overview and the details.
@@ -235,6 +291,7 @@ test("the time frame changes figures, groups and the overall indication", async 
 
 test("the groups lead to the curves and tiles", async ({ page }) => {
   await page.goto("/");
+  await open(page, BUY, ECONOMY);
   await expect(
     group(page, ECONOMY).getByRole("link", { name: "Details zur Wirtschaft" }),
   ).toHaveAttribute("href", "/market#figures");
@@ -252,8 +309,12 @@ test("a town fills its group and names the level of other values", async ({
 }) => {
   const town = "Ort: Kiel, Landeshauptstadt";
   await page.goto("/places/01002000");
+  await open(page, BUY, LOCATION, town);
   await expect(lines(page, town)).toHaveCount(5);
   await expect(line(page, town, "Einwohner")).toContainText("252.668");
+  for (const figure of ["Einwohner", "Mittleres Alter"]) {
+    await expect(line(page, town, figure)).toContainText("neutral");
+  }
   const rate = line(page, town, "Arbeitslosenquote");
   await expect(rate).toContainText("7,9 %");
   await expect(rate).not.toContainText("Bundesland");
@@ -265,7 +326,7 @@ test("a town fills its group and names the level of other values", async ({
   );
   await expect(verdict(page, town)).toContainText("eher günstig");
   await expect(overall(page).locator(".overall-result")).toContainText(
-    "eher ungünstig",
+    "eher günstig",
   );
   await expect(line(page, BUY, "Bauzins")).toContainText("4,26 %");
   await expect(group(page, LOCATION)).toContainText(
@@ -287,6 +348,7 @@ test("a town without a rate of its own never passes off that of the district", a
     .first()
     .click();
   await expect(page).toHaveURL(/\/places\/\d{8}$/);
+  await open(page, /^Ort: Neuenkirchen/);
   await expect(
     line(page, /^Ort: Neuenkirchen/, "Arbeitslosenquote"),
   ).toContainText("(Kreis)");
@@ -295,6 +357,7 @@ test("a town without a rate of its own never passes off that of the district", a
 test("all marks start in one column", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto(HOUSE);
+  await open(page, BUY, LOCATION, /^Ort: München/, ECONOMY);
   await expect(page.getByText("Daten werden geladen")).toHaveCount(0);
   const starts = await page
     .locator(".indication-sign")
@@ -325,6 +388,7 @@ test("overviews fit a narrow phone", async ({ page }) => {
 
 const expectHouse = async (page: Page) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ADDRESS);
+  await open(page, BUY, LOCATION, /^Ort: München/);
   await expect(page.getByText("Lage: auf die Hausnummer genau")).toBeVisible();
   await expect(line(page, BUY, "Bauzins")).toContainText("4,26 %");
   await expect(lines(page, /^Ort: München/)).toHaveCount(5);
@@ -378,6 +442,7 @@ test("what is not known about noise is told apart and never marked", async ({
   page,
 }) => {
   await page.goto(BERLIN);
+  await open(page, LOCATION);
   const road = line(page, LOCATION, "Lärm Straße");
   await expect(road).toContainText("55–59 dB");
   await expect(road).toContainText("Nacht (LNight): nicht verfügbar");
@@ -395,6 +460,7 @@ test("what is not known about noise is told apart and never marked", async ({
 test("a slow source holds up only its own lines", async ({ page }) => {
   // The recorded surroundings of this point come late.
   await page.goto(BERLIN, { waitUntil: "commit" });
+  await open(page, BUY, LOCATION);
   await expect(line(page, LOCATION, "Sonne")).toContainText("neutral");
   await expect(line(page, BUY, "Bauzins")).toContainText("4,26 %");
   await expect(line(page, LOCATION, "Im Umkreis von 500 m")).toContainText(
@@ -413,6 +479,7 @@ test("results do not wait for slow noise maps and add them later", async ({
   await page.goto("/location?lat=53.56081&lon=9.95616", {
     waitUntil: "commit",
   });
+  await open(page, LOCATION);
   const note = "Die Lärmkarten werden noch geladen.";
   await expect(verdict(page, LOCATION)).toContainText("keine Aussage");
   await expect(verdict(page, LOCATION)).toContainText(note);
@@ -429,6 +496,7 @@ test("on the coast a missing value says so, a neighbour's is labelled", async ({
   page,
 }) => {
   await page.goto("/location?lat=54.18000&lon=12.08000");
+  await open(page, LOCATION);
   const sun = line(page, LOCATION, "Sonne");
   await expect(sun).toContainText("Für diesen Punkt liegt kein Wert vor.");
   await expect(sun).not.toContainText(MARKS);
@@ -439,6 +507,7 @@ test("on the coast a missing value says so, a neighbour's is labelled", async ({
 
 test("sources that failed never read like good news", async ({ page }) => {
   await page.goto("/location?lat=54.32000&lon=10.13000");
+  await open(page, LOCATION, "Ort");
   await expect(group(page, "Ort")).toContainText(
     "Daten derzeit nicht verfügbar",
   );
@@ -453,24 +522,26 @@ test("sources that failed never read like good news", async ({ page }) => {
 
 test("a point outside Germany says so and lists nothing", async ({ page }) => {
   await page.goto("/location?lat=55.00000&lon=7.00000");
+  await open(page, LOCATION, "Ort");
   for (const name of ["Ort", LOCATION]) {
     await expect(group(page, name)).toContainText(
       "Dieser Punkt liegt außerhalb Deutschlands.",
     );
     await expect(lines(page, name)).toHaveCount(0);
   }
-  await expect(overall(page).getByRole("listitem").nth(3)).toContainText(
+  await expect(overall(page).getByRole("listitem").nth(1)).toContainText(
     "keine Aussage",
   );
 });
 
 test("the way back from any details keeps the address", async ({ page }) => {
   await page.goto(HOUSE);
-  for (const details of [
-    "Details zum Kaufzeitpunkt",
-    "Details zur Wirtschaft",
-    "Details zum Ort",
-  ]) {
+  for (const [name, details] of [
+    [BUY, "Details zum Kaufzeitpunkt"],
+    [ECONOMY, "Details zur Wirtschaft"],
+    [/^Ort: München/, "Details zum Ort"],
+  ] as const) {
+    await open(page, name);
     await page.getByRole("link", { name: details }).click();
     await expect(page).not.toHaveURL(/\/location/);
     await page.getByRole("link", { name: "Zum Überblick" }).click();
@@ -486,12 +557,14 @@ test("the way back leads to the overview that was seen last", async ({
   await page.goto("/market");
   await expect(back).toHaveAttribute("href", "/");
   await page.goto("/places/01002000");
+  await open(page, ECONOMY);
   await page.getByRole("link", { name: "Details zur Wirtschaft" }).click();
   await expect(back).toHaveAttribute("href", "/places/01002000");
   // The details of another town do not lead to this one.
   await page.goto("/places/09162000/figures");
   await expect(back).toHaveAttribute("href", "/places/09162000");
   await page.goto("/");
+  await open(page, ECONOMY);
   await page.getByRole("link", { name: "Details zur Wirtschaft" }).click();
   await expect(back).toHaveAttribute("href", "/");
 });

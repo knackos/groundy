@@ -152,3 +152,49 @@ Requested by the owner **[Decided]**. Names stand on the left, and all marks of 
 ## 12. Fewer figures for "Kaufzeitpunkt" (2027-01-01)
 
 Requested by the owner **[Decided]**. The overview no longer shows Leitzins and Pfandbriefrendite, so they no longer count for its results. Both stay on `/market` and keep their own pages. Bauzins is the only interest rate of the overview; the rule that interest rates count as one figure stays for the case that one returns.
+
+## 13. Weighted results (2027-01-01)
+
+Requested by the owner **[Decided]**. This replaces the rule for the results in section 8. Before, neutral figures had no influence, so a single unfavourable figure decided a group in which everything else was neutral.
+
+| Mark | Weight |
+|---|---|
+| eher günstig | 1.7 |
+| eher ungünstig | 1.0 |
+| neutral | 0.5 |
+
+- "eher günstig": the favourable figures weigh more than the unfavourable ones. Neutral figures do not count against them.
+- "eher ungünstig": the unfavourable figures weigh more than the favourable and neutral ones together **[Call]**. Two neutral figures therefore cancel one unfavourable figure.
+- Otherwise the result is "gemischt" if there are figures on both sides, or "neutral" if not **[Call]**.
+- The overall indication weighs the results of the groups by the same rule, see section 16 for the weight of each group. A mixed group weighs as much as a neutral one **[Call]**.
+- As many favourable as unfavourable figures give "eher günstig", because a favourable one weighs more.
+- Inflation, Einwohner, Mittleres Alter and BIP je Einwohner are always neutral by rule, so they do not count **[Decided]**. A group with nothing else says "keine Aussage" and does not count either **[Call]**.
+
+## 14. Fewer figures for "Wirtschaft in Deutschland" (2027-01-01)
+
+Requested by the owner **[Decided]**. The overview no longer shows Einwohner and Mittleres Alter for Germany. Both stay on `/market`, keep their own pages and remain in the group of a town. The results do not change, because neither figure counts.
+
+## 15. Order and closed groups (2027-01-01)
+
+Requested by the owner **[Decided]**.
+
+- The groups stand in the order Kaufzeitpunkt, Lage und Umwelt, Ort, Wirtschaft. The rows below "Gesamteindruck" follow it.
+- Every group is closed at first and opens with a tap on its title, by keyboard and without JavaScript. "Gesamteindruck" is always open and shows the result of each closed group.
+- Groups that still need an input are closed as well; their row says "noch keine Eingabe" **[Call]**.
+- The page does not remember which groups were open **[Call]**.
+- While the town of an address is being looked up, its group cannot be opened, because it would close again when the town arrives **[Call]**.
+
+## 16. Weighted groups (2027-01-01)
+
+Requested by the owner **[Decided]**. This replaces "Each group counts the same" in section 8.
+
+| Group | Weight |
+|---|---|
+| Lage und Umwelt | 1.7 |
+| Kaufzeitpunkt | 1.4 |
+| Ort | 1.0 |
+| Wirtschaft | 0.7 |
+
+- For the overall indication, the weight of a group is multiplied by the weight of its result from section 13 **[Call]**. An unfavourable Kaufzeitpunkt (1.4 × 1.0) therefore outweighs a favourable Wirtschaft (0.7 × 1.7 = 1.19).
+- Groups without an input or a result do not count.
+- The help of "Gesamteindruck" names all weights and the rule **[Decided]**. It takes the numbers from the code, so that both always agree.

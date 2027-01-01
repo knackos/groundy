@@ -10,11 +10,11 @@ import {
   NoiseLine,
 } from "@/components/location-lines";
 import { lineSeries } from "@/components/line-series";
-import { OverviewGroup } from "@/components/overview-group";
+import { LoadingGroup, OverviewGroup } from "@/components/overview-group";
 import { placeLevels, type PlaceLevel } from "@/components/place-levels";
 import { RangeControl } from "@/components/range-control";
 import type { Figure } from "@/components/results";
-import { Loading, Part, Unavailable } from "@/components/section";
+import { Part, Unavailable } from "@/components/section";
 import { SeriesLine } from "@/components/series-line";
 import {
   GroupVerdict,
@@ -58,28 +58,24 @@ const MARKET = {
   },
   economy: {
     href: "/market#figures",
-    indicators: [
-      "gdp_growth",
-      "unemployment_rate",
-      "company_insolvencies",
-      "inhabitants",
-      "median_age",
-    ],
+    indicators: ["gdp_growth", "unemployment_rate", "company_insolvencies"],
   },
 } satisfies Record<string, { href: string; indicators: Overviewed[] }>;
 
-/** The choice of the time frame, the overall indication and the groups side by side. */
+/** The choice of the time frame, the overall indication and the groups, which are closed at first. */
 export function Overview({
   town = null,
   location = null,
+  townGroup = <EmptyGroup kind="town" />,
+  locationGroup = <EmptyGroup kind="location" />,
   complete = false,
-  children,
 }: {
   /** Figures of the groups that need an input; `null` without one. */
   town?: Promise<Figure[]> | null;
   location?: { figures: Promise<Figure[]>; noise: Promise<Figure[]> } | null;
+  townGroup?: ReactNode;
+  locationGroup?: ReactNode;
   complete?: boolean;
-  children: ReactNode;
 }) {
   const t = useTranslations("overview");
   return (
@@ -91,7 +87,13 @@ export function Overview({
           <Overall town={town} location={location} complete={complete} />
         </Part>
       </OverallSection>
-      <div className="overview">{children}</div>
+      {/* The same order as in `Overall`. */}
+      <div className="overview">
+        <MarketGroup group="buy" complete={complete} />
+        {locationGroup}
+        {townGroup}
+        <MarketGroup group="economy" complete={complete} />
+      </div>
     </>
   );
 }
@@ -116,13 +118,15 @@ async function Overall({
   return (
     <OverallVerdict
       groups={[
-        { title: t("buyShort"), figures: buy },
-        { title: t("economyShort"), figures: economy },
-        { title: t("town"), figures: ofTown },
+        { group: "buy", title: t("buyShort"), figures: buy },
         {
+          group: "location",
           title: t("location"),
           figures: ofLocation && [...ofLocation, ...(noise ?? [])],
+          takesLater: true,
         },
+        { group: "town", title: t("town"), figures: ofTown },
+        { group: "economy", title: t("economyShort"), figures: economy },
       ]}
       later={complete ? undefined : location?.noise}
     />
@@ -153,36 +157,39 @@ export async function figuresOfTownAt(at: LatLon): Promise<Figure[]> {
   return town ? townFigures(placeLevels(town.place)) : [];
 }
 
-/** When to buy and how the economy is doing, for Germany. */
-export function MarketGroups({ complete = false }: { complete?: boolean }) {
+/** When to buy or how the economy is doing, for Germany. */
+function MarketGroup({
+  group,
+  complete,
+}: {
+  group: keyof typeof MARKET;
+  complete: boolean;
+}) {
   const t = useTranslations();
-  return (["buy", "economy"] as const).map((group) => {
-    const { href, indicators } = MARKET[group];
-    return (
-      <OverviewGroup
-        key={group}
-        title={t(`overview.groups.${group}`)}
-        verdict={
-          <Part complete={complete}>
-            <Verdict figures={marketFigures(indicators)} complete={complete} />
+  const { href, indicators } = MARKET[group];
+  return (
+    <OverviewGroup
+      title={t(`overview.groups.${group}`)}
+      verdict={
+        <Part complete={complete}>
+          <Verdict figures={marketFigures(indicators)} complete={complete} />
+        </Part>
+      }
+      details={{ href, label: t(`overview.details.${group}`) }}
+    >
+      <ul className="indications">
+        {indicators.map((indicator) => (
+          <Part
+            key={indicator}
+            complete={complete}
+            fallback={<LoadingLine name={t(`indicators.${indicator}`)} />}
+          >
+            <MarketLine indicator={indicator} />
           </Part>
-        }
-        details={{ href, label: t(`overview.details.${group}`) }}
-      >
-        <ul className="indications">
-          {indicators.map((indicator) => (
-            <Part
-              key={indicator}
-              complete={complete}
-              fallback={<LoadingLine name={t(`indicators.${indicator}`)} />}
-            >
-              <MarketLine indicator={indicator} />
-            </Part>
-          ))}
-        </ul>
-      </OverviewGroup>
-    );
-  });
+        ))}
+      </ul>
+    </OverviewGroup>
+  );
 }
 
 async function MarketLine({ indicator }: { indicator: Overviewed }) {
@@ -251,7 +258,7 @@ async function TownLine({
 }
 
 /** A group that needs an input first. */
-export function EmptyGroup({ kind }: { kind: "town" | "location" }) {
+function EmptyGroup({ kind }: { kind: "town" | "location" }) {
   const t = useTranslations("overview");
   return (
     <OverviewGroup title={t(`groups.${kind}`)}>
@@ -266,14 +273,7 @@ type Spot = { at: LatLon; address?: string; complete: boolean };
 export function TownOfPoint({ at, complete }: Omit<Spot, "address">) {
   const t = useTranslations("overview.groups");
   return (
-    <Part
-      complete={complete}
-      fallback={
-        <OverviewGroup title={t("town")}>
-          <Loading />
-        </OverviewGroup>
-      }
-    >
+    <Part complete={complete} fallback={<LoadingGroup title={t("town")} />}>
       <FoundTown at={at} complete={complete} />
     </Part>
   );

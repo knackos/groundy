@@ -157,6 +157,7 @@ test("loads after coming from the search page", async ({ page }) => {
   await page.goto("/search?q=Hauptstraße 5 Neuenkirchen");
   await page.getByRole("link", { name: /^Hauptstraße 5, 29643/ }).click();
   await expect(page).toHaveURL(/\/location\?/);
+  await page.getByRole("heading", { name: "Lage und Umwelt" }).click();
   await page.getByRole("link", { name: "Details zu Lage und Umwelt" }).click();
   await expect(page).toHaveURL(/\/location\/details\?/);
   await expect(canvas(page)).toBeVisible();

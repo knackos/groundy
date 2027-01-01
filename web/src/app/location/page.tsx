@@ -7,7 +7,6 @@ import { Part } from "@/components/section";
 import {
   figuresOfTownAt,
   LocationGroup,
-  MarketGroups,
   Overview,
   TownOfPoint,
 } from "../overview";
@@ -49,18 +48,18 @@ export default async function LocationPage({ searchParams }: Props) {
       <Overview
         town={figuresOfTownAt(at)}
         location={{ figures, noise }}
+        townGroup={<TownOfPoint at={at} complete={complete} />}
+        locationGroup={
+          <LocationGroup
+            at={at}
+            address={address}
+            complete={complete}
+            figures={figures}
+            noise={noise}
+          />
+        }
         complete={complete}
-      >
-        <MarketGroups complete={complete} />
-        <TownOfPoint at={at} complete={complete} />
-        <LocationGroup
-          at={at}
-          address={address}
-          complete={complete}
-          figures={figures}
-          noise={noise}
-        />
-      </Overview>
+      />
     </main>
   );
 }

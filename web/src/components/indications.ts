@@ -66,6 +66,9 @@ const NEVER_JUDGED: Partial<Record<IndicatorKey, NeutralReason>> = {
   median_age: "age",
   gdp_per_capita: "gdpPerCapita",
 };
+/** Its neutral mark is a fixed rule and says nothing about the current values. */
+export const isNeverJudged = (indicator: IndicatorKey): boolean =>
+  indicator in NEVER_JUDGED;
 const AVERAGED: IndicatorKey[] = ["gdp_growth", "affordability_index"];
 const TREND_MARKS = {
   down: "favourable",
